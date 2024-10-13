@@ -1,0 +1,48 @@
+package me.katze.powerclans.command;
+
+import co.aikar.commands.BaseCommand;
+import co.aikar.commands.annotation.*;
+import me.katze.powerclans.PowerClans;
+
+import me.katze.powerclans.utility.ColorUtility;
+
+import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@CommandAlias("clan|clans|powerclans")
+public class ClanInvite extends BaseCommand {
+
+    public static Map<String, String> inviteMap = new HashMap<>();
+
+    @Subcommand("invite")
+    @CommandPermission("powerclans.invite")
+    public void onInvite(CommandSender sender, @Optional String inviteName) {
+        if (!(sender instanceof Player)) return;
+        Player player = (Player) sender;
+
+        if (PowerClans.getInstance().getDatabase().isClanOwner(player.getName()) == false) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+            return;
+        }
+
+        String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
+
+        if (PowerClans.getInstance().getDatabase().getUserClan(inviteName) != null) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-already").replace("{clan}", clanName)));
+            return;
+        }
+
+        if (inviteMap.containsKey(inviteName) && inviteMap.containsValue(clanName)) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-pending").replace("{player}", inviteName)));
+            return;
+        }
+
+        inviteMap.put(inviteName, clanName);
+        player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-send").replace("{player}", inviteName)));
+        Bukkit.getPlayer(inviteName).sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-notify").replace("{clan}", clanName)));
+    }
+}

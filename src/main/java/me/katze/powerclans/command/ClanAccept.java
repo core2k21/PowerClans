@@ -1,0 +1,35 @@
+package me.katze.powerclans.command;
+
+import co.aikar.commands.BaseCommand;
+import co.aikar.commands.annotation.*;
+import me.katze.powerclans.PowerClans;
+import me.katze.powerclans.utility.ColorUtility;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+
+@CommandAlias("clan|clans|powerclans")
+public class ClanAccept extends BaseCommand {
+
+    @Subcommand("accept")
+    @CommandPermission("powerclans.accept")
+    public void onAccept(CommandSender sender, @Optional String clanName) {
+        if (!(sender instanceof Player)) return;
+        Player player = (Player) sender;
+
+        if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) != null) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.already-clan")));
+            return;
+        }
+
+        if (PowerClans.getInstance().getDatabase().clanExists(clanName) == false) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.clan-absent")).replace("{clan}", clanName));
+            return;
+        }
+
+        if (ClanInvite.inviteMap.containsKey(player.getName()) && ClanInvite.inviteMap.containsValue(clanName)) {
+            PowerClans.getInstance().getDatabase().inviteUser(player.getName(), clanName);
+        } else {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-not-found").replace("{clan}", clanName)));
+        }
+    }
+}

@@ -18,19 +18,19 @@ public class ClanDelete extends BaseCommand {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
-        if (PowerClans.getInstance().database.getUserClan(player.getName()) == null) {
+        if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) == null) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
             return;
         }
 
-        String clanName = PowerClans.getInstance().database.getUserClan(player.getName());
+        String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
 
-        if (PowerClans.getInstance().database.isClanOwner(player.getName()) != true) {
+        if (PowerClans.getInstance().getDatabase().isClanOwner(player.getName()) != true) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
             return;
         }
 
-        PowerClans.getInstance().database.deleteClan(clanName);
+        PowerClans.getInstance().getDatabase().deleteClan(clanName);
         player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.delete-well").replace("{clan}", clanName)));
 
         if (PowerClans.getInstance().getConfig().getBoolean("settings.broadcast.delete") == true) {

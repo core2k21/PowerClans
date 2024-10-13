@@ -61,7 +61,8 @@ public class DatabaseManager {
                 + "owner TEXT NOT NULL, "
                 + "chest TEXT, "
                 + "kills INTEGER NOT NULL DEFAULT 0, "
-                + "deaths INTEGER NOT NULL DEFAULT 0"
+                + "deaths INTEGER NOT NULL DEFAULT 0, "
+                + "pvp_toggle BOOLEAN NOT NULL DEFAULT 1"
                 + ");";
         String sqlPlayers = "CREATE TABLE IF NOT EXISTS players ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
@@ -77,6 +78,7 @@ public class DatabaseManager {
         stmt.execute(sqlPlayers);
         stmt.execute(sqlClans);
     }
+
 
     // Users
     @SneakyThrows
@@ -108,6 +110,7 @@ public class DatabaseManager {
             return null;
         }
     }
+
     @SneakyThrows
     public boolean isClanOwner(String playerName) {
         String sql = "SELECT COUNT(*) FROM clans WHERE owner = ?;";
@@ -134,6 +137,28 @@ public class DatabaseManager {
             System.out.println("Игрок " + playerName + " не найден.");
         }
     }
+
+    @SneakyThrows
+    public void inviteUser(String playerName, String clanName) {
+        String getClanIdSql = "SELECT id FROM clans WHERE name = ?;";
+        PreparedStatement getClanIdStmt = connection.prepareStatement(getClanIdSql);
+        getClanIdStmt.setString(1, clanName);
+        ResultSet rs = getClanIdStmt.executeQuery();
+
+        if (rs.next()) {
+            int clanId = rs.getInt("id");
+
+            String insertPlayerSql = "INSERT INTO players (name, kills, deaths, ranks, clan_id) VALUES (?, ?, ?, ?, ?);";
+            PreparedStatement insertPlayerStmt = connection.prepareStatement(insertPlayerSql);
+            insertPlayerStmt.setString(1, playerName);
+            insertPlayerStmt.setInt(2, 0);
+            insertPlayerStmt.setInt(3, 0);
+            insertPlayerStmt.setString(4, "Member");
+            insertPlayerStmt.setInt(5, clanId);
+            insertPlayerStmt.executeUpdate();
+        }
+    }
+
 
 
     // Clan
@@ -199,4 +224,41 @@ public class DatabaseManager {
             deleteClanStmt.executeUpdate();
         }
     }
+    @SneakyThrows
+    public boolean clanExists(String clanName) {
+        String sql = "SELECT COUNT(*) FROM clans WHERE name = ?;";
+        PreparedStatement stmt = connection.prepareStatement(sql);
+        stmt.setString(1, clanName);
+        ResultSet rs = stmt.executeQuery();
+
+        if (rs.next()) {
+            return rs.getInt(1) > 0;
+        }
+
+        return false;
+    }
+
+    @SneakyThrows
+    public boolean getPvp(String clanName) {
+        String sql = "SELECT pvp_toggle FROM clans WHERE name = ?;";
+        PreparedStatement stmt = connection.prepareStatement(sql);
+        stmt.setString(1, clanName);
+        ResultSet rs = stmt.executeQuery();
+
+        if (rs.next()) {
+            return rs.getBoolean("pvp_toggle");
+        } else {
+            return false;
+        }
+    }
+
+    @SneakyThrows
+    public void setPvp(String clanName, boolean status) {
+        String sql = "UPDATE clans SET pvp_toggle = ? WHERE name = ?;";
+        PreparedStatement stmt = connection.prepareStatement(sql);
+        stmt.setBoolean(1, status);
+        stmt.setString(2, clanName);
+        stmt.executeUpdate();
+    }
+
 }

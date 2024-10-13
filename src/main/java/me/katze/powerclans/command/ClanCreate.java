@@ -37,7 +37,7 @@ public class ClanCreate extends BaseCommand {
             return;
         }
 
-        PowerClans.getInstance().database.createClan(player.getName(), clanName);
+        PowerClans.getInstance().getDatabase().createClan(player.getName(), clanName);
         player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.create-well")).replace("{clan}", clanName));
 
         if (PowerClans.getInstance().getConfig().getBoolean("settings.broadcast.create") == true) {

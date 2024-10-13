@@ -18,19 +18,19 @@ public class ClanLeave extends BaseCommand {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
-        if (PowerClans.getInstance().database.getUserClan(player.getName()) == null) {
+        if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) == null) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
             return;
         }
 
         String clanName = PowerClans.getInstance().database.getUserClan(player.getName());
 
-        if (PowerClans.getInstance().database.isClanOwner(player.getName()) == true) {
+        if (PowerClans.getInstance().getDatabase().isClanOwner(player.getName()) == true) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.leave-owner")));
             return;
         }
 
-        PowerClans.getInstance().database.leaveUser(player.getName());
+        PowerClans.getInstance().getDatabase().leaveUser(player.getName());
         player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.leave-well").replace("{clan}", clanName)));
     }
 }

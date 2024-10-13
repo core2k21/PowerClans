@@ -1,0 +1,36 @@
+package me.katze.powerclans.command;
+
+import co.aikar.commands.BaseCommand;
+import co.aikar.commands.annotation.*;
+import me.katze.powerclans.PowerClans;
+
+import me.katze.powerclans.utility.ColorUtility;
+
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+
+@CommandAlias("clan|clans|powerclans")
+public class ClanPvP extends BaseCommand {
+
+    @Subcommand("pvp")
+    @CommandPermission("powerclans.pvp")
+    public void onPvP(CommandSender sender) {
+        if (!(sender instanceof Player)) return;
+        Player player = (Player) sender;
+
+        if (PowerClans.getInstance().getDatabase().isClanOwner(player.getName()) == false) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+            return;
+        }
+
+        String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
+
+        if (PowerClans.getInstance().getDatabase().getPvp(clanName)) {
+            PowerClans.getInstance().getDatabase().setPvp(clanName, false);
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.pvp-false")));
+        } else {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.pvp-true")));
+            PowerClans.getInstance().getDatabase().setPvp(clanName, true);
+        }
+    }
+}

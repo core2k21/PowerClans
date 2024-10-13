@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.SneakyThrows;
 import me.katze.powerclans.command.*;
+import me.katze.powerclans.listeners.DamageListener;
 import me.katze.powerclans.listeners.KillListener;
 import me.katze.powerclans.manager.DatabaseManager;
 import net.milkbowl.vault.economy.Economy;
@@ -60,10 +61,15 @@ public final class PowerClans extends JavaPlugin {
         commandManager.registerCommand(new ClanChest());
         commandManager.registerCommand(new ClanLeave());
         commandManager.registerCommand(new ClanDelete());
+        commandManager.registerCommand(new ClanAccept());
+        commandManager.registerCommand(new ClanInvite());
+        commandManager.registerCommand(new ClanKick());
+        commandManager.registerCommand(new ClanPvP());
     }
 
     public void loadListeners() {
         getServer().getPluginManager().registerEvents(new KillListener(), this);
+        getServer().getPluginManager().registerEvents(new DamageListener(), this);
     }
 
     public void loadConfig() {

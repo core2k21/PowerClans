@@ -9,6 +9,8 @@ settings:
 messages:
   not-clan: "&cВы не состоите ни в одном клане."
   not-leader: "&cВы не являетесь создателем клана."
+  already-clan: "&aВы уже состоите в клане."
+  clan-absent: "&cКлан {clan} не сущёствует."
 
   help:
     - "§x§0§0§A§4§F§BPowerClans:"
@@ -37,3 +39,16 @@ messages:
     - "&r"
     - "§x§0§0§A§4§F§BPowerClans: &fИгрок §x§0§0§A§4§F§B{player} &fудалил клан §x§0§0§A§4§F§B{clan}."
     - "&r"
+
+  invite-already: "&cИгрок уже состоит в клане!"
+  invite-pending: "&cВы уже отправили запрос игроку {player}."
+  invite-send: "&fВы отправили запрос на вступления §x§0§0§A§4§F§B{player} в ваш клан."
+  invite-notify: "&fВам был отправлен запрос на вступления в клан §x§0§0§A§4§F§B{clan}. &fНапишите §x§0§0§A§4§F§B/clan accept [клан], &fчтобы принять запрос."
+  invite-not-found: "&cВас не ещё приглашали в клан {clan}."
+
+  kick-notify: "&cВас выгнали из клана {clan}."
+  kick-well: "&aВы успешно выгнали игрока {player} из клана."
+  kick-not-member: "&cИгрок {player} не состоит в вашем клане."
+
+  pvp-true: "&fВы &aвключили &fPvP в клане."
+  pvp-false: "&fВы &cвыключили &fPvP в клане."
