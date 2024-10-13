@@ -1,0 +1,43 @@
+package me.katze.powerclans.command;
+
+import co.aikar.commands.BaseCommand;
+import co.aikar.commands.annotation.*;
+import me.katze.powerclans.PowerClans;
+
+import me.katze.powerclans.utility.ColorUtility;
+
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+
+@CommandAlias("clan|clans|powerclans")
+public class ClanDelete extends BaseCommand {
+
+    @Subcommand("delete")
+    @CommandPermission("powerclans.delete")
+    public void onDelete(CommandSender sender) {
+        if (!(sender instanceof Player)) return;
+        Player player = (Player) sender;
+
+        if (PowerClans.getInstance().database.getUserClan(player.getName()) == null) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            return;
+        }
+
+        String clanName = PowerClans.getInstance().database.getUserClan(player.getName());
+
+        if (PowerClans.getInstance().database.isClanOwner(player.getName()) != true) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+            return;
+        }
+
+        PowerClans.getInstance().database.deleteClan(clanName);
+        player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.delete-well").replace("{clan}", clanName)));
+
+        if (PowerClans.getInstance().getConfig().getBoolean("settings.broadcast.delete") == true) {
+            for (String string : PowerClans.getInstance().getConfig().getStringList("messages.delete-broadcast")) {
+                String replacedString = ColorUtility.getMsg(string).replace("{player}", player.getName()).replace("{clan}", clanName);
+                sender.sendMessage(replacedString);
+            }
+        }
+    }
+}

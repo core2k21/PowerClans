@@ -1,0 +1,93 @@
+package me.katze.powerclans;
+
+import co.aikar.commands.PaperCommandManager;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.SneakyThrows;
+import me.katze.powerclans.command.*;
+import me.katze.powerclans.listeners.KillListener;
+import me.katze.powerclans.manager.DatabaseManager;
+import net.milkbowl.vault.economy.Economy;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.plugin.RegisteredServiceProvider;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.logging.Logger;
+
+public final class PowerClans extends JavaPlugin {
+
+    private static PowerClans instance;
+    private static final Logger LOGGER = Logger.getLogger("Katze-AntiBot");
+    private FileConfiguration config;
+
+    public static Economy economy = null;
+
+    @Getter
+    @Setter
+    public DatabaseManager database;
+
+    @SneakyThrows
+    @Override
+    public void onEnable() {
+        if (!setupEconomy()) {
+            getLogger().severe("Плагин Vault не найден!");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+
+        instance = this;
+        config = getConfig();
+
+        loadConfig();
+        loadCommands();
+        loadListeners();
+
+        database = new DatabaseManager();
+        database.connect();
+        database.createTable();
+    }
+
+    @Override
+    public void onDisable() {
+        database.disconnect();
+    }
+
+    public void loadCommands() {
+        PaperCommandManager commandManager = new PaperCommandManager(PowerClans.getInstance());
+
+        commandManager.registerCommand(new ClanHelp());
+        commandManager.registerCommand(new ClanCreate());
+        commandManager.registerCommand(new ClanChest());
+        commandManager.registerCommand(new ClanLeave());
+        commandManager.registerCommand(new ClanDelete());
+    }
+
+    public void loadListeners() {
+        getServer().getPluginManager().registerEvents(new KillListener(), this);
+    }
+
+    public void loadConfig() {
+        getConfig().options().copyDefaults(true);
+        saveConfig();
+    }
+
+    public static PowerClans getInstance() {
+        return instance;
+    }
+
+    public static Economy getEconomy() {
+        return economy;
+    }
+
+    private boolean setupEconomy() {
+        if (getServer().getPluginManager().getPlugin("Vault") == null) {
+            return false;
+        }
+        RegisteredServiceProvider<Economy> rsp = getServer().getServicesManager().getRegistration(Economy.class);
+        if (rsp == null) {
+            return false;
+        }
+        economy = rsp.getProvider();
+        return economy != null;
+    }
+}

@@ -1,0 +1,39 @@
+# https://github.com/katze225
+
+settings:
+  clan-cost: 100
+  broadcast:
+    create: true
+    delete: true
+
+messages:
+  not-clan: "&cВы не состоите ни в одном клане."
+  not-leader: "&cВы не являетесь создателем клана."
+
+  help:
+    - "§x§0§0§A§4§F§BPowerClans:"
+    - "§x§0§0§A§4§F§B/clan help &7- &fПоказывает список команд"
+    - "§x§0§0§A§4§F§B/clan create <имя> &7- &fСоздать новый клан"
+    - "§x§0§0§A§4§F§B/clan chest &7- &fОткрыть клановый сундук"
+    - "§x§0§0§A§4§F§B/clan leave &7- &fПокинуть клан"
+    - "§x§0§0§A§4§F§B/clan delete &7- &fУдалить клан"
+
+  create-name: "&cВы должны указать имя клана."
+  create-money: "&cДля создания клана нужно иметь {money} коинов."
+  create-already: "&cВы уже состоите в клане."
+  create-well: "&aВы успешно создали клан {clan}."
+  create-broadcast:
+    - "&r"
+    - "§x§0§0§A§4§F§BPowerClans: &fИгрок §x§0§0§A§4§F§B{player} &fсоздал клан §x§0§0§A§4§F§B{clan}."
+    - "&r"
+
+  leave-owner: "&cВы не можете покинуть клан, так как вы его создатель."
+  leave-well: "&aВы успешно покинули клан {clan}."
+
+  chest-well: "&aВы успешно открыли клановый сундук."
+
+  delete-well: "&aВы успешно удалили клан {clan}."
+  delete-broadcast:
+    - "&r"
+    - "§x§0§0§A§4§F§BPowerClans: &fИгрок §x§0§0§A§4§F§B{player} &fудалил клан §x§0§0§A§4§F§B{clan}."
+    - "&r"

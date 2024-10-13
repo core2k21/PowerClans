@@ -1,0 +1,10 @@
+name: PowerClans
+version: '${project.version}'
+main: me.katze.powerclans.PowerClans
+api-version: '1.16'
+authors: [katze225]
+depend: [Vault]
+commands:
+  clan:
+    description: PowerClans command
+    aliases: [clan, clans, powerclans]
