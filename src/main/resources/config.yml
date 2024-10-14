@@ -5,12 +5,30 @@ settings:
   broadcast:
     create: true
     delete: true
+  clan-prefix:
+    min: 4
+    max: 8
+    bad-words:
+      - "Admins"
+      - "Owners"
+  clan-name:
+    min: 4
+    max: 16
+    bad-words:
+      - "Admins"
+      - "Fuck"
+  clan-chat:
+    enabled: true
+    cooldown: 3
+    bad-words:
+      - "Fuck"
 
 messages:
   not-clan: "&cВы не состоите ни в одном клане."
   not-leader: "&cВы не являетесь создателем клана."
   already-clan: "&aВы уже состоите в клане."
   clan-absent: "&cКлан {clan} не сущёствует."
+  clan-exists: "&cКлан {clan} уже существует."
 
   help:
     - "§x§0§0§A§4§F§BPowerClans:"
@@ -20,7 +38,7 @@ messages:
     - "§x§0§0§A§4§F§B/clan leave &7- &fПокинуть клан"
     - "§x§0§0§A§4§F§B/clan delete &7- &fУдалить клан"
 
-  create-name: "&cВы должны указать имя клана."
+  create-usage: "&fИспользуйте: §x§0§0§A§4§F§B/clan create {имя} {префикс}"
   create-money: "&cДля создания клана нужно иметь {money} коинов."
   create-already: "&cВы уже состоите в клане."
   create-well: "&aВы успешно создали клан {clan}."
@@ -28,11 +46,16 @@ messages:
     - "&r"
     - "§x§0§0§A§4§F§BPowerClans: &fИгрок §x§0§0§A§4§F§B{player} &fсоздал клан §x§0§0§A§4§F§B{clan}."
     - "&r"
+  create-prefix-length: "&fИмя клана не может быть больше §x§0§0§A§4§F§B{max}, &fили меньше §x§0§0§A§4§F§B{min}."
+  create-prefix-bad-words: "&cВ префиксе клана запрещено использовать: {word}"
+  create-name-length: "&fИмя клана не может быть больше §x§0§0§A§4§F§B{max}, &fили меньше §x§0§0§A§4§F§B{min}."
+  create-name-bad-words: "&cВ названии клана запрещено использовать: {word}"
 
   leave-owner: "&cВы не можете покинуть клан, так как вы его создатель."
   leave-well: "&aВы успешно покинули клан {clan}."
 
   chest-well: "&aВы успешно открыли клановый сундук."
+  chest-title: "Клановый сундук"
 
   delete-well: "&aВы успешно удалили клан {clan}."
   delete-broadcast:
@@ -52,3 +75,8 @@ messages:
 
   pvp-true: "&fВы &aвключили &fPvP в клане."
   pvp-false: "&fВы &cвыключили &fPvP в клане."
+
+  chat-style: "§x§0§0§A§4§F§B| §x§0§0§A§4§F§B{player} &7- &f{message}"
+  chat-bad-words: "&cВ чате клана запрещено использовать: {word}"
+  chat-disabled: "&cКлановый чат отключен."
+  chat-cooldown: "&fПожалуйста, подождите §x§0§0§A§4§F§B{time} &fсекунд, чтобы писать в клановый чат."

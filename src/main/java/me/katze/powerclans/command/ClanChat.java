@@ -1,0 +1,70 @@
+package me.katze.powerclans.command;
+
+import co.aikar.commands.BaseCommand;
+import co.aikar.commands.annotation.*;
+import me.katze.powerclans.PowerClans;
+
+import me.katze.powerclans.utility.ColorUtility;
+
+import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@CommandAlias("clan|clans|powerclans")
+public class ClanChat extends BaseCommand {
+    public static Map<String, Long> cooldownMap = new HashMap<>();
+
+    @Subcommand("chat")
+    @CommandPermission("powerclans.chat")
+    public void onChat(CommandSender sender, @Optional String message) {
+        if (!(sender instanceof Player)) return;
+        Player player = (Player) sender;
+
+        if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) == null) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            return;
+        }
+
+        String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
+
+        if (!PowerClans.getInstance().getConfig().getBoolean("settings.clan-chat.enabled")) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chat-disabled")));
+            return;
+        }
+
+        for (String string : PowerClans.getInstance().getConfig().getStringList("settings.clan-chat.bad-words")) {
+            if (message == string) {
+                player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chat-bad-words"))
+                        .replace("{word}", string));
+                return;
+            }
+        }
+
+        List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
+
+        for (String member : clanMembers) {
+            Bukkit.getPlayer(member)
+                    .sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chat-style"))
+                            .replace("{player}", player.getName())
+                            .replace("{message}", message));
+        }
+
+        long currentTime = System.currentTimeMillis();
+        long cooldownTime = 3000;
+
+        if (cooldownMap.containsKey(player.getName()) && (currentTime - cooldownMap.get(player.getName())) < cooldownTime) {
+            long remainingTime = (cooldownTime - (currentTime - cooldownMap.get(player.getName()))) / 1000;
+
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chat-cooldown"))
+                    .replace("{time}", String.valueOf(remainingTime)));
+
+            return;
+        }
+
+        cooldownMap.put(player.getName(), currentTime);
+    }
+}

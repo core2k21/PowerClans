@@ -6,6 +6,7 @@ import me.katze.powerclans.PowerClans;
 
 import me.katze.powerclans.utility.ColorUtility;
 
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -36,7 +37,7 @@ public class ClanDelete extends BaseCommand {
         if (PowerClans.getInstance().getConfig().getBoolean("settings.broadcast.delete") == true) {
             for (String string : PowerClans.getInstance().getConfig().getStringList("messages.delete-broadcast")) {
                 String replacedString = ColorUtility.getMsg(string).replace("{player}", player.getName()).replace("{clan}", clanName);
-                sender.sendMessage(replacedString);
+                Bukkit.getServer().broadcastMessage(replacedString);
             }
         }
     }

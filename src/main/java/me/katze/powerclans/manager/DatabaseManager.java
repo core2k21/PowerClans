@@ -6,7 +6,6 @@ import lombok.SneakyThrows;
 import java.sql.*;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 public class DatabaseManager {
@@ -30,12 +29,13 @@ public class DatabaseManager {
     }
 
     @SneakyThrows
-    public void createClan(String owner, String name) {
-        String sqlClan = "INSERT INTO clans (name, owner) VALUES (?, ?);";
+    public void createClan(String owner, String clanName, String clanPrefix) {
+        String sqlClan = "INSERT INTO clans (name, prefix, owner) VALUES (?, ?);";
 
         PreparedStatement stmt = connection.prepareStatement(sqlClan, Statement.RETURN_GENERATED_KEYS);
-        stmt.setString(1, name);
-        stmt.setString(2, owner);
+        stmt.setString(1, clanName);
+        stmt.setString(2, clanPrefix);
+        stmt.setString(3, owner);
         stmt.executeUpdate();
 
         ResultSet generatedKeys = stmt.getGeneratedKeys();
@@ -58,6 +58,7 @@ public class DatabaseManager {
         String sqlClans = "CREATE TABLE IF NOT EXISTS clans ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "name TEXT NOT NULL, "
+                + "prefix TEXT NOT NULL, "
                 + "owner TEXT NOT NULL, "
                 + "chest TEXT, "
                 + "kills INTEGER NOT NULL DEFAULT 0, "
@@ -73,7 +74,6 @@ public class DatabaseManager {
                 + "clan_id INTEGER, "
                 + "FOREIGN KEY (clan_id) REFERENCES clans(id)"
                 + ");";
-
         Statement stmt = connection.createStatement();
         stmt.execute(sqlPlayers);
         stmt.execute(sqlClans);
@@ -158,8 +158,6 @@ public class DatabaseManager {
             insertPlayerStmt.executeUpdate();
         }
     }
-
-
 
     // Clan
     @SneakyThrows
@@ -260,5 +258,4 @@ public class DatabaseManager {
         stmt.setString(2, clanName);
         stmt.executeUpdate();
     }
-
 }

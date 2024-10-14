@@ -65,6 +65,7 @@ public final class PowerClans extends JavaPlugin {
         commandManager.registerCommand(new ClanInvite());
         commandManager.registerCommand(new ClanKick());
         commandManager.registerCommand(new ClanPvP());
+        commandManager.registerCommand(new ClanChat());
     }
 
     public void loadListeners() {
