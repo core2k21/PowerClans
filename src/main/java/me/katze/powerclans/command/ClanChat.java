@@ -54,7 +54,7 @@ public class ClanChat extends BaseCommand {
         }
 
         long currentTime = System.currentTimeMillis();
-        long cooldownTime = 3000;
+        long cooldownTime = PowerClans.getInstance().getConfig().getInt("settings.clan-chat.cooldown") * 1000L;
 
         if (cooldownMap.containsKey(player.getName()) && (currentTime - cooldownMap.get(player.getName())) < cooldownTime) {
             long remainingTime = (cooldownTime - (currentTime - cooldownMap.get(player.getName()))) / 1000;

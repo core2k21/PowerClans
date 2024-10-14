@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.SneakyThrows;
 import me.katze.powerclans.command.*;
+import me.katze.powerclans.listeners.ChestListener;
 import me.katze.powerclans.listeners.DamageListener;
 import me.katze.powerclans.listeners.KillListener;
 import me.katze.powerclans.manager.DatabaseManager;
@@ -18,7 +19,7 @@ import java.util.logging.Logger;
 public final class PowerClans extends JavaPlugin {
 
     private static PowerClans instance;
-    private static final Logger LOGGER = Logger.getLogger("Katze-AntiBot");
+    private static final Logger LOGGER = Logger.getLogger("PowerClans");
     private FileConfiguration config;
 
     public static Economy economy = null;
@@ -30,8 +31,9 @@ public final class PowerClans extends JavaPlugin {
     @SneakyThrows
     @Override
     public void onEnable() {
+        LOGGER.info("Discord server: https://discord.gg/6wGy3sYxzw");
         if (!setupEconomy()) {
-            getLogger().severe("Плагин Vault не найден!");
+            getLogger().severe("Vault plugin not found!");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -71,6 +73,7 @@ public final class PowerClans extends JavaPlugin {
     public void loadListeners() {
         getServer().getPluginManager().registerEvents(new KillListener(), this);
         getServer().getPluginManager().registerEvents(new DamageListener(), this);
+        getServer().getPluginManager().registerEvents(new ChestListener(), this);
     }
 
     public void loadConfig() {

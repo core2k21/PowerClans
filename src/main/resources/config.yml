@@ -1,4 +1,4 @@
-# https://github.com/katze225
+# https://discord.gg/6wGy3sYxzw
 
 settings:
   clan-cost: 100
@@ -46,7 +46,7 @@ messages:
     - "&r"
     - "§x§0§0§A§4§F§BPowerClans: &fИгрок §x§0§0§A§4§F§B{player} &fсоздал клан §x§0§0§A§4§F§B{clan}."
     - "&r"
-  create-prefix-length: "&fИмя клана не может быть больше §x§0§0§A§4§F§B{max}, &fили меньше §x§0§0§A§4§F§B{min}."
+  create-prefix-length: "&fПрефикс клана не может быть больше §x§0§0§A§4§F§B{max}, &fили меньше §x§0§0§A§4§F§B{min}."
   create-prefix-bad-words: "&cВ префиксе клана запрещено использовать: {word}"
   create-name-length: "&fИмя клана не может быть больше §x§0§0§A§4§F§B{max}, &fили меньше §x§0§0§A§4§F§B{min}."
   create-name-bad-words: "&cВ названии клана запрещено использовать: {word}"

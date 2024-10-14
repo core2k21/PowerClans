@@ -64,6 +64,7 @@ public class ClanCreate extends BaseCommand {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.create-name-length"))
                     .replace("{max}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.clan-name.max")))
                     .replace("{min}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.clan-name.min"))));
+            return;
         }
 
 
@@ -72,6 +73,7 @@ public class ClanCreate extends BaseCommand {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.create-prefix-length"))
                     .replace("{max}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.clan-prefix.max")))
                     .replace("{min}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.clan-prefix.min"))));
+            return;
         }
 
         if (PowerClans.getEconomy().getBalance(player) >= cost) {

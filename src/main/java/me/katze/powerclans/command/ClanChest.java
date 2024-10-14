@@ -3,12 +3,12 @@ package me.katze.powerclans.command;
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import me.katze.powerclans.PowerClans;
-import org.bukkit.Bukkit;
-import org.bukkit.inventory.Inventory;
 import me.katze.powerclans.utility.ColorUtility;
 
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
 
 @CommandAlias("clan|clans|powerclans")
 public class ClanChest extends BaseCommand {
@@ -31,6 +31,7 @@ public class ClanChest extends BaseCommand {
     }
 
     public void openMenu(Player player, String clanName) {
-        // TODO
+        Inventory inventory = PowerClans.getInstance().getDatabase().getClanChest(clanName);
+        player.openInventory(inventory);
     }
 }

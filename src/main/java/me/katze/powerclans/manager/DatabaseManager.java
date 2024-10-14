@@ -2,13 +2,23 @@ package me.katze.powerclans.manager;
 
 
 import lombok.SneakyThrows;
+import me.katze.powerclans.PowerClans;
+import me.katze.powerclans.utility.ColorUtility;
+import me.katze.powerclans.utility.InventoryUtility;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Item;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 
 import java.sql.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
 public class DatabaseManager {
+    private static final Logger LOGGER = Logger.getLogger("PowerClans");
 
     private Connection connection;
 
@@ -16,7 +26,7 @@ public class DatabaseManager {
     public void connect() {
         Class.forName("org.sqlite.JDBC");
         this.connection = DriverManager.getConnection("jdbc:sqlite:plugins/PowerClans/database.db");
-        System.out.println("Соединение с базой данных успешно установлено!");
+        LOGGER.info("Database connection successful!");
     }
 
 
@@ -24,13 +34,13 @@ public class DatabaseManager {
     public void disconnect() {
         if (connection != null) {
             connection.close();
-            System.out.println("Соединение с базой данных закрыто.");
+            LOGGER.info("Database connection closed.");
         }
     }
 
     @SneakyThrows
     public void createClan(String owner, String clanName, String clanPrefix) {
-        String sqlClan = "INSERT INTO clans (name, prefix, owner) VALUES (?, ?);";
+        String sqlClan = "INSERT INTO clans (name, prefix, owner) VALUES (?, ?, ?);";
 
         PreparedStatement stmt = connection.prepareStatement(sqlClan, Statement.RETURN_GENERATED_KEYS);
         stmt.setString(1, clanName);
@@ -65,6 +75,7 @@ public class DatabaseManager {
                 + "deaths INTEGER NOT NULL DEFAULT 0, "
                 + "pvp_toggle BOOLEAN NOT NULL DEFAULT 1"
                 + ");";
+
         String sqlPlayers = "CREATE TABLE IF NOT EXISTS players ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "name TEXT NOT NULL, "
@@ -74,9 +85,22 @@ public class DatabaseManager {
                 + "clan_id INTEGER, "
                 + "FOREIGN KEY (clan_id) REFERENCES clans(id)"
                 + ");";
+
+        String sqlTriggerUpdateKills = "CREATE TRIGGER IF NOT EXISTS update_kills AFTER INSERT ON players "
+                + "BEGIN "
+                + "UPDATE clans SET kills = kills + NEW.kills WHERE id = NEW.clan_id; "
+                + "END;";
+
+        String sqlTriggerUpdateDeaths = "CREATE TRIGGER IF NOT EXISTS update_deaths AFTER INSERT ON players "
+                + "BEGIN "
+                + "UPDATE clans SET deaths = deaths + NEW.deaths WHERE id = NEW.clan_id; "
+                + "END;";
+
         Statement stmt = connection.createStatement();
-        stmt.execute(sqlPlayers);
         stmt.execute(sqlClans);
+        stmt.execute(sqlPlayers);
+        stmt.execute(sqlTriggerUpdateKills);
+        stmt.execute(sqlTriggerUpdateDeaths);
     }
 
 
@@ -129,13 +153,6 @@ public class DatabaseManager {
         String deletePlayerSql = "DELETE FROM players WHERE name = ?;";
         PreparedStatement deletePlayerStmt = connection.prepareStatement(deletePlayerSql);
         deletePlayerStmt.setString(1, playerName);
-        int rowsAffected = deletePlayerStmt.executeUpdate();
-
-        if (rowsAffected > 0) {
-            System.out.println("Игрок " + playerName + " был успешно удален из клана.");
-        } else {
-            System.out.println("Игрок " + playerName + " не найден.");
-        }
     }
 
     @SneakyThrows
@@ -257,5 +274,30 @@ public class DatabaseManager {
         stmt.setBoolean(1, status);
         stmt.setString(2, clanName);
         stmt.executeUpdate();
+    }
+
+    @SneakyThrows
+    public void saveClanChest(String clanName, Inventory inventory) {
+        String string = InventoryUtility.serializer(inventory);
+        String sql = "UPDATE clans SET chest = ? WHERE name = ?;";
+        PreparedStatement stmt = connection.prepareStatement(sql);
+        stmt.setString(1, string);
+        stmt.setString(2, clanName);
+        stmt.executeUpdate();
+    }
+
+    @SneakyThrows
+    public Inventory getClanChest(String clanName) {
+        Inventory inventory = Bukkit.createInventory(null, 54, (ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chest-title"))));
+        String sql = "SELECT chest FROM clans WHERE name = ?;";
+        PreparedStatement stmt = connection.prepareStatement(sql);
+        stmt.setString(1, clanName);
+        ResultSet rs = stmt.executeQuery();
+
+        String string = rs.getString("chest");
+
+        InventoryUtility.deserialize(inventory, string);
+
+        return inventory;
     }
 }
