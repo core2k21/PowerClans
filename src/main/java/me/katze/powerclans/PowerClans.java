@@ -9,7 +9,9 @@ import me.katze.powerclans.listeners.ChestListener;
 import me.katze.powerclans.listeners.DamageListener;
 import me.katze.powerclans.listeners.KillListener;
 import me.katze.powerclans.manager.DatabaseManager;
+import me.katze.powerclans.utility.PlaceholderHook;
 import net.milkbowl.vault.economy.Economy;
+import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -41,6 +43,8 @@ public final class PowerClans extends JavaPlugin {
         instance = this;
         config = getConfig();
 
+        loadPlaceholderAPI();
+
         loadConfig();
         loadCommands();
         loadListeners();
@@ -68,6 +72,7 @@ public final class PowerClans extends JavaPlugin {
         commandManager.registerCommand(new ClanKick());
         commandManager.registerCommand(new ClanPvP());
         commandManager.registerCommand(new ClanChat());
+        commandManager.registerCommand(new ClanPrefix());
     }
 
     public void loadListeners() {
@@ -91,6 +96,7 @@ public final class PowerClans extends JavaPlugin {
 
     private boolean setupEconomy() {
         if (getServer().getPluginManager().getPlugin("Vault") == null) {
+            LOGGER.info("Hooking Vault...");
             return false;
         }
         RegisteredServiceProvider<Economy> rsp = getServer().getServicesManager().getRegistration(Economy.class);
@@ -99,5 +105,14 @@ public final class PowerClans extends JavaPlugin {
         }
         economy = rsp.getProvider();
         return economy != null;
+    }
+
+    public void loadPlaceholderAPI() {
+        if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
+            LOGGER.info("Hooking PlaceholderAPI...");
+            new PlaceholderHook(this).register();
+        } else {
+            LOGGER.warning("Error with hooking PlaceholderAPI!");
+        }
     }
 }

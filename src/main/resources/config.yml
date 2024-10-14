@@ -22,6 +22,30 @@ settings:
     cooldown: 3
     bad-words:
       - "Fuck"
+  colors:
+    title: "Выберите цвет клана!"
+    lore: "&fНажмите чтобы выбрать этот цвет!"
+    material: "FEATHER"
+    # Example
+    light_blue:
+      name: "Голубой"
+      code: "&b"
+    green:
+      name: "Зеленый"
+      code: "&a"
+    gray:
+      name: "Серый"
+      code: "&r"
+    white:
+      name: "Белый"
+      code: "&f"
+    red:
+      name: "Красный"
+      code: "&c"
+    default: "gray"
+  chest:
+    title: "Клановый сундук"
+    size: 54
 
 messages:
   not-clan: "&cВы не состоите ни в одном клане."
@@ -55,7 +79,6 @@ messages:
   leave-well: "&aВы успешно покинули клан {clan}."
 
   chest-well: "&aВы успешно открыли клановый сундук."
-  chest-title: "Клановый сундук"
 
   delete-well: "&aВы успешно удалили клан {clan}."
   delete-broadcast:
@@ -80,3 +103,7 @@ messages:
   chat-bad-words: "&cВ чате клана запрещено использовать: {word}"
   chat-disabled: "&cКлановый чат отключен."
   chat-cooldown: "&fПожалуйста, подождите §x§0§0§A§4§F§B{time} &fсекунд, чтобы писать в клановый чат."
+
+  prefix-set: "&fВы изменили префикс клана на: §x§0§0§A§4§F§B{prefix}"
+  prefix-reset: "&fВы сбросили префикс клана!"
+  prefix-usage: "&fИспользуйте: §x§0§0§A§4§F§B/clan prefix {set/reset/color} {префикс}"

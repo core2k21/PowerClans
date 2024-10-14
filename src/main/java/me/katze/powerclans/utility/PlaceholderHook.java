@@ -1,0 +1,68 @@
+package me.katze.powerclans.utility;
+
+import me.clip.placeholderapi.expansion.PlaceholderExpansion;
+import me.katze.powerclans.PowerClans;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.configuration.file.FileConfiguration;
+
+import java.util.logging.Logger;
+
+public class PlaceholderHook extends PlaceholderExpansion {
+    private FileConfiguration config = PowerClans.getInstance().getConfig();
+    private static final Logger LOGGER = Logger.getLogger("PowerClans");
+    private final PowerClans plugin;
+
+    public PlaceholderHook(PowerClans plugin) {
+        this.plugin = plugin;
+    }
+
+    @Override
+    public String getAuthor() {
+        return "katze225";
+    }
+
+    @Override
+    public String getIdentifier() {
+        return "powerclans";
+    }
+
+    @Override
+    public String getVersion() {
+        return "1.0";
+    }
+
+    @Override
+    public boolean persist() {
+        return true;
+    }
+
+    @Override
+    public String onRequest(OfflinePlayer player, String params) {
+
+        String playerName = player.getName();
+
+        String clanName = PowerClans.getInstance().getDatabase().getUserClan(playerName);
+
+        if (params.equalsIgnoreCase("pvp_status")) {
+            return String.valueOf(PowerClans.getInstance().getDatabase().getPvp(clanName));
+        }
+
+        if (params.equalsIgnoreCase("clan_name")) {
+            return clanName;
+        }
+
+        if (params.equalsIgnoreCase("clan_kills")) {
+            return String.valueOf(PowerClans.getInstance().getDatabase().getClanKills(clanName));
+        }
+
+        if (params.equalsIgnoreCase("clan_deaths")) {
+            return String.valueOf(PowerClans.getInstance().getDatabase().getClanDeaths(clanName));
+        }
+
+        if (params.equalsIgnoreCase("clan_prefix")) {
+            return String.valueOf(PowerClans.getInstance().getDatabase().getPrefix(clanName));
+        }
+
+        return null;
+    }
+}

@@ -4,6 +4,7 @@ main: me.katze.powerclans.PowerClans
 api-version: '1.16'
 authors: [katze225]
 depend: [Vault]
+softdepend: [PlaceholderAPI]
 commands:
   clan:
     description: PowerClans command

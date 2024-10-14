@@ -6,10 +6,7 @@ import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.utility.ColorUtility;
 import me.katze.powerclans.utility.InventoryUtility;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
-import org.bukkit.entity.Item;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.ItemStack;
 
 import java.sql.*;
 
@@ -192,7 +189,7 @@ public class DatabaseManager {
     }
 
     @SneakyThrows
-    public int getClanKillsCount(String clanName) {
+    public int getClanKills(String clanName) {
         String sql = "SELECT SUM(kills) FROM clans WHERE name = ?";
         PreparedStatement stmt = connection.prepareStatement(sql);
         stmt.setString(1, clanName);
@@ -201,7 +198,7 @@ public class DatabaseManager {
     }
 
     @SneakyThrows
-    public int getClanDeathsCount(String clanName) {
+    public int getClanDeaths(String clanName) {
         String sql = "SELECT SUM(deaths) FROM clans WHERE name = ?";
         PreparedStatement stmt = connection.prepareStatement(sql);
         stmt.setString(1, clanName);
@@ -288,7 +285,7 @@ public class DatabaseManager {
 
     @SneakyThrows
     public Inventory getClanChest(String clanName) {
-        Inventory inventory = Bukkit.createInventory(null, 54, (ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chest-title"))));
+        Inventory inventory = Bukkit.createInventory(null, PowerClans.getInstance().getConfig().getInt("settings.chest.size"), (ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.title"))));
         String sql = "SELECT chest FROM clans WHERE name = ?;";
         PreparedStatement stmt = connection.prepareStatement(sql);
         stmt.setString(1, clanName);
@@ -299,5 +296,41 @@ public class DatabaseManager {
         InventoryUtility.deserialize(inventory, string);
 
         return inventory;
+    }
+
+    @SneakyThrows
+    public void setPrefix(String clanName, String newPrefix) {
+        String sql = "UPDATE clans SET prefix = ? WHERE name = ?;";
+        PreparedStatement stmt = connection.prepareStatement(sql);
+        stmt.setString(1, newPrefix);
+        stmt.setString(2, clanName);
+        stmt.executeUpdate();
+    }
+
+    @SneakyThrows
+    public void resetPrefix(String clanName) {
+        String sql = "UPDATE clans SET prefix = name WHERE name = ?;";
+        PreparedStatement stmt = connection.prepareStatement(sql);
+        stmt.setString(1, clanName);
+        stmt.executeUpdate();
+    }
+
+    @SneakyThrows
+    public String getPrefix(String clanName) {
+        String sql = "SELECT prefix FROM clans WHERE name = ?;";
+        PreparedStatement stmt = connection.prepareStatement(sql);
+        stmt.setString(1, clanName);
+        ResultSet rs = stmt.executeQuery();
+
+        if (rs.next()) {
+            return rs.getString("prefix");
+        } else {
+            return null;
+        }
+    }
+
+    @SneakyThrows
+    public void setColor(String clanName, String colorText) {
+        // TODO:
     }
 }
