@@ -38,7 +38,6 @@ public class PlaceholderHook extends PlaceholderExpansion {
 
     @Override
     public String onRequest(OfflinePlayer player, String params) {
-
         String playerName = player.getName();
 
         String clanName = PowerClans.getInstance().getDatabase().getUserClan(playerName);
@@ -60,7 +59,11 @@ public class PlaceholderHook extends PlaceholderExpansion {
         }
 
         if (params.equalsIgnoreCase("clan_prefix")) {
-            return String.valueOf(PowerClans.getInstance().getDatabase().getPrefix(clanName));
+            return PowerClans.getInstance().getDatabase().getPrefix(clanName);
+        }
+
+        if (params.equalsIgnoreCase("clan_prefix_colored")) {
+            return ColorUtility.getMsg(PowerClans.getInstance().getDatabase().getPrefixColor(clanName));
         }
 
         return null;

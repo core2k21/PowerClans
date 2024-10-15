@@ -43,8 +43,6 @@ public final class PowerClans extends JavaPlugin {
         instance = this;
         config = getConfig();
 
-        loadPlaceholderAPI();
-
         loadConfig();
         loadCommands();
         loadListeners();
@@ -52,6 +50,8 @@ public final class PowerClans extends JavaPlugin {
         database = new DatabaseManager();
         database.connect();
         database.createTable();
+
+        loadPlaceholderAPI();
     }
 
     @Override

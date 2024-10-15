@@ -26,23 +26,21 @@ settings:
     title: "Выберите цвет клана!"
     lore: "&fНажмите чтобы выбрать этот цвет!"
     material: "FEATHER"
-    # Example
     light_blue:
       name: "Голубой"
       code: "&b"
     green:
       name: "Зеленый"
       code: "&a"
-    gray:
-      name: "Серый"
-      code: "&r"
     white:
       name: "Белый"
       code: "&f"
     red:
       name: "Красный"
       code: "&c"
-    default: "gray"
+    default:
+      name: "Стандартный"
+      code: "&7"
   chest:
     title: "Клановый сундук"
     size: 54
@@ -53,6 +51,8 @@ messages:
   already-clan: "&aВы уже состоите в клане."
   clan-absent: "&cКлан {clan} не сущёствует."
   clan-exists: "&cКлан {clan} уже существует."
+  player-offline: "&cИгрок {player} не в сети."
+  player-myself: "&cВы не можете использовать это на себе."
 
   help:
     - "§x§0§0§A§4§F§BPowerClans:"
@@ -88,7 +88,7 @@ messages:
 
   invite-already: "&cИгрок уже состоит в клане!"
   invite-pending: "&cВы уже отправили запрос игроку {player}."
-  invite-send: "&fВы отправили запрос на вступления §x§0§0§A§4§F§B{player} в ваш клан."
+  invite-send: "&fВы отправили запрос на вступления §x§0§0§A§4§F§B{player} &fв ваш клан."
   invite-notify: "&fВам был отправлен запрос на вступления в клан §x§0§0§A§4§F§B{clan}. &fНапишите §x§0§0§A§4§F§B/clan accept [клан], &fчтобы принять запрос."
   invite-not-found: "&cВас не ещё приглашали в клан {clan}."
 

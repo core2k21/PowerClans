@@ -24,12 +24,22 @@ public class ClanInvite extends BaseCommand {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
-        if (PowerClans.getInstance().getDatabase().isClanOwner(player.getName()) == false) {
+        if (!PowerClans.getInstance().getDatabase().isClanOwner(player.getName())) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
             return;
         }
 
         String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
+
+        if (!Bukkit.getPlayer("inviteName").isOnline()) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.player-offline").replace("{player}", inviteName)));
+            return;
+        }
+
+        if (player.getName() == inviteName) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.player-myself")));
+            return;
+        }
 
         if (PowerClans.getInstance().getDatabase().getUserClan(inviteName) != null) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-already").replace("{clan}", clanName)));

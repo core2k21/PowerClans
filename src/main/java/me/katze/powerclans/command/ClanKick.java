@@ -31,6 +31,11 @@ public class ClanKick extends BaseCommand {
             return;
         }
 
+        if (player.getName() == clanMember) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.player-myself")));
+            return;
+        }
+
         PowerClans.getInstance().getDatabase().leaveUser(clanMember);
         Bukkit.getPlayer(clanMember).sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-notify").replace("{clan}", clanName)));
         player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-well").replace("{player}", clanMember)));

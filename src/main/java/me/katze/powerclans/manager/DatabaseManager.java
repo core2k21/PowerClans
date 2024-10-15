@@ -5,6 +5,7 @@ import lombok.SneakyThrows;
 import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.utility.ColorUtility;
 import me.katze.powerclans.utility.InventoryUtility;
+import me.katze.powerclans.utility.PrefixUtility;
 import org.bukkit.Bukkit;
 import org.bukkit.inventory.Inventory;
 
@@ -37,12 +38,13 @@ public class DatabaseManager {
 
     @SneakyThrows
     public void createClan(String owner, String clanName, String clanPrefix) {
-        String sqlClan = "INSERT INTO clans (name, prefix, owner) VALUES (?, ?, ?);";
+        String sqlClan = "INSERT INTO clans (name, prefix, owner, color) VALUES (?, ?, ?, ?);";
 
         PreparedStatement stmt = connection.prepareStatement(sqlClan, Statement.RETURN_GENERATED_KEYS);
         stmt.setString(1, clanName);
         stmt.setString(2, clanPrefix);
         stmt.setString(3, owner);
+        stmt.setString(4, "default");
         stmt.executeUpdate();
 
         ResultSet generatedKeys = stmt.getGeneratedKeys();
@@ -66,11 +68,12 @@ public class DatabaseManager {
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "name TEXT NOT NULL, "
                 + "prefix TEXT NOT NULL, "
+                + "color TEXT NOT NULL DEFAULT 'default', "
                 + "owner TEXT NOT NULL, "
                 + "chest TEXT, "
                 + "kills INTEGER NOT NULL DEFAULT 0, "
                 + "deaths INTEGER NOT NULL DEFAULT 0, "
-                + "pvp_toggle BOOLEAN NOT NULL DEFAULT 1"
+                + "pvp BOOLEAN NOT NULL DEFAULT 1"
                 + ");";
 
         String sqlPlayers = "CREATE TABLE IF NOT EXISTS players ("
@@ -252,13 +255,13 @@ public class DatabaseManager {
 
     @SneakyThrows
     public boolean getPvp(String clanName) {
-        String sql = "SELECT pvp_toggle FROM clans WHERE name = ?;";
+        String sql = "SELECT pvp FROM clans WHERE name = ?;";
         PreparedStatement stmt = connection.prepareStatement(sql);
         stmt.setString(1, clanName);
         ResultSet rs = stmt.executeQuery();
 
         if (rs.next()) {
-            return rs.getBoolean("pvp_toggle");
+            return rs.getBoolean("pvp");
         } else {
             return false;
         }
@@ -266,7 +269,7 @@ public class DatabaseManager {
 
     @SneakyThrows
     public void setPvp(String clanName, boolean status) {
-        String sql = "UPDATE clans SET pvp_toggle = ? WHERE name = ?;";
+        String sql = "UPDATE clans SET pvp = ? WHERE name = ?;";
         PreparedStatement stmt = connection.prepareStatement(sql);
         stmt.setBoolean(1, status);
         stmt.setString(2, clanName);
@@ -325,12 +328,48 @@ public class DatabaseManager {
         if (rs.next()) {
             return rs.getString("prefix");
         } else {
-            return null;
+            return clanName;
         }
     }
 
     @SneakyThrows
-    public void setColor(String clanName, String colorText) {
-        // TODO:
+    public void setColor(String clanName, String colorName) {
+        String sql = "UPDATE clans SET color = ? WHERE name = ?;";
+        PreparedStatement stmt = connection.prepareStatement(sql);
+        stmt.setString(1, colorName);
+        stmt.setString(2, clanName);
+        stmt.executeUpdate();
+    }
+
+    @SneakyThrows
+    public String getColor(String clanName) {
+        String sql = "SELECT color FROM clans WHERE name = ?;";
+        PreparedStatement stmt = connection.prepareStatement(sql);
+        stmt.setString(1, clanName);
+        ResultSet rs = stmt.executeQuery();
+
+        if (rs.next()) {
+            String colorName = rs.getString("color");
+            return PrefixUtility.getColor(colorName);
+        } else {
+            return PrefixUtility.getColor("default");
+        }
+    }
+
+    @SneakyThrows
+    public String getPrefixColor(String clanName) {
+        String sql = "SELECT prefix, color FROM clans WHERE name = ?;";
+        PreparedStatement stmt = connection.prepareStatement(sql);
+        stmt.setString(1, clanName);
+        ResultSet rs = stmt.executeQuery();
+
+        if (rs.next()) {
+            String prefix = rs.getString("prefix");
+            String colorName = rs.getString("color");
+            String colorCode = PrefixUtility.getColor(colorName);
+            return colorCode + prefix;
+        } else {
+            return null;
+        }
     }
 }

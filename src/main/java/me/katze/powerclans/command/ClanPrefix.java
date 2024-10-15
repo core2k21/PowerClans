@@ -19,11 +19,18 @@ import java.util.List;
 @CommandAlias("clan|clans|powerclans")
 public class ClanPrefix extends BaseCommand {
 
+    // TODO
+
     @Subcommand("prefix")
     @CommandPermission("powerclans.prefix")
-    public void onPrefix(CommandSender sender, @Optional String subCommand, String text) {
+    public void onPrefix(CommandSender sender, String subCommand, String text) {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
+
+        if (subCommand.isEmpty() || subCommand == null) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.prefix-usage")));
+            return;
+        }
 
         if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) == null) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
@@ -39,7 +46,7 @@ public class ClanPrefix extends BaseCommand {
 
         text = ColorUtility.removeColor(text);
 
-        if (subCommand == "set") {
+        if (subCommand.contains("set")) {
             if (text == null) {
                 player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.prefix-usage"))
                         .replace("{prefix}", PowerClans.getInstance().getDatabase().getPrefix(clanName)));
@@ -65,11 +72,11 @@ public class ClanPrefix extends BaseCommand {
             PowerClans.getInstance().getDatabase().setPrefix(clanName, text);
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.prefix-set"))
                     .replace("{prefix}", text));
-        } else if (subCommand == "reset") {
+        } else if (subCommand.contains("reset")) {
             PowerClans.getInstance().getDatabase().resetPrefix(clanName);
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.prefix-reset"))
                     .replace("{prefix}", PowerClans.getInstance().getDatabase().getPrefix(clanName)));
-        } else if (subCommand == "color") {
+        } else if (subCommand.contains("color")) {
             openMenu(player, clanName);
         } else {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.prefix-usage"))
