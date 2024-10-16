@@ -11,6 +11,7 @@ import me.katze.powerclans.listeners.KillListener;
 import me.katze.powerclans.manager.DatabaseManager;
 import me.katze.powerclans.utility.PlaceholderHook;
 import net.milkbowl.vault.economy.Economy;
+import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.RegisteredServiceProvider;
@@ -23,6 +24,8 @@ public final class PowerClans extends JavaPlugin {
     private static PowerClans instance;
     private static final Logger LOGGER = Logger.getLogger("PowerClans");
     private FileConfiguration config;
+
+    private int PLUGIN_ID = 23643;
 
     public static Economy economy = null;
 
@@ -43,7 +46,9 @@ public final class PowerClans extends JavaPlugin {
         instance = this;
         config = getConfig();
 
+        loadMetrics();
         loadConfig();
+
         loadCommands();
         loadListeners();
 
@@ -114,5 +119,9 @@ public final class PowerClans extends JavaPlugin {
         } else {
             LOGGER.warning("Error with hooking PlaceholderAPI!");
         }
+    }
+
+    public void loadMetrics() {
+        Metrics metrics = new Metrics(this, PLUGIN_ID);
     }
 }
