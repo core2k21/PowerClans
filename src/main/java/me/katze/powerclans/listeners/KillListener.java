@@ -11,16 +11,21 @@ public class KillListener implements Listener {
 
     @EventHandler
     public void on(PlayerDeathEvent e) {
+
         Player player = e.getEntity().getPlayer();
 
         Player killer = e.getEntity().getKiller();
 
-        if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) != null) {
-            PowerClans.getInstance().getDatabase().addUserDeath(player.getName());
+        if(player instanceof Player) {
+            if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) != null) {
+                PowerClans.getInstance().getDatabase().addUserDeath(player.getName());
+            }
         }
 
-        if (PowerClans.getInstance().getDatabase().getUserClan(killer.getName()) != null) {
-            PowerClans.getInstance().getDatabase().addUserKill(killer.getName());
+        if (killer instanceof Player) {
+            if (PowerClans.getInstance().getDatabase().getUserClan(killer.getName()) != null) {
+                PowerClans.getInstance().getDatabase().addUserKill(killer.getName());
+            }
         }
     }
 }
