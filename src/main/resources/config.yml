@@ -24,23 +24,17 @@ settings:
       - "Fuck"
   colors:
     title: "Выберите цвет клана!"
-    lore: "&fНажмите чтобы выбрать этот цвет!"
-    material: "FEATHER"
-    light_blue:
-      name: "Голубой"
-      code: "&b"
-    green:
-      name: "Зеленый"
-      code: "&a"
-    white:
-      name: "Белый"
-      code: "&f"
-    red:
-      name: "Красный"
-      code: "&c"
-    default:
-      name: "Стандартный"
-      code: "&7"
+    lore: "&fНажмите, чтобы установить!"
+    color:
+      white: "&fБелый"
+      gray: "&7Серый"
+      orange: "&6Оранжевый"
+      yellow: "&eЖелтый"
+      red: "&cКрасный"
+      purple: "&dФиолетовый"
+      aqua: "&bГолубой"
+      green: "&aЗеленый"
+      blue: "&9Синий"
   chest:
     title: "Клановый сундук"
     size: 54
