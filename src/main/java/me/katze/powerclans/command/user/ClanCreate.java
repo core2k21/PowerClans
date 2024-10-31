@@ -1,4 +1,4 @@
-package me.katze.powerclans.command;
+package me.katze.powerclans.command.user;
 
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
@@ -15,21 +15,12 @@ public class ClanCreate extends BaseCommand {
 
     @Subcommand("create")
     @CommandPermission("powerclans.create")
-    public void onCreate(CommandSender sender, @Optional String clanName, @Optional String clanPrefix) {
+    public void onCreate(CommandSender sender, String clanName) {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
         int cost = PowerClans.getInstance().getConfig().getInt("settings.clan-cost");
 
-        if (clanName == null) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.create-usage")));
-            return;
-        }
-
-        if (clanPrefix == null) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.create-usage")));
-            return;
-        }
 
         for (String string : PowerClans.getInstance().getConfig().getStringList("settings.clan-name.bad-words")) {
             if (clanName == string) {
@@ -39,17 +30,9 @@ public class ClanCreate extends BaseCommand {
             }
         }
 
-        for (String string : PowerClans.getInstance().getConfig().getStringList("settings.clan-prefix.bad-words")) {
-            if (clanPrefix == string) {
-                player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.create-prefix-bad-words"))
-                        .replace("{word}", string));
-                return;
-            }
-        }
-
 
         if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) != null) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.create-already")));
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.already-clan")));
             return;
         }
 
@@ -67,24 +50,15 @@ public class ClanCreate extends BaseCommand {
             return;
         }
 
-
-        if (clanPrefix.length() > PowerClans.getInstance().getConfig().getInt("settings.clan-prefix.max")
-                || clanPrefix.length() < PowerClans.getInstance().getConfig().getInt("settings.clan-prefix.min")) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.create-prefix-length"))
-                    .replace("{max}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.clan-prefix.max")))
-                    .replace("{min}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.clan-prefix.min"))));
-            return;
-        }
-
         if (PowerClans.getEconomy().getBalance(player) >= cost) {
             PowerClans.getEconomy().withdrawPlayer(player, cost);
         } else {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.create-money"))
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-enough-money"))
                     .replace("{money}", String.valueOf(cost)));
             return;
         }
 
-        PowerClans.getInstance().getDatabase().createClan(player.getName(), clanName, clanPrefix);
+        PowerClans.getInstance().getDatabase().createClan(player.getName(), clanName);
         player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.create-well"))
                 .replace("{clan}", clanName));
 

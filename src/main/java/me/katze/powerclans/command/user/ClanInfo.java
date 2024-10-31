@@ -1,0 +1,58 @@
+package me.katze.powerclans.command.user;
+
+import co.aikar.commands.BaseCommand;
+import co.aikar.commands.annotation.*;
+import me.katze.powerclans.PowerClans;
+
+import me.katze.powerclans.utility.ColorUtility;
+
+import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+
+import java.util.List;
+
+@CommandAlias("clan|clans|powerclans")
+public class ClanInfo extends BaseCommand {
+
+    @Subcommand("info")
+    @CommandPermission("powerclans.info")
+    public void onInfo(CommandSender sender, @Optional String clanName) {
+        if (!(sender instanceof Player)) return;
+        Player player = (Player) sender;
+
+        if (clanName == null || clanName.isEmpty()) {
+            clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
+        }
+
+        if (!PowerClans.getInstance().getDatabase().clanExists(clanName))  {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.clan-absent")).replace("{clan}", clanName));
+            return;
+        }
+
+        int level = PowerClans.getInstance().levelManager.getClanLevel(clanName);
+        int max_level = PowerClans.getInstance().getConfig().getInt("settings.level.max-level");
+        int max_balance = PowerClans.getInstance().getConfig().getInt("settings.bank.max-balance");
+        boolean pvp = PowerClans.getInstance().getDatabase().getPvp(clanName);
+        int balance = PowerClans.getInstance().getDatabase().getClanBalance(clanName);
+        int member_count = PowerClans.getInstance().getDatabase().getClanMembers(clanName).toArray().length;
+        int max_member_count = PowerClans.getInstance().getConfig().getInt("settings.max-size");
+        List members = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
+        String owner = PowerClans.getInstance().getDatabase().getClanOwner(clanName);
+
+        for (String string : PowerClans.getInstance().getConfig().getStringList("messages.info")) {
+            String replacedString = ColorUtility.getMsg(string)
+                    .replace("{clan}", clanName)
+                    .replace("{level}", String.valueOf(level))
+                    .replace("{max_level}", String.valueOf(max_level))
+                    .replace("{pvp}", String.valueOf(pvp))
+                    .replace("{balance}", String.valueOf(balance))
+                    .replace("{max_balance}", String.valueOf(max_balance))
+                    .replace("{member_count}", String.valueOf(member_count))
+                    .replace("{max_member_count}", String.valueOf(max_member_count))
+                    .replace("{members}", String.join(", ", members))
+                    .replace("{owner}", owner);
+            player.sendMessage(replacedString);
+        }
+    }
+}

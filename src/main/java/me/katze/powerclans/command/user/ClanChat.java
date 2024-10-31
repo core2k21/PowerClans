@@ -1,4 +1,4 @@
-package me.katze.powerclans.command;
+package me.katze.powerclans.command.user;
 
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
@@ -20,7 +20,7 @@ public class ClanChat extends BaseCommand {
 
     @Subcommand("chat")
     @CommandPermission("powerclans.chat")
-    public void onChat(CommandSender sender, @Optional String message) {
+    public void onChat(CommandSender sender, String message) {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 

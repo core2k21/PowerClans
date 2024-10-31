@@ -2,15 +2,10 @@
 
 settings:
   clan-cost: 100
+  max-size: 4
   broadcast:
     create: true
     delete: true
-  clan-prefix:
-    min: 4
-    max: 8
-    bad-words:
-      - "Admins"
-      - "Owners"
   clan-name:
     min: 4
     max: 16
@@ -22,82 +17,120 @@ settings:
     cooldown: 3
     bad-words:
       - "Fuck"
-  colors:
-    title: "Выберите цвет клана!"
-    lore: "&fНажмите, чтобы установить!"
-    color:
-      white: "&fБелый"
-      gray: "&7Серый"
-      orange: "&6Оранжевый"
-      yellow: "&eЖелтый"
-      red: "&cКрасный"
-      purple: "&dФиолетовый"
-      aqua: "&bГолубой"
-      green: "&aЗеленый"
-      blue: "&9Синий"
+  level:
+    level-points: 6
+    add-kill: 1
+    take-death: 2
+    max-level: 25
+  bank:
+    max-balance: 10000
+    min-action: 10
+    max-action: 1000
   chest:
     title: "Клановый сундук"
     size: 54
 
+
 messages:
+  # Разные сообщения
   not-clan: "&cВы не состоите ни в одном клане."
   not-leader: "&cВы не являетесь создателем клана."
-  already-clan: "&aВы уже состоите в клане."
+  max-size: "&cВ клане не может быть больше 4 учасников."
+  already-clan: "&cВы уже состоите в клане."
   clan-absent: "&cКлан {clan} не сущёствует."
   clan-exists: "&cКлан {clan} уже существует."
-  player-offline: "&cИгрок {player} не в сети."
+  player-not-found: "&cИгрок {player} не найден."
   player-myself: "&cВы не можете использовать это на себе."
+  not-enough-money: "&cДля данного действия вам нужно {money} коинов."
+  you-owner: "&cВы не можете сделать это, так как вы создатель клана."
 
+  # /clan help
   help:
     - "§x§0§0§A§4§F§BPowerClans:"
     - "§x§0§0§A§4§F§B/clan help &7- &fПоказывает список команд"
-    - "§x§0§0§A§4§F§B/clan create <имя> &7- &fСоздать новый клан"
-    - "§x§0§0§A§4§F§B/clan chest &7- &fОткрыть клановый сундук"
-    - "§x§0§0§A§4§F§B/clan leave &7- &fПокинуть клан"
-    - "§x§0§0§A§4§F§B/clan delete &7- &fУдалить клан"
 
-  create-usage: "&fИспользуйте: §x§0§0§A§4§F§B/clan create {имя} {префикс}"
-  create-money: "&cДля создания клана нужно иметь {money} коинов."
-  create-already: "&cВы уже состоите в клане."
+  # /clan create
   create-well: "&aВы успешно создали клан {clan}."
+  create-name-length: "&fИмя клана не может быть больше §x§0§0§A§4§F§B{max}, &fили меньше §x§0§0§A§4§F§B{min}."
+  create-name-bad-words: "&cВ названии клана запрещено использовать: {word}"
   create-broadcast:
     - "&r"
     - "§x§0§0§A§4§F§BPowerClans: &fИгрок §x§0§0§A§4§F§B{player} &fсоздал клан §x§0§0§A§4§F§B{clan}."
     - "&r"
-  create-prefix-length: "&fПрефикс клана не может быть больше §x§0§0§A§4§F§B{max}, &fили меньше §x§0§0§A§4§F§B{min}."
-  create-prefix-bad-words: "&cВ префиксе клана запрещено использовать: {word}"
-  create-name-length: "&fИмя клана не может быть больше §x§0§0§A§4§F§B{max}, &fили меньше §x§0§0§A§4§F§B{min}."
-  create-name-bad-words: "&cВ названии клана запрещено использовать: {word}"
 
-  leave-owner: "&cВы не можете покинуть клан, так как вы его создатель."
+  # /clan leave
   leave-well: "&aВы успешно покинули клан {clan}."
 
+  # /clan chest
   chest-well: "&aВы успешно открыли клановый сундук."
+  chest-already: "&cКлановый сундук не может открыть более 1 игрока одновременно! У меня не хватило времени пофиксить это &_&"
 
+  # /clan delete
   delete-well: "&aВы успешно удалили клан {clan}."
   delete-broadcast:
     - "&r"
     - "§x§0§0§A§4§F§BPowerClans: &fИгрок §x§0§0§A§4§F§B{player} &fудалил клан §x§0§0§A§4§F§B{clan}."
     - "&r"
 
+  # /clan invite
+  invite-well: "&fВы успешно вступили в клан: §x§0§0§A§4§F§B{clan}"
   invite-already: "&cИгрок уже состоит в клане!"
   invite-pending: "&cВы уже отправили запрос игроку {player}."
   invite-send: "&fВы отправили запрос на вступления §x§0§0§A§4§F§B{player} &fв ваш клан."
   invite-notify: "&fВам был отправлен запрос на вступления в клан §x§0§0§A§4§F§B{clan}. &fНапишите §x§0§0§A§4§F§B/clan accept [клан], &fчтобы принять запрос."
   invite-not-found: "&cВас не ещё приглашали в клан {clan}."
 
+  # /clan kick
   kick-notify: "&cВас выгнали из клана {clan}."
   kick-well: "&aВы успешно выгнали игрока {player} из клана."
   kick-not-member: "&cИгрок {player} не состоит в вашем клане."
 
+  # /clan pvp
   pvp-true: "&fВы &aвключили &fPvP в клане."
   pvp-false: "&fВы &cвыключили &fPvP в клане."
 
+  # /clan chat
   chat-style: "§x§0§0§A§4§F§B| §x§0§0§A§4§F§B{player} &7- &f{message}"
   chat-bad-words: "&cВ чате клана запрещено использовать: {word}"
   chat-disabled: "&cКлановый чат отключен."
   chat-cooldown: "&fПожалуйста, подождите §x§0§0§A§4§F§B{time} &fсекунд, чтобы писать в клановый чат."
 
-  prefix-set: "&fВы изменили префикс клана на: §x§0§0§A§4§F§B{prefix}"
-  prefix-reset: "&fВы сбросили префикс клана!"
-  prefix-usage: "&fИспользуйте: §x§0§0§A§4§F§B/clan prefix {set/reset/color} {префикс}"
+  # /clan base
+  base-not-found: "&cБаза клана не найдена."
+  base-teleport: "&aВы успешно телепортировались на базу клана."
+
+  # /clan setbase
+  setbase-well: "&aВы успешно установили базу клана!"
+
+  # /clan balance
+  balance: "&fБаланс банки клана: §x§0§0§A§4§F§B{money} &fкоинов."
+
+  # /clan deposit
+  deposit: "&fВы успешно положили §x§0§0§A§4§F§B{money} &fкоинов в банку клана."
+
+  # /clan withdraw
+  bank-not-enough-money: "&cВ банке клана не достаточно коинов для данного действия."
+  bank-max-min-action: "&fВы не можете перевести или получить больше §x§0§0§A§4§F§B{max} &fили меньше §x§0§0§A§4§F§B{min}."
+  bank-max-balance: "&fВы не можете положить больше §x§0§0§A§4§F§{max} &fкоинов в клановую банку"
+  withdraw: "&fВы успешно сняли §x§0§0§A§4§F§B{money} &fкоинов с банки клана."
+
+  # /clan info
+  info:
+    - "&r"
+    - "§x§0§0§A§4§F§BPowerClans: &fИнформация о клане §x§0§0§A§4§F§B{clan}"
+    - "&fСоздатель: §x§0§0§A§4§F§B{owner}"
+    - "&fУровень: §x§0§0§A§4§F§B{level}/{max_level}"
+    - "&fПвп: §x§0§0§A§4§F§B{pvp}"
+    - "&fБаланс: §x§0§0§A§4§F§B{balance}/{max_balance}"
+    - "&fВсего учасников: §x§0§0§A§4§F§B{member_count}/{max_member_count}"
+    - "&fУчасники: §x§0§0§A§4§F§B{members}"
+    - "&r"
+
+  # /clan member
+  member:
+    - "&r"
+    - "§x§0§0§A§4§F§BPowerClans: &fИнформация о игроке §x§0§0§A§4§F§B{player}"
+    - "&fКлан: §x§0§0§A§4§F§B{clan}"
+    - "&fУбийств: &a{kills}"
+    - "&fСмертей: &c{deaths}"
+    - "&r"

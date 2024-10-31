@@ -1,4 +1,4 @@
-package me.katze.powerclans.command;
+package me.katze.powerclans.command.user;
 
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
@@ -19,8 +19,9 @@ public class ClanInvite extends BaseCommand {
     public static Map<String, String> inviteMap = new HashMap<>();
 
     @Subcommand("invite")
+    @CommandCompletion("@players")
     @CommandPermission("powerclans.invite")
-    public void onInvite(CommandSender sender, @Optional String inviteName) {
+    public void onInvite(CommandSender sender, String inviteName) {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
@@ -32,7 +33,7 @@ public class ClanInvite extends BaseCommand {
         String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
 
         if (!Bukkit.getPlayer("inviteName").isOnline()) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.player-offline").replace("{player}", inviteName)));
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.player-not-found").replace("{player}", inviteName)));
             return;
         }
 
@@ -48,6 +49,11 @@ public class ClanInvite extends BaseCommand {
 
         if (inviteMap.containsKey(inviteName) && inviteMap.containsValue(clanName)) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-pending").replace("{player}", inviteName)));
+            return;
+        }
+
+        if (PowerClans.getInstance().getDatabase().getClanMembers(clanName).size() == 3) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.max-size")));
             return;
         }
 

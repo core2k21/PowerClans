@@ -1,4 +1,4 @@
-package me.katze.powerclans.command;
+package me.katze.powerclans.command.user;
 
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
@@ -14,8 +14,9 @@ import org.bukkit.entity.Player;
 public class ClanKick extends BaseCommand {
 
     @Subcommand("kick")
+    @CommandCompletion("@players")
     @CommandPermission("powerclans.kick")
-    public void onKick(CommandSender sender, @Optional String clanMember) {
+    public void onKick(CommandSender sender, String clanMember) {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 

@@ -5,8 +5,8 @@ import lombok.SneakyThrows;
 import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.utility.ColorUtility;
 import me.katze.powerclans.utility.InventoryUtility;
-import me.katze.powerclans.utility.PrefixUtility;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.inventory.Inventory;
 
 import java.sql.*;
@@ -37,14 +37,12 @@ public class DatabaseManager {
     }
 
     @SneakyThrows
-    public void createClan(String owner, String clanName, String clanPrefix) {
-        String sqlClan = "INSERT INTO clans (name, prefix, owner, color) VALUES (?, ?, ?, ?);";
+    public void createClan(String owner, String clanName) {
+        String sqlClan = "INSERT INTO clans (name, owner, balance) VALUES (?, ?, 0);";
 
         PreparedStatement stmt = connection.prepareStatement(sqlClan, Statement.RETURN_GENERATED_KEYS);
         stmt.setString(1, clanName);
-        stmt.setString(2, clanPrefix);
-        stmt.setString(3, owner);
-        stmt.setString(4, "default");
+        stmt.setString(2, owner);
         stmt.executeUpdate();
 
         ResultSet generatedKeys = stmt.getGeneratedKeys();
@@ -62,18 +60,19 @@ public class DatabaseManager {
         }
     }
 
+
     @SneakyThrows
     public void createTable() {
         String sqlClans = "CREATE TABLE IF NOT EXISTS clans ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "name TEXT NOT NULL, "
-                + "prefix TEXT NOT NULL, "
-                + "color TEXT NOT NULL DEFAULT 'default', "
                 + "owner TEXT NOT NULL, "
+                + "base TEXT, "
                 + "chest TEXT, "
                 + "kills INTEGER NOT NULL DEFAULT 0, "
                 + "deaths INTEGER NOT NULL DEFAULT 0, "
-                + "pvp BOOLEAN NOT NULL DEFAULT 1"
+                + "pvp BOOLEAN NOT NULL DEFAULT 1, "
+                + "balance INTEGER NOT NULL DEFAULT 0"
                 + ");";
 
         String sqlPlayers = "CREATE TABLE IF NOT EXISTS players ("
@@ -103,7 +102,6 @@ public class DatabaseManager {
         stmt.execute(sqlTriggerUpdateDeaths);
     }
 
-
     // Users
     @SneakyThrows
     public void addUserKill(String playerName) {
@@ -120,6 +118,35 @@ public class DatabaseManager {
         stmt.setString(1, playerName);
         stmt.executeUpdate();
     }
+
+    @SneakyThrows
+    public int getUserKills(String playerName) {
+        String sql = "SELECT kills FROM players WHERE name = ?;";
+        PreparedStatement stmt = connection.prepareStatement(sql);
+        stmt.setString(1, playerName);
+        ResultSet rs = stmt.executeQuery();
+
+        if (rs.next()) {
+            return rs.getInt("kills");
+        } else {
+            return 0;
+        }
+    }
+
+    @SneakyThrows
+    public int getUserDeaths(String playerName) {
+        String sql = "SELECT deaths FROM players WHERE name = ?;";
+        PreparedStatement stmt = connection.prepareStatement(sql);
+        stmt.setString(1, playerName);
+        ResultSet rs = stmt.executeQuery();
+
+        if (rs.next()) {
+            return rs.getInt("deaths");
+        } else {
+            return 0;
+        }
+    }
+
 
     @SneakyThrows
     public String getUserClan(String playerName) {
@@ -148,11 +175,13 @@ public class DatabaseManager {
 
         return false;
     }
+
     @SneakyThrows
     public void leaveUser(String playerName) {
         String deletePlayerSql = "DELETE FROM players WHERE name = ?;";
         PreparedStatement deletePlayerStmt = connection.prepareStatement(deletePlayerSql);
         deletePlayerStmt.setString(1, playerName);
+        deletePlayerStmt.executeUpdate();
     }
 
     @SneakyThrows
@@ -279,12 +308,24 @@ public class DatabaseManager {
     @SneakyThrows
     public void saveClanChest(String clanName, Inventory inventory) {
         String string = InventoryUtility.serializer(inventory);
+
         String sql = "UPDATE clans SET chest = ? WHERE name = ?;";
-        PreparedStatement stmt = connection.prepareStatement(sql);
-        stmt.setString(1, string);
-        stmt.setString(2, clanName);
-        stmt.executeUpdate();
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            connection.setAutoCommit(false);
+
+            stmt.setString(1, string);
+            stmt.setString(2, clanName);
+            stmt.executeUpdate();
+
+            connection.commit();
+        } catch (SQLException e) {
+            connection.rollback();
+            throw e;
+        } finally {
+            connection.setAutoCommit(true);
+        }
     }
+
 
     @SneakyThrows
     public Inventory getClanChest(String clanName) {
@@ -302,72 +343,89 @@ public class DatabaseManager {
     }
 
     @SneakyThrows
-    public void setPrefix(String clanName, String newPrefix) {
-        String sql = "UPDATE clans SET prefix = ? WHERE name = ?;";
+    public void setClanBase(String clanName, Location location) {
+        String sql = "UPDATE clans SET base = ? WHERE name = ?;";
         PreparedStatement stmt = connection.prepareStatement(sql);
-        stmt.setString(1, newPrefix);
+
+        String baseLocation = location.getWorld().getName() + "," + location.getX() + "," + location.getY() + "," + location.getZ();
+        stmt.setString(1, baseLocation);
         stmt.setString(2, clanName);
         stmt.executeUpdate();
     }
 
     @SneakyThrows
-    public void resetPrefix(String clanName) {
-        String sql = "UPDATE clans SET prefix = name WHERE name = ?;";
-        PreparedStatement stmt = connection.prepareStatement(sql);
-        stmt.setString(1, clanName);
-        stmt.executeUpdate();
-    }
-
-    @SneakyThrows
-    public String getPrefix(String clanName) {
-        String sql = "SELECT prefix FROM clans WHERE name = ?;";
+    public Location getClanBase(String clanName) {
+        String sql = "SELECT base FROM clans WHERE name = ?;";
         PreparedStatement stmt = connection.prepareStatement(sql);
         stmt.setString(1, clanName);
         ResultSet rs = stmt.executeQuery();
 
         if (rs.next()) {
-            return rs.getString("prefix");
+            String baseLocation = rs.getString("base");
+            String[] parts = baseLocation.split(",");
+            String worldName = parts[0];
+            double x = Double.parseDouble(parts[1]);
+            double y = Double.parseDouble(parts[2]);
+            double z = Double.parseDouble(parts[3]);
+
+            return new Location(Bukkit.getWorld(worldName), x, y, z);
         } else {
-            return clanName;
+            return null;
         }
     }
 
     @SneakyThrows
-    public void setColor(String clanName, String colorName) {
-        String sql = "UPDATE clans SET color = ? WHERE name = ?;";
+    public void withdrawClan(String clanName, int amount) {
+        String sql = "UPDATE clans SET balance = balance - ? WHERE name = ? AND balance >= ?;";
         PreparedStatement stmt = connection.prepareStatement(sql);
-        stmt.setString(1, colorName);
+        stmt.setInt(1, amount);
+        stmt.setString(2, clanName);
+        stmt.setInt(3, amount);
+
+        stmt.executeUpdate();
+    }
+
+    @SneakyThrows
+    public void setClanBalance(String clanName, int newBalance) {
+        String sql = "UPDATE clans SET balance = ? WHERE name = ?;";
+        PreparedStatement stmt = connection.prepareStatement(sql);
+        stmt.setInt(1, newBalance);
         stmt.setString(2, clanName);
         stmt.executeUpdate();
     }
 
     @SneakyThrows
-    public String getColor(String clanName) {
-        String sql = "SELECT color FROM clans WHERE name = ?;";
+    public void depositClan(String clanName, int amount) {
+        String sql = "UPDATE clans SET balance = balance + ? WHERE name = ?;";
+        PreparedStatement stmt = connection.prepareStatement(sql);
+        stmt.setInt(1, amount);
+        stmt.setString(2, clanName);
+        stmt.executeUpdate();
+    }
+
+    @SneakyThrows
+    public int getClanBalance(String clanName) {
+        String sql = "SELECT balance FROM clans WHERE name = ?;";
         PreparedStatement stmt = connection.prepareStatement(sql);
         stmt.setString(1, clanName);
         ResultSet rs = stmt.executeQuery();
 
         if (rs.next()) {
-            String colorName = rs.getString("color");
-            return PrefixUtility.getColor(colorName);
+            return rs.getInt("balance");
         } else {
-            return PrefixUtility.getColor("default");
+            return 0;
         }
     }
 
     @SneakyThrows
-    public String getPrefixColor(String clanName) {
-        String sql = "SELECT prefix, color FROM clans WHERE name = ?;";
+    public String getClanOwner(String clanName) {
+        String sql = "SELECT owner FROM clans WHERE name = ?;";
         PreparedStatement stmt = connection.prepareStatement(sql);
         stmt.setString(1, clanName);
         ResultSet rs = stmt.executeQuery();
 
         if (rs.next()) {
-            String prefix = rs.getString("prefix");
-            String colorName = rs.getString("color");
-            String colorCode = PrefixUtility.getColor(colorName);
-            return colorCode + prefix;
+            return rs.getString("owner");
         } else {
             return null;
         }

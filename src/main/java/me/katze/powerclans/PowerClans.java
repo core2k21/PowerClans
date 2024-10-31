@@ -4,11 +4,12 @@ import co.aikar.commands.PaperCommandManager;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.SneakyThrows;
-import me.katze.powerclans.command.*;
+import me.katze.powerclans.command.user.*;
 import me.katze.powerclans.listeners.ChestListener;
 import me.katze.powerclans.listeners.DamageListener;
 import me.katze.powerclans.listeners.KillListener;
 import me.katze.powerclans.manager.DatabaseManager;
+import me.katze.powerclans.manager.LevelManager;
 import me.katze.powerclans.utility.PlaceholderHook;
 import net.milkbowl.vault.economy.Economy;
 import org.bstats.bukkit.Metrics;
@@ -17,6 +18,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.Map;
 import java.util.logging.Logger;
 
 public final class PowerClans extends JavaPlugin {
@@ -32,6 +34,7 @@ public final class PowerClans extends JavaPlugin {
     @Getter
     @Setter
     public DatabaseManager database;
+    public LevelManager levelManager;
 
     @SneakyThrows
     @Override
@@ -52,6 +55,8 @@ public final class PowerClans extends JavaPlugin {
         loadCommands();
         loadListeners();
 
+        levelManager = new LevelManager();
+
         database = new DatabaseManager();
         database.connect();
         database.createTable();
@@ -61,7 +66,7 @@ public final class PowerClans extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        database.disconnect();
+        PowerClans.getInstance().getDatabase().disconnect();
     }
 
     public void loadCommands() {
@@ -77,7 +82,13 @@ public final class PowerClans extends JavaPlugin {
         commandManager.registerCommand(new ClanKick());
         commandManager.registerCommand(new ClanPvP());
         commandManager.registerCommand(new ClanChat());
-        commandManager.registerCommand(new ClanPrefix());
+        //commandManager.registerCommand(new ClanBase());
+        //commandManager.registerCommand(new ClanSetBase());
+        commandManager.registerCommand(new ClanBalance());
+        commandManager.registerCommand(new ClanDeposit());
+        commandManager.registerCommand(new ClanWithdraw());
+        commandManager.registerCommand(new ClanInfo());
+        commandManager.registerCommand(new ClanMember());
     }
 
     public void loadListeners() {

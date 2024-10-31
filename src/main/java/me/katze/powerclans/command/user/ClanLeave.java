@@ -1,4 +1,4 @@
-package me.katze.powerclans.command;
+package me.katze.powerclans.command.user;
 
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
@@ -26,7 +26,7 @@ public class ClanLeave extends BaseCommand {
         String clanName = PowerClans.getInstance().database.getUserClan(player.getName());
 
         if (PowerClans.getInstance().getDatabase().isClanOwner(player.getName()) == true) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.leave-owner")));
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.you-owner")));
             return;
         }
 

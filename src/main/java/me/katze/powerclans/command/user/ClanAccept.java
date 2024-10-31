@@ -1,4 +1,4 @@
-package me.katze.powerclans.command;
+package me.katze.powerclans.command.user;
 
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
@@ -12,7 +12,7 @@ public class ClanAccept extends BaseCommand {
 
     @Subcommand("accept")
     @CommandPermission("powerclans.accept")
-    public void onAccept(CommandSender sender, @Optional String clanName) {
+    public void onAccept(CommandSender sender, String clanName) {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
@@ -26,8 +26,14 @@ public class ClanAccept extends BaseCommand {
             return;
         }
 
+        if (PowerClans.getInstance().getDatabase().getClanMembers(clanName).size() == 3) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.max-size")));
+            return;
+        }
+
         if (ClanInvite.inviteMap.containsKey(player.getName()) && ClanInvite.inviteMap.containsValue(clanName)) {
             PowerClans.getInstance().getDatabase().inviteUser(player.getName(), clanName);
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-well")));
         } else {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-not-found").replace("{clan}", clanName)));
         }
