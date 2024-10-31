@@ -13,7 +13,6 @@ import java.util.Map;
 
 @CommandAlias("clan|clans|powerclans")
 public class ClanSetBase extends BaseCommand {
-    public static Map<String, Long> cooldownMap = new HashMap<>();
 
     @Subcommand("setbase")
     @CommandPermission("powerclans.setbase")

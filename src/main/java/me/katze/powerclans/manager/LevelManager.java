@@ -2,6 +2,10 @@ package me.katze.powerclans.manager;
 
 import me.katze.powerclans.PowerClans;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 public class LevelManager {
 
     public int getClanLevel(String clan) {
@@ -30,5 +34,18 @@ public class LevelManager {
         }
 
         return level;
+    }
+
+    public List<String> getClansLevel() {
+        List<String> clans = PowerClans.getInstance().getDatabase().getClans();
+
+        Map<String, Integer> clanKillsMap = new HashMap<>();
+        for (String clan : clans) {
+            clanKillsMap.put(clan, PowerClans.getInstance().levelManager.getClanLevel(clan));
+        }
+
+        clans.sort((clan1, clan2) -> Integer.compare(clanKillsMap.get(clan2), clanKillsMap.get(clan1)));
+
+        return clans;
     }
 }

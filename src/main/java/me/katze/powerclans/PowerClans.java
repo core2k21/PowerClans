@@ -89,6 +89,7 @@ public final class PowerClans extends JavaPlugin {
         commandManager.registerCommand(new ClanWithdraw());
         commandManager.registerCommand(new ClanInfo());
         commandManager.registerCommand(new ClanMember());
+        commandManager.registerCommand(new ClanTop());
     }
 
     public void loadListeners() {

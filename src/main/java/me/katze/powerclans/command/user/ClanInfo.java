@@ -30,6 +30,8 @@ public class ClanInfo extends BaseCommand {
             return;
         }
 
+        int kills = PowerClans.getInstance().getDatabase().getClanKills(clanName);
+        int deaths = PowerClans.getInstance().getDatabase().getClanDeaths(clanName);
         int level = PowerClans.getInstance().levelManager.getClanLevel(clanName);
         int max_level = PowerClans.getInstance().getConfig().getInt("settings.level.max-level");
         int max_balance = PowerClans.getInstance().getConfig().getInt("settings.bank.max-balance");
@@ -51,6 +53,8 @@ public class ClanInfo extends BaseCommand {
                     .replace("{member_count}", String.valueOf(member_count))
                     .replace("{max_member_count}", String.valueOf(max_member_count))
                     .replace("{members}", String.join(", ", members))
+                    .replace("{kills}", String.valueOf(kills))
+                    .replace("{deaths}", String.valueOf(deaths))
                     .replace("{owner}", owner);
             player.sendMessage(replacedString);
         }

@@ -12,7 +12,9 @@ import org.bukkit.inventory.Inventory;
 import java.sql.*;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Logger;
 
 public class DatabaseManager {
@@ -429,5 +431,34 @@ public class DatabaseManager {
         } else {
             return null;
         }
+    }
+
+    @SneakyThrows
+    public List<String> getClans() {
+        String sql = "SELECT name FROM clans;";
+        PreparedStatement stmt = connection.prepareStatement(sql);
+        ResultSet rs = stmt.executeQuery();
+
+        List<String> clanNames = new ArrayList<>();
+
+        while (rs.next()) {
+            clanNames.add(rs.getString("name"));
+        }
+
+        return clanNames;
+    }
+
+
+    public List<String> getClansKills() {
+        List<String> clans = getClans();
+
+        Map<String, Integer> clanKillsMap = new HashMap<>();
+        for (String clan : clans) {
+            clanKillsMap.put(clan, getClanKills(clan));
+        }
+
+        clans.sort((clan1, clan2) -> Integer.compare(clanKillsMap.get(clan2), clanKillsMap.get(clan1)));
+
+        return clans;
     }
 }

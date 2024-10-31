@@ -12,7 +12,6 @@ import java.util.Map;
 
 @CommandAlias("clan|clans|powerclans")
 public class ClanWithdraw extends BaseCommand {
-    public static Map<String, Long> cooldownMap = new HashMap<>();
 
     @Subcommand("withdraw")
     @CommandPermission("powerclans.withdraw")
