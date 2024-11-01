@@ -3,6 +3,8 @@
 settings:
   clan-cost: 100
   max-size: 4
+  cache:
+    time: 5
   broadcast:
     create: true
     delete: true

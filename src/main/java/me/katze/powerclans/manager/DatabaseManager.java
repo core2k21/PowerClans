@@ -32,15 +32,17 @@ public class DatabaseManager {
 
     @SneakyThrows
     public void connect() {
+        int cacheTime = PowerClans.getInstance().getConfig().getInt("settings.cache.time");
+
         Class.forName("org.sqlite.JDBC");
+
         this.connection = DriverManager.getConnection("jdbc:sqlite:plugins/PowerClans/database.db");
 
         this.clanCache = CacheBuilder.newBuilder()
-                .expireAfterWrite(3, TimeUnit.SECONDS)
+                .expireAfterWrite(cacheTime, TimeUnit.SECONDS)
                 .build();
-
         this.pvpCache = CacheBuilder.newBuilder()
-                .expireAfterWrite(3, TimeUnit.SECONDS)
+                .expireAfterWrite(cacheTime, TimeUnit.SECONDS)
                 .build();
 
         LOGGER.info("Database connection successful!");
