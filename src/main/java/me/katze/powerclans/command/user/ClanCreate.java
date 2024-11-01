@@ -21,6 +21,10 @@ public class ClanCreate extends BaseCommand {
 
         int cost = PowerClans.getInstance().getConfig().getInt("settings.clan-cost");
 
+        if (!clanName.matches("^[a-zA-Z0-9_]+$")) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.name-not-valid")));
+            return;
+        }
 
         for (String string : PowerClans.getInstance().getConfig().getStringList("settings.clan-name.bad-words")) {
             if (clanName == string) {

@@ -26,7 +26,8 @@ public class ClanInfo extends BaseCommand {
         }
 
         if (!PowerClans.getInstance().getDatabase().clanExists(clanName))  {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.clan-absent")).replace("{clan}", clanName));
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.clan-absent"))
+                    .replace("{clan}", clanName));
             return;
         }
 

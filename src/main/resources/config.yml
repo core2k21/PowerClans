@@ -77,6 +77,7 @@ messages:
   player-myself: "&cВы не можете использовать это на себе."
   not-enough-money: "&cДля данного действия вам нужно {money} коинов."
   you-owner: "&cВы не можете сделать это, так как вы создатель клана."
+  name-not-valid: "&cИмя клана не допустимое."
 
   # /clan help
   help:
