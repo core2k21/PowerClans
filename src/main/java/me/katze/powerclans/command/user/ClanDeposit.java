@@ -36,7 +36,7 @@ public class ClanDeposit extends BaseCommand {
         int balance = PowerClans.getInstance().getDatabase().getClanBalance(clanName);
         int general = balance + count;
 
-        if (general > PowerClans.getInstance().getConfig().getInt("settings.bank.max-balance")) {
+        if (general > PowerClans.getInstance().levelManager.getMaxBalance(PowerClans.getInstance().levelManager.getClanLevel(clanName))) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.bank-max-balance"))
                     .replace("{max}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.bank.max-balance"))));
             return;

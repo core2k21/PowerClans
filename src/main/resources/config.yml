@@ -18,12 +18,31 @@ settings:
     bad-words:
       - "Fuck"
   level:
-    level-points: 6
+    level-points: 4
     add-kill: 1
   bank:
     max-balance: 10000
     min-action: 10
     max-action: 1000
+    levels:
+      level-1:
+        multiplying: 0.1
+        max-balance: 1000
+      level-5:
+        multiplying: 0.1
+        max-balance: 2000
+      level-10:
+        multiplying: 0.2
+        max-balance: 4000
+      level-15:
+        multiplying: 0.2
+        max-balance: 6000
+      level-20:
+        multiplying: 0.3
+        max-balance: 8000
+      level-25:
+        multiplying: 0.3
+        max-balance: 10000
   chest:
     title: "Клановый сундук"
     size: 54
@@ -61,6 +80,21 @@ messages:
   help:
     - "§x§0§0§A§4§F§BPowerClans:"
     - "§x§0§0§A§4§F§B/clan help &7- &fПоказывает список команд"
+    - "§x§0§0§A§4§F§B/clan accept {клан} &7- &fПринять запрос в клан"
+    - "§x§0§0§A§4§F§B/clan balance &7- &fПосмотреть баланс клана"
+    - "§x§0§0§A§4§F§B/clan chat {сообщение} &7- &fНаписать в клановый чат"
+    - "§x§0§0§A§4§F§B/clan chest &7- &fКлановый сундук"
+    - "§x§0§0§A§4§F§B/clan create {имя} &7- &fСоздать клан"
+    - "§x§0§0§A§4§F§B/clan delete &7- &fУдалить клан"
+    - "§x§0§0§A§4§F§B/clan deposit &7- &fПоложить деньги в клан"
+    - "§x§0§0§A§4§F§B/clan withdraw &7- &fСнять деньги с клана"
+    - "§x§0§0§A§4§F§B/clan info {клан} &7- &fИнформация о клане"
+    - "§x§0§0§A§4§F§B/clan invite {игрок} &7- &fПригласить игрока в клан"
+    - "§x§0§0§A§4§F§B/clan kick {игрок} &7- &fКикнуть игрока"
+    - "§x§0§0§A§4§F§B/clan leave &7- &fПокинуть клан"
+    - "§x§0§0§A§4§F§B/clan member {игрок} &7- &fПосмотреть информацию о игроке"
+    - "§x§0§0§A§4§F§B/clan pvp &7- &fИзменить режим PvP в клане"
+    - "§x§0§0§A§4§F§B/clan top {kills/level} &7- &fТоп кланов"
 
   # /clan create
   create-well: "&aВы успешно создали клан {clan}."
@@ -125,7 +159,7 @@ messages:
   # /clan withdraw
   bank-not-enough-money: "&cВ банке клана не достаточно коинов для данного действия."
   bank-max-min-action: "&fВы не можете перевести или получить больше §x§0§0§A§4§F§B{max} &fили меньше §x§0§0§A§4§F§B{min}."
-  bank-max-balance: "&fВы не можете положить больше §x§0§0§A§4§F§{max} &fкоинов в клановую банку"
+  bank-max-balance: "&fВы не можете положить больше §x§0§0§A§4§F§{max} &fкоинов в клановую банку. Чтобы увеличить лимит повысьте уровень."
   withdraw: "&fВы успешно сняли §x§0§0§A§4§F§B{money} &fкоинов с банки клана."
 
   # /clan info

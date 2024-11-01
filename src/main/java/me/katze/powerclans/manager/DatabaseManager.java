@@ -357,43 +357,7 @@ public class DatabaseManager {
 
         InventoryUtility.deserialize(inventory, string);
 
-        if (PowerClans.getInstance().getConfig().getBoolean("settings.chest.levels.enabled")) {
-            int clanLevel = PowerClans.getInstance().levelManager.getClanLevel(clanName);
-
-            int level1 = PowerClans.getInstance().getConfig().getInt("settings.chest.levels.rows.level-1");
-            int level5 = PowerClans.getInstance().getConfig().getInt("settings.chest.levels.rows.level-5");
-            int level10 = PowerClans.getInstance().getConfig().getInt("settings.chest.levels.rows.level-10");
-            int level15 = PowerClans.getInstance().getConfig().getInt("settings.chest.levels.rows.level-15");
-            int level20 = PowerClans.getInstance().getConfig().getInt("settings.chest.levels.rows.level-20");
-            int level25 = PowerClans.getInstance().getConfig().getInt("settings.chest.levels.rows.level-25");
-
-            int rowsToKeep = 0;
-            if (clanLevel >= 25) {
-                rowsToKeep = level25;
-            } else if (clanLevel >= 20) {
-                rowsToKeep = level20;
-            } else if (clanLevel >= 15) {
-                rowsToKeep = level15;
-            } else if (clanLevel >= 10) {
-                rowsToKeep = level10;
-            } else if (clanLevel >= 5) {
-                rowsToKeep = level5;
-            } else {
-                rowsToKeep = level1;
-            }
-
-            int rowSize = 9;
-
-            ItemStack barrierItem = new ItemStack(Material.BARRIER);
-            ItemMeta barrierMeta = barrierItem.getItemMeta();
-
-            barrierMeta.setDisplayName(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.item-block.name")));
-            barrierItem.setItemMeta(barrierMeta);
-
-            for (int i = rowsToKeep * rowSize; i < inventory.getSize(); i++) {
-                inventory.setItem(i, barrierItem);
-            }
-        }
+        PowerClans.getInstance().levelManager.handlingClanChest(inventory, clanName);
 
         return inventory;
     }
@@ -515,4 +479,31 @@ public class DatabaseManager {
 
         return clans;
     }
+
+    @SneakyThrows
+    public void multiplyingClanBalance() {
+        String sqlSelect = "SELECT id, name, balance FROM clans;";
+        PreparedStatement selectStmt = connection.prepareStatement(sqlSelect);
+        ResultSet rs = selectStmt.executeQuery();
+
+        String sqlUpdate = "UPDATE clans SET balance = ? WHERE id = ?;";
+        PreparedStatement updateStmt = connection.prepareStatement(sqlUpdate);
+
+        while (rs.next()) {
+            int clanId = rs.getInt("id");
+            String clanName = rs.getString("name");
+            int balance = rs.getInt("balance");
+
+            int clanLevel = PowerClans.getInstance().levelManager.getClanLevel(clanName);
+
+            double multiplier = PowerClans.getInstance().levelManager.getMultiplying(clanLevel);
+
+            int newBalance = (int) (balance * multiplier);
+
+            updateStmt.setInt(1, newBalance);
+            updateStmt.setInt(2, clanId);
+            updateStmt.executeUpdate();
+        }
+    }
+
 }

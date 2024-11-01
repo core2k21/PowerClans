@@ -10,6 +10,7 @@ import me.katze.powerclans.listeners.DamageListener;
 import me.katze.powerclans.listeners.KillListener;
 import me.katze.powerclans.manager.DatabaseManager;
 import me.katze.powerclans.manager.LevelManager;
+import me.katze.powerclans.task.MultiplyingTask;
 import me.katze.powerclans.utility.PlaceholderHook;
 import net.milkbowl.vault.economy.Economy;
 import org.bstats.bukkit.Metrics;
@@ -54,6 +55,7 @@ public final class PowerClans extends JavaPlugin {
 
         loadCommands();
         loadListeners();
+        loadTasks();
 
         levelManager = new LevelManager();
 
@@ -101,6 +103,10 @@ public final class PowerClans extends JavaPlugin {
     public void loadConfig() {
         getConfig().options().copyDefaults(true);
         saveConfig();
+    }
+
+    public void loadTasks() {
+        MultiplyingTask.hourlyTask();
     }
 
     public static PowerClans getInstance() {
