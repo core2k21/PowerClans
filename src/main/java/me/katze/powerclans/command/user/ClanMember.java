@@ -40,6 +40,7 @@ public class ClanMember extends BaseCommand {
         for (String string : PowerClans.getInstance().getConfig().getStringList("messages.member")) {
             String replacedString = ColorUtility.getMsg(string)
                     .replace("{clan}", userClan)
+                    .replace("{player}", user)
                     .replace("{kills}", String.valueOf(userKills))
                     .replace("{deaths}", String.valueOf(userDeaths));
             player.sendMessage(replacedString);

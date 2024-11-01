@@ -15,7 +15,8 @@ public class ClanDelete extends BaseCommand {
 
     @Subcommand("delete")
     @CommandPermission("powerclans.delete")
-    public void onDelete(CommandSender sender) {
+    @CommandCompletion("accept")
+    public void onDelete(CommandSender sender, String accept) {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
@@ -27,6 +28,11 @@ public class ClanDelete extends BaseCommand {
         String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
 
         if (PowerClans.getInstance().getDatabase().isClanOwner(player.getName()) != true) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+            return;
+        }
+
+        if (accept != "accept") {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
             return;
         }

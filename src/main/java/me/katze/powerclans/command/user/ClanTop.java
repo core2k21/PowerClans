@@ -9,6 +9,7 @@ import me.katze.powerclans.utility.ColorUtility;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.List;
 
@@ -23,17 +24,19 @@ public class ClanTop extends BaseCommand {
         Player player = (Player) sender;
 
         if (type.equalsIgnoreCase("kills")) {
-
-            for (String string : PowerClans.getInstance().getConfig().getStringList("messages.top-kills")) {
-                if (string.equalsIgnoreCase("{format}")) {
+            new BukkitRunnable() {
+                @Override
+                public void run() {
                     List<String> killsList = PowerClans.getInstance().getDatabase().getClansKills();
+                    String notFound = PowerClans.getInstance().getConfig().getString("messages.top-kills-not-found");
 
                     for (int i = 0; i < 5; i++) {
                         int top = i + 1;
 
                         if (i >= killsList.size()) {
-                            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.top-kills-not-found")
-                                    .replace("{top}", String.valueOf(top))));
+                            Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
+                                player.sendMessage(ColorUtility.getMsg(notFound.replace("{clan_top}", String.valueOf(top))));
+                            });
                             continue;
                         }
 
@@ -43,32 +46,34 @@ public class ClanTop extends BaseCommand {
                         int deaths = PowerClans.getInstance().getDatabase().getClanDeaths(clan);
                         int level = PowerClans.getInstance().levelManager.getClanLevel(clan);
 
-                        player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.top-kills-format")
+                        String formattedMessage = PowerClans.getInstance().getConfig().getString("messages.top-kills-format")
                                 .replace("{top}", String.valueOf(top))
-                                .replace("{clan_name}", String.valueOf(clan))
+                                .replace("{clan_name}", clan)
                                 .replace("{clan_owner}", owner)
                                 .replace("{clan_level}", String.valueOf(level))
                                 .replace("{clan_kills}", String.valueOf(kills))
-                                .replace("{clan_deaths}", String.valueOf(deaths))));
+                                .replace("{clan_deaths}", String.valueOf(deaths));
+
+                        Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
+                            player.sendMessage(ColorUtility.getMsg(formattedMessage));
+                        });
                     }
                 }
-
-                String replacedString = string
-                        .replace("{format}", "");
-
-                player.sendMessage(ColorUtility.getMsg(replacedString));
-            }
+            }.runTaskAsynchronously(PowerClans.getInstance());
         } else if (type.equalsIgnoreCase("level")) {
-            for (String string : PowerClans.getInstance().getConfig().getStringList("messages.top-level")) {
-                if (string.equalsIgnoreCase("{format}")) {
+            new BukkitRunnable() {
+                @Override
+                public void run() {
                     List<String> levelList = PowerClans.getInstance().levelManager.getClansLevel();
+                    String notFound = PowerClans.getInstance().getConfig().getString("messages.top-level-not-found");
 
                     for (int i = 0; i < 5; i++) {
                         int top = i + 1;
 
                         if (i >= levelList.size()) {
-                            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.top-level-not-found")
-                                    .replace("{clan_top}", String.valueOf(top))));
+                            Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
+                                player.sendMessage(ColorUtility.getMsg(notFound.replace("{clan_top}", String.valueOf(top))));
+                            });
                             continue;
                         }
 
@@ -78,22 +83,22 @@ public class ClanTop extends BaseCommand {
                         int deaths = PowerClans.getInstance().getDatabase().getClanDeaths(clan);
                         int level = PowerClans.getInstance().levelManager.getClanLevel(clan);
 
-                        player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.top-level-format")
+                        String formattedMessage = PowerClans.getInstance().getConfig().getString("messages.top-level-format")
                                 .replace("{clan_top}", String.valueOf(top))
-                                .replace("{clan_name}", String.valueOf(clan))
+                                .replace("{clan_name}", clan)
                                 .replace("{clan_owner}", owner)
                                 .replace("{clan_level}", String.valueOf(level))
                                 .replace("{clan_kills}", String.valueOf(kills))
-                                .replace("{clan_deaths}", String.valueOf(deaths))));
+                                .replace("{clan_deaths}", String.valueOf(deaths));
+
+                        Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
+                            player.sendMessage(ColorUtility.getMsg(formattedMessage));
+                        });
                     }
                 }
-
-                String replacedString = string
-                        .replace("{format}", "");
-
-                player.sendMessage(ColorUtility.getMsg(replacedString));
-            }
+            }.runTaskAsynchronously(PowerClans.getInstance());
         }
+
 
         // Мне лень делать другие топы
     }

@@ -24,6 +24,18 @@ public class ClanChat extends BaseCommand {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
+        long currentTime = System.currentTimeMillis();
+        long cooldownTime = PowerClans.getInstance().getConfig().getInt("settings.clan-chat.cooldown") * 1000L;
+
+        if (cooldownMap.containsKey(player.getName()) && (currentTime - cooldownMap.get(player.getName())) < cooldownTime) {
+            long remainingTime = (cooldownTime - (currentTime - cooldownMap.get(player.getName()))) / 1000;
+
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chat-cooldown"))
+                    .replace("{time}", String.valueOf(remainingTime)));
+
+            return;
+        }
+
         if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) == null) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
             return;
@@ -37,7 +49,7 @@ public class ClanChat extends BaseCommand {
         }
 
         for (String string : PowerClans.getInstance().getConfig().getStringList("settings.clan-chat.bad-words")) {
-            if (message == string) {
+            if (message.equalsIgnoreCase(string)) {
                 player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chat-bad-words"))
                         .replace("{word}", string));
                 return;
@@ -49,29 +61,20 @@ public class ClanChat extends BaseCommand {
         for (String member : clanMembers) {
             String rank = ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.ranks.player.prefix"));
 
-            if (PowerClans.getInstance().getDatabase().getClanOwner(clanName) == member) {
+            if (PowerClans.getInstance().getDatabase().getClanOwner(clanName).equals(member)) {
                 rank = ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.ranks.owner.prefix"));
             }
 
-            Bukkit.getPlayer(member)
-                    .sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chat-style"))
-                            .replace("{player}", player.getName())
-                            .replace("{message}", message)
-                            .replace("{rank}", rank));
-        }
-
-        long currentTime = System.currentTimeMillis();
-        long cooldownTime = PowerClans.getInstance().getConfig().getInt("settings.clan-chat.cooldown") * 1000L;
-
-        if (cooldownMap.containsKey(player.getName()) && (currentTime - cooldownMap.get(player.getName())) < cooldownTime) {
-            long remainingTime = (cooldownTime - (currentTime - cooldownMap.get(player.getName()))) / 1000;
-
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chat-cooldown"))
-                    .replace("{time}", String.valueOf(remainingTime)));
-
-            return;
+            Player clanMember = Bukkit.getPlayer(member);
+            if (clanMember != null) {
+                clanMember.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chat-style"))
+                        .replace("{player}", player.getName())
+                        .replace("{message}", message)
+                        .replace("{rank}", rank));
+            }
         }
 
         cooldownMap.put(player.getName(), currentTime);
     }
+
 }

@@ -18,7 +18,7 @@ settings:
     bad-words:
       - "Fuck"
   level:
-    level-points: 4
+    level-points: 6
     add-kill: 1
   bank:
     max-balance: 10000
@@ -114,6 +114,7 @@ messages:
 
   # /clan delete
   delete-well: "&aВы успешно удалили клан {clan}."
+  delete-usage: "&fЧтобы удалить клан напишите: §x§0§0§A§4§F§B/clan delete accept"
   delete-broadcast:
     - "&r"
     - "§x§0§0§A§4§F§BPowerClans: &fИгрок §x§0§0§A§4§F§B{player} &fудалил клан §x§0§0§A§4§F§B{clan}."
@@ -151,7 +152,7 @@ messages:
   setbase-well: "&aВы успешно установили базу клана!"
 
   # /clan balance
-  balance: "&fБаланс банки клана: §x§0§0§A§4§F§B{money} &fкоинов."
+  balance: "&fБаланс банки клана: §x§0§0§A§4§F§B{money} &fкоинов. Процент умножения в час §x§0§0§A§4§F§B{percent}%"
 
   # /clan deposit
   deposit: "&fВы успешно положили §x§0§0§A§4§F§B{money} &fкоинов в банку клана."
@@ -167,7 +168,7 @@ messages:
     - "&r"
     - "§x§0§0§A§4§F§BPowerClans: &fИнформация о клане §x§0§0§A§4§F§B{clan}"
     - "&fСоздатель: §x§0§0§A§4§F§B{owner}"
-    - "&fУровень: §x§E§E§E§E§E§E{level}/25"
+    - "&fУровень: §x§D§5§F§2§7§A{level}/25"
     - "&fПвп: §x§0§0§A§4§F§B{pvp}"
     - "&fУбийств/Смертей: &a{kills}&f/&c{deaths}"
     - "&fБаланс: §x§0§0§A§4§F§B{balance}/{max_balance}"
@@ -190,8 +191,8 @@ messages:
     - "§x§0§0§A§4§F§BPowerClans: &fТоп кланов по убийствам"
     - "{format}"
     - "&r"
-  top-kills-format: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§B{clan_name} &f| §x§E§E§E§E§E§E{clan_owner} &f| §x§E§E§E§E§E§E{clan_level} lvl &f| &a{clan_kills}🗡 &f| &c{clan_deaths}☠"
-  top-kills-not-found: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§BНе найден &f| §x§E§E§E§E§E§Enull &f| §x§E§E§E§E§E§E1 lvl &f| &a0🗡 &f| &c0☠"
+  top-kills-format: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§B{clan_name} &f| §x§D§5§F§2§7§A{clan_owner} &f| §x§D§5§F§2§7§A{clan_level} lvl &f| &a{clan_kills}🗡 &f| &c{clan_deaths}☠"
+  top-kills-not-found: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§BНе найден &f| §x§D§5§F§2§7§Anull &f| §x§D§5§F§2§7§A1 lvl &f| &a0🗡 &f| &c0☠"
 
   # /clan top level
   top-level:
@@ -199,8 +200,8 @@ messages:
     - "§x§0§0§A§4§F§BPowerClans: &fТоп кланов по уровню"
     - "{format}"
     - "&r"
-  top-level-format: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§B{clan_name} &f| §x§E§E§E§E§E§E{clan_owner} &f| §x§E§E§E§E§E§E{clan_level} lvl &f| &a{clan_kills}🗡 &f| &c{clan_deaths}☠"
-  top-level-not-found: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§BНе найден &f| §x§E§E§E§E§E§Enull &f| §x§E§E§E§E§E§E1 lvl &f| &a0🗡 &f| &c0☠"
+  top-level-format: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§B{clan_name} &f| §x§D§5§F§2§7§A{clan_owner} &f| §x§D§5§F§2§7§A{clan_level} lvl &f| &a{clan_kills}🗡 &f| &c{clan_deaths}☠"
+  top-level-not-found: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§BНе найден &f| §x§D§5§F§2§7§Anull &f| §x§D§5§F§2§7§A1 lvl &f| &a0🗡 &f| &c0☠"
 
-  level-up: "&fУровень клана повышен до §x§E§E§E§E§E§E{level}&f, поздравляем! Теперь у вас открыты новые уникальные возможности."
-  level-up-max: "&fУровень клана повышен до §x§E§E§E§E§E§E{level}&f, поздравляем! Вы достигли максимального уровня!"
+  level-up: "&fУровень клана повышен до §x§D§5§F§2§7§A{level}&f, поздравляем! Теперь у вас открыты новые уникальные возможности."
+  level-up-max: "&fУровень клана повышен до §x§D§5§F§2§7§A{level}&f, поздравляем! Вы достигли максимального уровня!"

@@ -11,6 +11,9 @@ import org.bukkit.Material;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
+import java.util.concurrent.TimeUnit;
 
 import java.sql.*;
 
@@ -22,13 +25,24 @@ import java.util.logging.Logger;
 
 public class DatabaseManager {
     private static final Logger LOGGER = Logger.getLogger("PowerClans");
-
     private Connection connection;
+
+    private Cache<String, String> clanCache;
+    private Cache<String, Boolean> pvpCache;
 
     @SneakyThrows
     public void connect() {
         Class.forName("org.sqlite.JDBC");
         this.connection = DriverManager.getConnection("jdbc:sqlite:plugins/PowerClans/database.db");
+
+        this.clanCache = CacheBuilder.newBuilder()
+                .expireAfterWrite(3, TimeUnit.SECONDS)
+                .build();
+
+        this.pvpCache = CacheBuilder.newBuilder()
+                .expireAfterWrite(3, TimeUnit.SECONDS)
+                .build();
+
         LOGGER.info("Database connection successful!");
     }
 
@@ -65,7 +79,6 @@ public class DatabaseManager {
         }
     }
 
-
     @SneakyThrows
     public void createTable() {
         String sqlClans = "CREATE TABLE IF NOT EXISTS clans ("
@@ -90,22 +103,35 @@ public class DatabaseManager {
                 + "FOREIGN KEY (clan_id) REFERENCES clans(id)"
                 + ");";
 
-        String sqlTriggerUpdateKills = "CREATE TRIGGER IF NOT EXISTS update_kills AFTER INSERT ON players "
+        String sqlTriggerUpdateKillsInsert = "CREATE TRIGGER IF NOT EXISTS update_kills_insert AFTER INSERT ON players "
                 + "BEGIN "
                 + "UPDATE clans SET kills = kills + NEW.kills WHERE id = NEW.clan_id; "
                 + "END;";
 
-        String sqlTriggerUpdateDeaths = "CREATE TRIGGER IF NOT EXISTS update_deaths AFTER INSERT ON players "
+        String sqlTriggerUpdateDeathsInsert = "CREATE TRIGGER IF NOT EXISTS update_deaths_insert AFTER INSERT ON players "
                 + "BEGIN "
                 + "UPDATE clans SET deaths = deaths + NEW.deaths WHERE id = NEW.clan_id; "
+                + "END;";
+
+        String sqlTriggerUpdateKillsUpdate = "CREATE TRIGGER IF NOT EXISTS update_kills_update AFTER UPDATE OF kills ON players "
+                + "BEGIN "
+                + "UPDATE clans SET kills = kills + (NEW.kills - OLD.kills) WHERE id = NEW.clan_id; "
+                + "END;";
+
+        String sqlTriggerUpdateDeathsUpdate = "CREATE TRIGGER IF NOT EXISTS update_deaths_update AFTER UPDATE OF deaths ON players "
+                + "BEGIN "
+                + "UPDATE clans SET deaths = deaths + (NEW.deaths - OLD.deaths) WHERE id = NEW.clan_id; "
                 + "END;";
 
         Statement stmt = connection.createStatement();
         stmt.execute(sqlClans);
         stmt.execute(sqlPlayers);
-        stmt.execute(sqlTriggerUpdateKills);
-        stmt.execute(sqlTriggerUpdateDeaths);
+        stmt.execute(sqlTriggerUpdateKillsInsert);
+        stmt.execute(sqlTriggerUpdateDeathsInsert);
+        stmt.execute(sqlTriggerUpdateKillsUpdate);
+        stmt.execute(sqlTriggerUpdateDeathsUpdate);
     }
+
 
     // Users
     @SneakyThrows
@@ -152,16 +178,23 @@ public class DatabaseManager {
         }
     }
 
-
     @SneakyThrows
     public String getUserClan(String playerName) {
+        String clan = clanCache.getIfPresent(playerName);
+        if (clan != null) {
+            return clan;
+        }
+
         String sql = "SELECT clans.name FROM clans INNER JOIN players ON clans.id = players.clan_id WHERE players.name = ?";
         PreparedStatement stmt = connection.prepareStatement(sql);
         stmt.setString(1, playerName);
         ResultSet rs = stmt.executeQuery();
 
         if (rs.next()) {
-            return rs.getString("name");
+            clan = rs.getString("name");
+            // Сохранение результата в кэш
+            clanCache.put(playerName, clan);
+            return clan;
         } else {
             return null;
         }
@@ -289,18 +322,24 @@ public class DatabaseManager {
 
     @SneakyThrows
     public boolean getPvp(String clanName) {
-        String sql = "SELECT pvp FROM clans WHERE name = ?;";
+        Boolean pvpStatus = pvpCache.getIfPresent(clanName);
+        if (pvpStatus != null) {
+            return pvpStatus;
+        }
+
+        String sql = "SELECT pvp FROM clans WHERE name = ?";
         PreparedStatement stmt = connection.prepareStatement(sql);
         stmt.setString(1, clanName);
         ResultSet rs = stmt.executeQuery();
 
         if (rs.next()) {
-            return rs.getBoolean("pvp");
+            pvpStatus = rs.getBoolean("pvp");
+            pvpCache.put(clanName, pvpStatus);
+            return pvpStatus;
         } else {
             return false;
         }
     }
-
     @SneakyThrows
     public void setPvp(String clanName, boolean status) {
         String sql = "UPDATE clans SET pvp = ? WHERE name = ?;";

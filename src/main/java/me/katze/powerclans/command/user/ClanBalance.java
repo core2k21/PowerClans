@@ -26,6 +26,8 @@ public class ClanBalance extends BaseCommand {
         String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
         int balance = PowerClans.getInstance().getDatabase().getClanBalance(clanName);
 
-        player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.balance")).replace("{money}", String.valueOf(balance)));
+        player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.balance"))
+                .replace("{money}", String.valueOf(balance))
+                .replace("{percent}", String.valueOf(PowerClans.getInstance().levelManager.getMultiplying(PowerClans.getInstance().levelManager.getClanLevel(clanName)))));
     }
 }
