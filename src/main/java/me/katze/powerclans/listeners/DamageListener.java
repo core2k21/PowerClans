@@ -12,19 +12,22 @@ public class DamageListener implements Listener {
     public void on(EntityDamageByEntityEvent e) {
         if (e.getEntity() instanceof Player) {
             Player player = (Player) e.getEntity();
-            Player damager = (Player) e.getDamager();
 
-            String playerClan = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
-            String damagerClan = PowerClans.getInstance().getDatabase().getUserClan(damager.getName());
+            if (e.getDamager() instanceof Player) {
+                Player damager = (Player) e.getDamager();
 
-            if (playerClan == null || damagerClan == null) return;
+                String playerClan = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
+                String damagerClan = PowerClans.getInstance().getDatabase().getUserClan(damager.getName());
 
-            if (playerClan != damagerClan) return;
+                if (playerClan == null || damagerClan == null) return;
 
-            boolean pvp = PowerClans.getInstance().getDatabase().getPvp(damagerClan);
+                if (playerClan.equals(damagerClan)) {
+                    boolean pvp = PowerClans.getInstance().getDatabase().getPvp(damagerClan);
 
-            if (!pvp) {
-                e.setCancelled(true);
+                    if (!pvp) {
+                        e.setCancelled(true);
+                    }
+                }
             }
         }
     }
