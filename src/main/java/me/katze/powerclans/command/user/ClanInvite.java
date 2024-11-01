@@ -32,7 +32,7 @@ public class ClanInvite extends BaseCommand {
 
         String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
 
-        if (!Bukkit.getPlayer("inviteName").isOnline()) {
+        if (!Bukkit.getPlayer(inviteName).isOnline()) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.player-not-found").replace("{player}", inviteName)));
             return;
         }

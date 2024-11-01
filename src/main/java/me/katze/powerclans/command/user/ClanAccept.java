@@ -4,6 +4,8 @@ import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.utility.ColorUtility;
+import org.apache.commons.lang.BooleanUtils;
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -33,7 +35,15 @@ public class ClanAccept extends BaseCommand {
 
         if (ClanInvite.inviteMap.containsKey(player.getName()) && ClanInvite.inviteMap.containsValue(clanName)) {
             PowerClans.getInstance().getDatabase().inviteUser(player.getName(), clanName);
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-well")));
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-well")
+                    .replace("{clan}", clanName)));
+
+            String owner = PowerClans.getInstance().getDatabase().getClanOwner(clanName);
+
+            if (Bukkit.getPlayer(owner).isOnline()) {
+                Bukkit.getPlayer(owner).sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-accepted"))
+                        .replace("{player}", player.getName()));
+            }
         } else {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-not-found").replace("{clan}", clanName)));
         }

@@ -47,10 +47,17 @@ public class ClanChat extends BaseCommand {
         List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
 
         for (String member : clanMembers) {
+            String rank = ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.ranks.player.prefix"));
+
+            if (PowerClans.getInstance().getDatabase().getClanOwner(clanName) == member) {
+                rank = ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.ranks.owner.prefix"));
+            }
+
             Bukkit.getPlayer(member)
                     .sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chat-style"))
                             .replace("{player}", player.getName())
-                            .replace("{message}", message));
+                            .replace("{message}", message)
+                            .replace("{rank}", rank));
         }
 
         long currentTime = System.currentTimeMillis();

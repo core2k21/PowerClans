@@ -7,7 +7,10 @@ import me.katze.powerclans.utility.ColorUtility;
 import me.katze.powerclans.utility.InventoryUtility;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
 import java.sql.*;
 
@@ -309,6 +312,19 @@ public class DatabaseManager {
 
     @SneakyThrows
     public void saveClanChest(String clanName, Inventory inventory) {
+
+        for (int i = 0; i < inventory.getSize(); i++) {
+            ItemStack item = inventory.getItem(i);
+
+            if (item != null && item.getType() == Material.BARRIER) {
+                ItemMeta meta = item.getItemMeta();
+
+                if (meta != null && meta.hasDisplayName() && meta.getDisplayName().equals(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.item-block.name")))) {
+                    inventory.setItem(i, null);
+                }
+            }
+        }
+
         String string = InventoryUtility.serializer(inventory);
 
         String sql = "UPDATE clans SET chest = ? WHERE name = ?;";
@@ -340,6 +356,44 @@ public class DatabaseManager {
         String string = rs.getString("chest");
 
         InventoryUtility.deserialize(inventory, string);
+
+        if (PowerClans.getInstance().getConfig().getBoolean("settings.chest.levels.enabled")) {
+            int clanLevel = PowerClans.getInstance().levelManager.getClanLevel(clanName);
+
+            int level1 = PowerClans.getInstance().getConfig().getInt("settings.chest.levels.rows.level-1");
+            int level5 = PowerClans.getInstance().getConfig().getInt("settings.chest.levels.rows.level-5");
+            int level10 = PowerClans.getInstance().getConfig().getInt("settings.chest.levels.rows.level-10");
+            int level15 = PowerClans.getInstance().getConfig().getInt("settings.chest.levels.rows.level-15");
+            int level20 = PowerClans.getInstance().getConfig().getInt("settings.chest.levels.rows.level-20");
+            int level25 = PowerClans.getInstance().getConfig().getInt("settings.chest.levels.rows.level-25");
+
+            int rowsToKeep = 0;
+            if (clanLevel >= 25) {
+                rowsToKeep = level25;
+            } else if (clanLevel >= 20) {
+                rowsToKeep = level20;
+            } else if (clanLevel >= 15) {
+                rowsToKeep = level15;
+            } else if (clanLevel >= 10) {
+                rowsToKeep = level10;
+            } else if (clanLevel >= 5) {
+                rowsToKeep = level5;
+            } else {
+                rowsToKeep = level1;
+            }
+
+            int rowSize = 9;
+
+            ItemStack barrierItem = new ItemStack(Material.BARRIER);
+            ItemMeta barrierMeta = barrierItem.getItemMeta();
+
+            barrierMeta.setDisplayName(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.item-block.name")));
+            barrierItem.setItemMeta(barrierMeta);
+
+            for (int i = rowsToKeep * rowSize; i < inventory.getSize(); i++) {
+                inventory.setItem(i, barrierItem);
+            }
+        }
 
         return inventory;
     }

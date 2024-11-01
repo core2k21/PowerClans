@@ -1,11 +1,15 @@
 package me.katze.powerclans.listeners;
 
 import me.katze.powerclans.PowerClans;
+import me.katze.powerclans.utility.ColorUtility;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
 import org.bukkit.event.entity.PlayerDeathEvent;
+
+import java.util.List;
 
 public class KillListener implements Listener {
 
@@ -22,7 +26,34 @@ public class KillListener implements Listener {
             }
 
             if (PowerClans.getInstance().getDatabase().getUserClan(killer.getName()) != null) {
+                String clanName = PowerClans.getInstance().getDatabase().getUserClan(killer.getName());
+                int before_level = PowerClans.getInstance().levelManager.getClanLevel(clanName);
+
                 PowerClans.getInstance().getDatabase().addUserKill(killer.getName());
+
+                int after_level = PowerClans.getInstance().levelManager.getClanLevel(clanName);
+
+                if (after_level > before_level) {
+                    if (after_level == 25) {
+                        String string = PowerClans.getInstance().getConfig().getString("messages.level-up-max");
+                        String replacedString = ColorUtility.getMsg(string).replace("{level}", String.valueOf(after_level));
+
+                        List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
+                        for (String member : clanMembers) {
+                            Bukkit.getPlayer(member)
+                                    .sendMessage(replacedString);
+                        }
+                    } else {
+                        String string = PowerClans.getInstance().getConfig().getString("messages.level-up");
+                        String replacedString = ColorUtility.getMsg(string).replace("{level}", String.valueOf(after_level));
+
+                        List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
+                        for (String member : clanMembers) {
+                            Bukkit.getPlayer(member)
+                                    .sendMessage(replacedString);
+                        }
+                    }
+                }
             }
         }
     }

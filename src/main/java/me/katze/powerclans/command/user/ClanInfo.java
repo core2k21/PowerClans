@@ -33,7 +33,6 @@ public class ClanInfo extends BaseCommand {
         int kills = PowerClans.getInstance().getDatabase().getClanKills(clanName);
         int deaths = PowerClans.getInstance().getDatabase().getClanDeaths(clanName);
         int level = PowerClans.getInstance().levelManager.getClanLevel(clanName);
-        int max_level = PowerClans.getInstance().getConfig().getInt("settings.level.max-level");
         int max_balance = PowerClans.getInstance().getConfig().getInt("settings.bank.max-balance");
         boolean pvp = PowerClans.getInstance().getDatabase().getPvp(clanName);
         int balance = PowerClans.getInstance().getDatabase().getClanBalance(clanName);
@@ -46,7 +45,6 @@ public class ClanInfo extends BaseCommand {
             String replacedString = ColorUtility.getMsg(string)
                     .replace("{clan}", clanName)
                     .replace("{level}", String.valueOf(level))
-                    .replace("{max_level}", String.valueOf(max_level))
                     .replace("{pvp}", String.valueOf(pvp))
                     .replace("{balance}", String.valueOf(balance))
                     .replace("{max_balance}", String.valueOf(max_balance))

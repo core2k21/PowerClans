@@ -20,8 +20,6 @@ settings:
   level:
     level-points: 6
     add-kill: 1
-    take-death: 2
-    max-level: 25
   bank:
     max-balance: 10000
     min-action: 10
@@ -29,7 +27,22 @@ settings:
   chest:
     title: "Клановый сундук"
     size: 54
-
+    item-block:
+      name: "§x§F§7§2§E§5§F❌ Слот заблокирован"
+    levels:
+      enabled: true
+      rows:
+        level-1: 1
+        level-5: 2
+        level-10: 3
+        level-15: 4
+        level-20: 5
+        level-25: 6
+  ranks:
+    player:
+      prefix: "§x§8§6§8§D§9§1Учасник"
+    owner:
+      prefix: "§x§A§7§C§2§6§FСоздатель"
 
 messages:
   # Разные сообщения
@@ -79,6 +92,7 @@ messages:
   invite-send: "&fВы отправили запрос на вступления §x§0§0§A§4§F§B{player} &fв ваш клан."
   invite-notify: "&fВам был отправлен запрос на вступления в клан §x§0§0§A§4§F§B{clan}. &fНапишите §x§0§0§A§4§F§B/clan accept [клан], &fчтобы принять запрос."
   invite-not-found: "&cВас не ещё приглашали в клан {clan}."
+  invite-accepted: "&fИгрок §x§0§0§A§4§F§B{player} &fпринял запрос и вступил в ваш клан!"
 
   # /clan kick
   kick-notify: "&cВас выгнали из клана {clan}."
@@ -90,7 +104,7 @@ messages:
   pvp-false: "&fВы &cвыключили &fPvP в клане."
 
   # /clan chat
-  chat-style: "§x§0§0§A§4§F§B| §x§0§0§A§4§F§B{player} &7- &f{message}"
+  chat-style: "§x§0§0§A§4§F§BКлан-чат: {rank} §f{player} §x§0§0§A§4§F§B⇨ &f{message}"
   chat-bad-words: "&cВ чате клана запрещено использовать: {word}"
   chat-disabled: "&cКлановый чат отключен."
   chat-cooldown: "&fПожалуйста, подождите §x§0§0§A§4§F§B{time} &fсекунд, чтобы писать в клановый чат."
@@ -119,7 +133,7 @@ messages:
     - "&r"
     - "§x§0§0§A§4§F§BPowerClans: &fИнформация о клане §x§0§0§A§4§F§B{clan}"
     - "&fСоздатель: §x§0§0§A§4§F§B{owner}"
-    - "&fУровень: §x§E§E§E§E§E§E{level}/{max_level}"
+    - "&fУровень: §x§E§E§E§E§E§E{level}/25"
     - "&fПвп: §x§0§0§A§4§F§B{pvp}"
     - "&fУбийств/Смертей: &a{kills}&f/&c{deaths}"
     - "&fБаланс: §x§0§0§A§4§F§B{balance}/{max_balance}"
@@ -136,22 +150,23 @@ messages:
     - "&fСмертей: &c{deaths}"
     - "&r"
 
-  # /clan top
+  # /clan top kills
   top-kills:
     - "&r"
     - "§x§0§0§A§4§F§BPowerClans: &fТоп кланов по убийствам"
-    - "§x§0§0§A§4§F§B1. §x§0§0§A§4§F§B{clan_1_name} &f| §x§E§E§E§E§E§E{clan_1_owner} &f| §x§E§E§E§E§E§E{clan_1_level} lvl &f| &a{clan_1_kills}🗡 &f| &c{clan_1_deaths}☠"
-    - "§x§0§0§A§4§F§B2. §x§0§0§A§4§F§B{clan_2_name} &f| §x§E§E§E§E§E§E{clan_2_owner} &f| §x§E§E§E§E§E§E{clan_2_level} lvl &f| &a{clan_2_kills}🗡 &f| &c{clan_2_deaths}☠"
-    - "§x§0§0§A§4§F§B3. §x§0§0§A§4§F§B{clan_3_name} &f| §x§E§E§E§E§E§E{clan_3_owner} &f| §x§E§E§E§E§E§E{clan_3_level} lvl &f| &a{clan_3_kills}🗡 &f| &c{clan_3_deaths}☠"
-    - "§x§0§0§A§4§F§B4. §x§0§0§A§4§F§B{clan_4_name} &f| §x§E§E§E§E§E§E{clan_4_owner} &f| §x§E§E§E§E§E§E{clan_4_level} lvl &f| &a{clan_4_kills}🗡 &f| &c{clan_4_deaths}☠"
-    - "§x§0§0§A§4§F§B5. §x§0§0§A§4§F§B{clan_5_name} &f| §x§E§E§E§E§E§E{clan_5_owner} &f| §x§E§E§E§E§E§E{clan_5_level} lvl &f| &a{clan_5_kills}🗡 &f| &c{clan_5_deaths}☠"
+    - "{format}"
     - "&r"
+  top-kills-format: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§B{clan_name} &f| §x§E§E§E§E§E§E{clan_owner} &f| §x§E§E§E§E§E§E{clan_level} lvl &f| &a{clan_kills}🗡 &f| &c{clan_deaths}☠"
+  top-kills-not-found: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§BНе найден &f| §x§E§E§E§E§E§Enull &f| §x§E§E§E§E§E§E1 lvl &f| &a0🗡 &f| &c0☠"
+
+  # /clan top level
   top-level:
     - "&r"
     - "§x§0§0§A§4§F§BPowerClans: &fТоп кланов по уровню"
-    - "§x§0§0§A§4§F§B1. §x§0§0§A§4§F§B{clan_1_name} &f| §x§E§E§E§E§E§E{clan_1_owner} &f| §x§E§E§E§E§E§E{clan_1_level} lvl &f| &a{clan_1_kills}🗡 &f| &c{clan_1_deaths}☠"
-    - "§x§0§0§A§4§F§B2. §x§0§0§A§4§F§B{clan_2_name} &f| §x§E§E§E§E§E§E{clan_2_owner} &f| §x§E§E§E§E§E§E{clan_2_level} lvl &f| &a{clan_2_kills}🗡 &f| &c{clan_2_deaths}☠"
-    - "§x§0§0§A§4§F§B3. §x§0§0§A§4§F§B{clan_3_name} &f| §x§E§E§E§E§E§E{clan_3_owner} &f| §x§E§E§E§E§E§E{clan_3_level} lvl &f| &a{clan_3_kills}🗡 &f| &c{clan_3_deaths}☠"
-    - "§x§0§0§A§4§F§B4. §x§0§0§A§4§F§B{clan_4_name} &f| §x§E§E§E§E§E§E{clan_4_owner} &f| §x§E§E§E§E§E§E{clan_4_level} lvl &f| &a{clan_4_kills}🗡 &f| &c{clan_4_deaths}☠"
-    - "§x§0§0§A§4§F§B5. §x§0§0§A§4§F§B{clan_5_name} &f| §x§E§E§E§E§E§E{clan_5_owner} &f| §x§E§E§E§E§E§E{clan_5_level} lvl &f| &a{clan_5_kills}🗡 &f| &c{clan_5_deaths}☠"
+    - "{format}"
     - "&r"
+  top-level-format: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§B{clan_name} &f| §x§E§E§E§E§E§E{clan_owner} &f| §x§E§E§E§E§E§E{clan_level} lvl &f| &a{clan_kills}🗡 &f| &c{clan_deaths}☠"
+  top-level-not-found: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§BНе найден &f| §x§E§E§E§E§E§Enull &f| §x§E§E§E§E§E§E1 lvl &f| &a0🗡 &f| &c0☠"
+
+  level-up: "&fУровень клана повышен до §x§E§E§E§E§E§E{level}&f, поздравляем! Теперь у вас открыты новые уникальные возможности."
+  level-up-max: "&fУровень клана повышен до §x§E§E§E§E§E§E{level}&f, поздравляем! Вы достигли максимального уровня!"
