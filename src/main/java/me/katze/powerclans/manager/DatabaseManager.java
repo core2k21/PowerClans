@@ -188,17 +188,23 @@ public class DatabaseManager {
         }
 
         String sql = "SELECT clans.name FROM clans INNER JOIN players ON clans.id = players.clan_id WHERE players.name = ?";
+
         PreparedStatement stmt = connection.prepareStatement(sql);
         stmt.setString(1, playerName);
-        ResultSet rs = stmt.executeQuery();
 
-        if (rs.next()) {
-            clan = rs.getString("name");
-            clanCache.put(playerName, clan);
-            return clan;
-        } else {
-            return null;
+        ResultSet rs = stmt.executeQuery();
+        try {
+            if (rs.next()) {
+                clan = rs.getString("name");
+                clanCache.put(playerName, clan);
+                return clan;
+            }
+        } finally {
+            rs.close();
+            stmt.close();
         }
+
+        return null;
     }
 
     @SneakyThrows
@@ -535,15 +541,13 @@ public class DatabaseManager {
             int balance = rs.getInt("balance");
 
             int clanLevel = PowerClans.getInstance().levelManager.getClanLevel(clanName);
-
             double multiplier = PowerClans.getInstance().levelManager.getMultiplying(clanLevel);
 
-            int newBalance = (int) (balance * multiplier);
+            int newBalance = (int) Math.round(balance * multiplier);
 
             updateStmt.setInt(1, newBalance);
             updateStmt.setInt(2, clanId);
             updateStmt.executeUpdate();
         }
     }
-
 }
