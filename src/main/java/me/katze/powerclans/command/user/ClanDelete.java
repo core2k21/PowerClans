@@ -33,7 +33,7 @@ public class ClanDelete extends BaseCommand {
         }
 
         if (accept != "accept") {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.delete-usage")));
             return;
         }
 

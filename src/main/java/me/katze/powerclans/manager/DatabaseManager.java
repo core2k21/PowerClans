@@ -194,7 +194,6 @@ public class DatabaseManager {
 
         if (rs.next()) {
             clan = rs.getString("name");
-            // Сохранение результата в кэш
             clanCache.put(playerName, clan);
             return clan;
         } else {
