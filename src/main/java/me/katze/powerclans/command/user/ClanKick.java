@@ -27,18 +27,18 @@ public class ClanKick extends BaseCommand {
 
         String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
 
-        if (PowerClans.getInstance().getDatabase().getUserClan(clanMember) != clanName) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-not-member").replace("{player}", clanMember)));
-            return;
-        }
-
         if (player.getName() == clanMember) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.player-myself")));
             return;
         }
 
-        PowerClans.getInstance().getDatabase().leaveUser(clanMember);
-        Bukkit.getPlayer(clanMember).sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-notify").replace("{clan}", clanName)));
-        player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-well").replace("{player}", clanMember)));
+        if (PowerClans.getInstance().getDatabase().getUserClan(clanMember) == clanName) {
+            PowerClans.getInstance().getDatabase().leaveUser(clanMember);
+            Bukkit.getPlayer(clanMember).sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-notify").replace("{clan}", clanName)));
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-well").replace("{player}", clanMember)));
+        } else {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-not-member").replace("{player}", clanMember)));
+
+        }
     }
 }

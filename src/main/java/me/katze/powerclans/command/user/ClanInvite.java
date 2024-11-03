@@ -52,7 +52,7 @@ public class ClanInvite extends BaseCommand {
             return;
         }
 
-        if (PowerClans.getInstance().getDatabase().getClanMembers(clanName).size() == 3) {
+        if (PowerClans.getInstance().getDatabase().getClanMembers(clanName).size() == PowerClans.getInstance().getConfig().getInt("settings.max-size")) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.max-size")));
             return;
         }

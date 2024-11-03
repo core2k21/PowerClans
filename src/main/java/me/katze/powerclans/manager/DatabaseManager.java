@@ -543,7 +543,7 @@ public class DatabaseManager {
             int clanLevel = PowerClans.getInstance().levelManager.getClanLevel(clanName);
             double multiplier = PowerClans.getInstance().levelManager.getMultiplying(clanLevel);
 
-            int newBalance = (int) Math.round(balance * multiplier);
+            int newBalance = (int) Math.round(balance * (1 + multiplier));
 
             updateStmt.setInt(1, newBalance);
             updateStmt.setInt(2, clanId);

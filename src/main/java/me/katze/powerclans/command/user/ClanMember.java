@@ -16,8 +16,8 @@ import java.util.List;
 public class ClanMember extends BaseCommand {
 
     @Subcommand("member")
-    @CommandPermission("powerclans.member")
     @CommandCompletion("@players")
+    @CommandPermission("powerclans.member")
     public void onMember(CommandSender sender, String user) {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;

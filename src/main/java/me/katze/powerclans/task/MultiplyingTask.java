@@ -11,6 +11,8 @@ public class MultiplyingTask {
             public void run() {
                 PowerClans.getInstance().getDatabase().multiplyingClanBalance();
             }
-        }, 0L, 72000L);
+            //}, 0L,
+            // 72000L);
+        }, 0L, 720L);
     }
 }
