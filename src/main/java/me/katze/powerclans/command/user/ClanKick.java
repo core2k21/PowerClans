@@ -16,7 +16,7 @@ public class ClanKick extends BaseCommand {
     @Subcommand("kick")
     @CommandCompletion("@players")
     @CommandPermission("powerclans.kick")
-    public void onKick(CommandSender sender, String clanMember) {
+    public void onKick(CommandSender sender, String member) {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
@@ -27,18 +27,17 @@ public class ClanKick extends BaseCommand {
 
         String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
 
-        if (player.getName() == clanMember) {
+        if (player.getName().equalsIgnoreCase(member)) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.player-myself")));
             return;
         }
 
-        if (PowerClans.getInstance().getDatabase().getUserClan(clanMember) == clanName) {
-            PowerClans.getInstance().getDatabase().leaveUser(clanMember);
-            Bukkit.getPlayer(clanMember).sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-notify").replace("{clan}", clanName)));
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-well").replace("{player}", clanMember)));
+        if (PowerClans.getInstance().getDatabase().getUserClan(member).equalsIgnoreCase(clanName)) {
+            PowerClans.getInstance().getDatabase().leaveUser(member);
+            Bukkit.getPlayer(member).sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-notify").replace("{clan}", clanName)));
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-well").replace("{player}", member)));
         } else {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-not-member").replace("{player}", clanMember)));
-
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-not-member").replace("{player}", member)));
         }
     }
 }

@@ -18,8 +18,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
-
-import java.util.Map;
 import java.util.logging.Logger;
 
 public final class PowerClans extends JavaPlugin {

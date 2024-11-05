@@ -13,6 +13,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
+
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import java.sql.*;
@@ -52,8 +54,13 @@ public class DatabaseManager {
     @SneakyThrows
     public void disconnect() {
         if (connection != null) {
-            connection.close();
-            LOGGER.info("Database connection closed.");
+            try {
+                connection.setNetworkTimeout(Executors.newSingleThreadExecutor(), 5000);
+                connection.close();
+                LOGGER.info("Database connection closed.");
+            } catch (SQLException e) {
+                LOGGER.severe(e.getMessage());
+            }
         }
     }
 

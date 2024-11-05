@@ -7,8 +7,10 @@ import org.bukkit.util.io.BukkitObjectOutputStream;
 
 import java.io.*;
 import java.util.Base64;
+import java.util.logging.Logger;
 
 public class InventoryUtility {
+    private static final Logger LOGGER = Logger.getLogger("PowerClans");
 
     public static String serializer(Inventory inventory) {
         try {
@@ -25,7 +27,7 @@ public class InventoryUtility {
             dataOutput.close();
             return Base64.getEncoder().encodeToString(outputStream.toByteArray());
         } catch (IOException e) {
-            e.printStackTrace();
+            LOGGER.severe(e.getMessage());
             return null;
         }
     }
@@ -50,7 +52,7 @@ public class InventoryUtility {
 
             dataInput.close();
         } catch (IOException | ClassNotFoundException e) {
-            e.printStackTrace();
+            LOGGER.severe(e.getMessage());
         }
     }
 }
