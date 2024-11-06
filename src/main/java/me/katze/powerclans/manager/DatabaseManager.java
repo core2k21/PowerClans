@@ -397,7 +397,6 @@ public class DatabaseManager {
         }
     }
 
-
     @SneakyThrows
     public Inventory getClanChest(String clanName) {
         Inventory inventory = Bukkit.createInventory(null, PowerClans.getInstance().getConfig().getInt("settings.chest.size"), (ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.title"))));
