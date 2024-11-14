@@ -49,8 +49,10 @@ public class KillListener implements Listener {
 
                         List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
                         for (String member : clanMembers) {
-                            Bukkit.getPlayer(member)
-                                    .sendMessage(replacedString);
+                            Player player = Bukkit.getPlayer(member);
+                            if (player != null) {
+                                player.sendMessage(replacedString);
+                            }
                         }
                     }
                 }

@@ -531,29 +531,4 @@ public class DatabaseManager {
 
         return clans;
     }
-
-    @SneakyThrows
-    public void multiplyingClanBalance() {
-        String sqlSelect = "SELECT id, name, balance FROM clans;";
-        PreparedStatement selectStmt = connection.prepareStatement(sqlSelect);
-        ResultSet rs = selectStmt.executeQuery();
-
-        String sqlUpdate = "UPDATE clans SET balance = ? WHERE id = ?;";
-        PreparedStatement updateStmt = connection.prepareStatement(sqlUpdate);
-
-        while (rs.next()) {
-            int clanId = rs.getInt("id");
-            String clanName = rs.getString("name");
-            int balance = rs.getInt("balance");
-
-            int clanLevel = PowerClans.getInstance().levelManager.getClanLevel(clanName);
-            double multiplier = PowerClans.getInstance().levelManager.getMultiplying(clanLevel);
-
-            int newBalance = (int) Math.round(balance * (1 + multiplier));
-
-            updateStmt.setInt(1, newBalance);
-            updateStmt.setInt(2, clanId);
-            updateStmt.executeUpdate();
-        }
-    }
 }

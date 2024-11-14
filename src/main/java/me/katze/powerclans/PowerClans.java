@@ -10,7 +10,6 @@ import me.katze.powerclans.listeners.DamageListener;
 import me.katze.powerclans.listeners.KillListener;
 import me.katze.powerclans.manager.DatabaseManager;
 import me.katze.powerclans.manager.LevelManager;
-import me.katze.powerclans.task.MultiplyingTask;
 import me.katze.powerclans.utility.PlaceholderHook;
 import net.milkbowl.vault.economy.Economy;
 import org.bstats.bukkit.Metrics;
@@ -74,7 +73,7 @@ public final class PowerClans extends JavaPlugin {
 
         commandManager.registerCommand(new ClanHelp());
         commandManager.registerCommand(new ClanCreate());
-        commandManager.registerCommand(new ClanChest());
+        //commandManager.registerCommand(new ClanChest());
         commandManager.registerCommand(new ClanLeave());
         commandManager.registerCommand(new ClanDelete());
         commandManager.registerCommand(new ClanAccept());
@@ -84,9 +83,9 @@ public final class PowerClans extends JavaPlugin {
         commandManager.registerCommand(new ClanChat());
         //commandManager.registerCommand(new ClanBase());
         //commandManager.registerCommand(new ClanSetBase());
-        commandManager.registerCommand(new ClanBalance());
-        commandManager.registerCommand(new ClanDeposit());
-        commandManager.registerCommand(new ClanWithdraw());
+        //commandManager.registerCommand(new ClanBalance());
+        //commandManager.registerCommand(new ClanDeposit());
+        //commandManager.registerCommand(new ClanWithdraw());
         commandManager.registerCommand(new ClanInfo());
         commandManager.registerCommand(new ClanMember());
         commandManager.registerCommand(new ClanTop());
@@ -104,7 +103,7 @@ public final class PowerClans extends JavaPlugin {
     }
 
     public void loadTasks() {
-        MultiplyingTask.hourlyTask();
+        //MultiplyingTask.hourlyTask();
     }
 
     public static PowerClans getInstance() {
