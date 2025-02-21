@@ -1,4 +1,4 @@
-package me.katze.powerclans.command.user;
+package me.katze.powerclans.command;
 
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;

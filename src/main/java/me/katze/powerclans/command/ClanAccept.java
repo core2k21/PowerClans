@@ -1,10 +1,9 @@
-package me.katze.powerclans.command.user;
+package me.katze.powerclans.command;
 
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.utility.ColorUtility;
-import org.apache.commons.lang.BooleanUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;

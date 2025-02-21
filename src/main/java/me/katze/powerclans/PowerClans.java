@@ -1,13 +1,12 @@
 package me.katze.powerclans;
 
 import co.aikar.commands.PaperCommandManager;
-import me.katze.powerclans.command.user.*;
+import me.katze.powerclans.command.*;
 import me.katze.powerclans.listeners.ChestListener;
 import me.katze.powerclans.listeners.DamageListener;
 import me.katze.powerclans.listeners.KillListener;
 import me.katze.powerclans.manager.DatabaseManager;
 import me.katze.powerclans.manager.LevelManager;
-import me.katze.powerclans.task.MultiplyingTask;
 import me.katze.powerclans.task.cache.ClanCacheTask;
 import me.katze.powerclans.task.cache.PvPCacheTask;
 import me.katze.powerclans.utility.PlaceholderHook;
@@ -85,6 +84,7 @@ public final class PowerClans extends JavaPlugin {
         commandManager.registerCommand(new ClanInfo());
         commandManager.registerCommand(new ClanMember());
         commandManager.registerCommand(new ClanTop());
+        commandManager.registerCommand(new ClanAdmin());
     }
 
     public void loadListeners() {
