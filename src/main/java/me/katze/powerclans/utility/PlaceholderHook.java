@@ -59,7 +59,7 @@ public class PlaceholderHook extends PlaceholderExpansion {
         }
 
         if (params.equalsIgnoreCase("clan_level")) {
-            return String.valueOf(PowerClans.getInstance().levelManager.getClanLevel(clanName));
+            return String.valueOf(PowerClans.getInstance().getLevelManager().getClanLevel(clanName));
         }
 
         return null;

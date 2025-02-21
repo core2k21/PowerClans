@@ -54,8 +54,8 @@ public class ClanCreate extends BaseCommand {
             return;
         }
 
-        if (PowerClans.getEconomy().getBalance(player) >= cost) {
-            PowerClans.getEconomy().withdrawPlayer(player, cost);
+        if (PowerClans.getInstance().getEconomy().getBalance(player) >= cost) {
+            PowerClans.getInstance().getEconomy().withdrawPlayer(player, cost);
         } else {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-enough-money"))
                     .replace("{money}", String.valueOf(cost)));

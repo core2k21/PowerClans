@@ -1,15 +1,15 @@
 package me.katze.powerclans;
 
 import co.aikar.commands.PaperCommandManager;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.SneakyThrows;
 import me.katze.powerclans.command.user.*;
 import me.katze.powerclans.listeners.ChestListener;
 import me.katze.powerclans.listeners.DamageListener;
 import me.katze.powerclans.listeners.KillListener;
 import me.katze.powerclans.manager.DatabaseManager;
 import me.katze.powerclans.manager.LevelManager;
+import me.katze.powerclans.task.MultiplyingTask;
+import me.katze.powerclans.task.cache.ClanCacheTask;
+import me.katze.powerclans.task.cache.PvPCacheTask;
 import me.katze.powerclans.utility.PlaceholderHook;
 import net.milkbowl.vault.economy.Economy;
 import org.bstats.bukkit.Metrics;
@@ -27,17 +27,13 @@ public final class PowerClans extends JavaPlugin {
 
     private int PLUGIN_ID = 23643;
 
-    public static Economy economy = null;
+    private static Economy economy = null;
+    private DatabaseManager databaseManager;
+    private LevelManager levelManager;
 
-    @Getter
-    @Setter
-    public DatabaseManager database;
-    public LevelManager levelManager;
-
-    @SneakyThrows
     @Override
     public void onEnable() {
-        LOGGER.info("Discord server: https://discord.gg/6wGy3sYxzw");
+        LOGGER.info("$_$ by: https://t.me/core2k21 $_$");
         if (!setupEconomy()) {
             getLogger().severe("Vault plugin not found!");
             getServer().getPluginManager().disablePlugin(this);
@@ -52,20 +48,20 @@ public final class PowerClans extends JavaPlugin {
 
         loadCommands();
         loadListeners();
-        loadTasks();
 
         levelManager = new LevelManager();
 
-        database = new DatabaseManager();
-        database.connect();
-        database.createTable();
+        databaseManager = new DatabaseManager();
+        databaseManager.connect();
+        databaseManager.createTable();
 
         loadPlaceholderAPI();
+        loadTasks();
     }
 
     @Override
     public void onDisable() {
-        PowerClans.getInstance().getDatabase().disconnect();
+        this.databaseManager.disconnect();
     }
 
     public void loadCommands() {
@@ -73,7 +69,7 @@ public final class PowerClans extends JavaPlugin {
 
         commandManager.registerCommand(new ClanHelp());
         commandManager.registerCommand(new ClanCreate());
-        //commandManager.registerCommand(new ClanChest());
+        commandManager.registerCommand(new ClanChest());
         commandManager.registerCommand(new ClanLeave());
         commandManager.registerCommand(new ClanDelete());
         commandManager.registerCommand(new ClanAccept());
@@ -81,11 +77,11 @@ public final class PowerClans extends JavaPlugin {
         commandManager.registerCommand(new ClanKick());
         commandManager.registerCommand(new ClanPvP());
         commandManager.registerCommand(new ClanChat());
-        //commandManager.registerCommand(new ClanBase());
-        //commandManager.registerCommand(new ClanSetBase());
-        //commandManager.registerCommand(new ClanBalance());
-        //commandManager.registerCommand(new ClanDeposit());
-        //commandManager.registerCommand(new ClanWithdraw());
+        commandManager.registerCommand(new ClanBase());
+        commandManager.registerCommand(new ClanSetBase());
+        commandManager.registerCommand(new ClanBalance());
+        commandManager.registerCommand(new ClanDeposit());
+        commandManager.registerCommand(new ClanWithdraw());
         commandManager.registerCommand(new ClanInfo());
         commandManager.registerCommand(new ClanMember());
         commandManager.registerCommand(new ClanTop());
@@ -104,13 +100,20 @@ public final class PowerClans extends JavaPlugin {
 
     public void loadTasks() {
         //MultiplyingTask.hourlyTask();
+
+        if (getConfig().getBoolean("settings.cache.enabled")) {
+            new PvPCacheTask().runTaskTimerAsynchronously(this, 0L,
+                    getConfig().getLong("settings.cache.update-time.pvp") * 20);
+            new ClanCacheTask().runTaskTimerAsynchronously(this, 0L,
+                    getConfig().getLong("settings.cache.update-time.clan") * 20);
+        }
     }
 
     public static PowerClans getInstance() {
         return instance;
     }
 
-    public static Economy getEconomy() {
+    public Economy getEconomy() {
         return economy;
     }
 
@@ -138,5 +141,17 @@ public final class PowerClans extends JavaPlugin {
 
     public void loadMetrics() {
         Metrics metrics = new Metrics(this, PLUGIN_ID);
+    }
+
+    public LevelManager getLevelManager() {
+        return levelManager;
+    }
+
+    public DatabaseManager getDatabaseManager() {
+        return databaseManager;
+    }
+
+    public DatabaseManager getDatabase() {
+        return databaseManager;
     }
 }

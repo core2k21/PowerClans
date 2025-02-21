@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 
 public class LevelManager {
-
     public int getClanLevel(String clan) {
         int kills = PowerClans.getInstance().getDatabase().getClanKills(clan);
 
@@ -36,11 +35,11 @@ public class LevelManager {
     }
 
     public List<String> getClansLevel() {
-        List<String> clans = PowerClans.getInstance().getDatabase().getClans();
+        List<String> clans = PowerClans.getInstance().getDatabaseManager().getClans();
 
         Map<String, Integer> clanKillsMap = new HashMap<>();
         for (String clan : clans) {
-            clanKillsMap.put(clan, PowerClans.getInstance().levelManager.getClanLevel(clan));
+            clanKillsMap.put(clan, PowerClans.getInstance().getLevelManager().getClanLevel(clan));
         }
 
         clans.sort((clan1, clan2) -> Integer.compare(clanKillsMap.get(clan2), clanKillsMap.get(clan1)));
@@ -51,7 +50,7 @@ public class LevelManager {
     public void handlingClanChest(Inventory inventory, String clanName) {
 
         if (PowerClans.getInstance().getConfig().getBoolean("settings.chest.levels.enabled")) {
-            int clanLevel = PowerClans.getInstance().levelManager.getClanLevel(clanName);
+            int clanLevel = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
 
             int level1 = PowerClans.getInstance().getConfig().getInt("settings.chest.levels.rows.level-1");
             int level5 = PowerClans.getInstance().getConfig().getInt("settings.chest.levels.rows.level-5");

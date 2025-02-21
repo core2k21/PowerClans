@@ -33,7 +33,7 @@ public class ClanInfo extends BaseCommand {
 
         int kills = PowerClans.getInstance().getDatabase().getClanKills(clanName);
         int deaths = PowerClans.getInstance().getDatabase().getClanDeaths(clanName);
-        int level = PowerClans.getInstance().levelManager.getClanLevel(clanName);
+        int level = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
         int max_balance = PowerClans.getInstance().getConfig().getInt("settings.bank.max-balance");
         boolean pvp = PowerClans.getInstance().getDatabase().getPvp(clanName);
         int balance = PowerClans.getInstance().getDatabase().getClanBalance(clanName);

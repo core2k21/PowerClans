@@ -28,6 +28,6 @@ public class ClanBalance extends BaseCommand {
 
         player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.balance"))
                 .replace("{money}", String.valueOf(balance))
-                .replace("{percent}", String.valueOf(PowerClans.getInstance().levelManager.getMultiplying(PowerClans.getInstance().levelManager.getClanLevel(clanName)))));
+                .replace("{percent}", String.valueOf(PowerClans.getInstance().getLevelManager().getMultiplying(PowerClans.getInstance().getLevelManager().getClanLevel(clanName)))));
     }
 }

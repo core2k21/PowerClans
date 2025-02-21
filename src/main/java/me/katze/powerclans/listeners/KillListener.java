@@ -27,11 +27,11 @@ public class KillListener implements Listener {
 
             if (PowerClans.getInstance().getDatabase().getUserClan(killer.getName()) != null) {
                 String clanName = PowerClans.getInstance().getDatabase().getUserClan(killer.getName());
-                int before_level = PowerClans.getInstance().levelManager.getClanLevel(clanName);
+                int before_level = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
 
                 PowerClans.getInstance().getDatabase().addUserKill(killer.getName());
 
-                int after_level = PowerClans.getInstance().levelManager.getClanLevel(clanName);
+                int after_level = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
 
                 if (after_level > before_level) {
                     if (after_level == 25) {

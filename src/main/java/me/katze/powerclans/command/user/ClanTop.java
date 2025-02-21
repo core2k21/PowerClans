@@ -44,7 +44,7 @@ public class ClanTop extends BaseCommand {
                         String owner = PowerClans.getInstance().getDatabase().getClanOwner(clan);
                         int kills = PowerClans.getInstance().getDatabase().getClanKills(clan);
                         int deaths = PowerClans.getInstance().getDatabase().getClanDeaths(clan);
-                        int level = PowerClans.getInstance().levelManager.getClanLevel(clan);
+                        int level = PowerClans.getInstance().getLevelManager().getClanLevel(clan);
 
                         String formattedMessage = PowerClans.getInstance().getConfig().getString("messages.top-kills-format")
                                 .replace("{clan_top}", String.valueOf(top))
@@ -64,7 +64,7 @@ public class ClanTop extends BaseCommand {
             new BukkitRunnable() {
                 @Override
                 public void run() {
-                    List<String> levelList = PowerClans.getInstance().levelManager.getClansLevel();
+                    List<String> levelList = PowerClans.getInstance().getLevelManager().getClansLevel();
                     String notFound = PowerClans.getInstance().getConfig().getString("messages.top-level-not-found");
 
                     for (int i = 0; i < 5; i++) {
@@ -81,7 +81,7 @@ public class ClanTop extends BaseCommand {
                         String owner = PowerClans.getInstance().getDatabase().getClanOwner(clan);
                         int kills = PowerClans.getInstance().getDatabase().getClanKills(clan);
                         int deaths = PowerClans.getInstance().getDatabase().getClanDeaths(clan);
-                        int level = PowerClans.getInstance().levelManager.getClanLevel(clan);
+                        int level = PowerClans.getInstance().getLevelManager().getClanLevel(clan);
 
                         String formattedMessage = PowerClans.getInstance().getConfig().getString("messages.top-level-format")
                                 .replace("{clan_top}", String.valueOf(top))

@@ -18,27 +18,27 @@ public class ClanAccept extends BaseCommand {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
-        if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) != null) {
+        if (PowerClans.getInstance().getDatabaseManager().getUserClan(player.getName()) != null) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.already-clan")));
             return;
         }
 
-        if (PowerClans.getInstance().getDatabase().clanExists(clanName) == false) {
+        if (PowerClans.getInstance().getDatabaseManager().clanExists(clanName) == false) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.clan-absent")).replace("{clan}", clanName));
             return;
         }
 
-        if (PowerClans.getInstance().getDatabase().getClanMembers(clanName).size() == PowerClans.getInstance().getConfig().getInt("settings.max-size")) {
+        if (PowerClans.getInstance().getDatabaseManager().getClanMembers(clanName).size() == PowerClans.getInstance().getConfig().getInt("settings.max-size")) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.max-size")));
             return;
         }
 
         if (ClanInvite.inviteMap.containsKey(player.getName()) && ClanInvite.inviteMap.containsValue(clanName)) {
-            PowerClans.getInstance().getDatabase().inviteUser(player.getName(), clanName);
+            PowerClans.getInstance().getDatabaseManager().inviteUser(player.getName(), clanName);
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-well")
                     .replace("{clan}", clanName)));
 
-            String owner = PowerClans.getInstance().getDatabase().getClanOwner(clanName);
+            String owner = PowerClans.getInstance().getDatabaseManager().getClanOwner(clanName);
 
             if (Bukkit.getPlayer(owner).isOnline()) {
                 Bukkit.getPlayer(owner).sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-accepted"))

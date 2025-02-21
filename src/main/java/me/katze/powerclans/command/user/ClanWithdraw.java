@@ -44,7 +44,7 @@ public class ClanWithdraw extends BaseCommand {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.bank-not-enough-money")));
         } else {
             PowerClans.getInstance().getDatabase().withdrawClan(clanName, count);
-            PowerClans.getEconomy().depositPlayer(player, count);
+            PowerClans.getInstance().getEconomy().depositPlayer(player, count);
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.withdraw").replace("{money}", String.valueOf(count))));
         }
     }

@@ -20,19 +20,19 @@ public class ClanKick extends BaseCommand {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
-        if (PowerClans.getInstance().getDatabase().isClanOwner(player.getName()) == false) {
+        if (PowerClans.getInstance().getDatabaseManager().isClanOwner(player.getName()) == false) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
             return;
         }
 
-        String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
+        String clanName = PowerClans.getInstance().getDatabaseManager().getUserClan(player.getName());
 
         if (player.getName().equalsIgnoreCase(member)) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.player-myself")));
             return;
         }
 
-        String userClan = PowerClans.getInstance().getDatabase().getUserClan(member);
+        String userClan = PowerClans.getInstance().getDatabaseManager().getUserClan(member);
 
         if (userClan == null) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-not-member").replace("{player}", member)));
@@ -40,7 +40,7 @@ public class ClanKick extends BaseCommand {
         }
 
         if (userClan.equalsIgnoreCase(clanName)) {
-            PowerClans.getInstance().getDatabase().leaveUser(member);
+            PowerClans.getInstance().getDatabaseManager().leaveUser(member);
             Bukkit.getPlayer(member).sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-notify").replace("{clan}", clanName)));
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-well").replace("{player}", member)));
         } else {

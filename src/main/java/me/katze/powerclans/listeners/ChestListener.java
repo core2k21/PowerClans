@@ -135,7 +135,7 @@ public class ChestListener implements Listener {
                     @Override
                     public void run() {
                         try {
-                            PowerClans.getInstance().getDatabase().saveClanChest(clanName, inventory);
+                            PowerClans.getInstance().getDatabaseManager().saveClanChest(clanName, inventory);
 
                             new BukkitRunnable() {
                                 @Override

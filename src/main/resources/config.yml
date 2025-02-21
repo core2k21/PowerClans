@@ -1,10 +1,13 @@
-# https://discord.gg/6wGy3sYxzw
+# by https://t.me/core2k21
 
 settings:
   clan-cost: 100
   max-size: 4
   cache:
-    time: 10
+    enabled: true
+    update-time:
+      pvp: 10
+      clan: 4
   broadcast:
     create: true
     delete: true

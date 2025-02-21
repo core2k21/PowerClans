@@ -36,15 +36,15 @@ public class ClanDeposit extends BaseCommand {
         int balance = PowerClans.getInstance().getDatabase().getClanBalance(clanName);
         int general = balance + count;
 
-        if (general > PowerClans.getInstance().levelManager.getMaxBalance(PowerClans.getInstance().levelManager.getClanLevel(clanName))) {
+        if (general > PowerClans.getInstance().getLevelManager().getMaxBalance(PowerClans.getInstance().getLevelManager().getClanLevel(clanName))) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.bank-max-balance"))
                     .replace("{max}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.bank.max-balance"))));
             return;
         }
 
-        if (PowerClans.getEconomy().getBalance(player) >= count) {
+        if (PowerClans.getInstance().getEconomy().getBalance(player) >= count) {
             PowerClans.getInstance().getDatabase().depositClan(clanName, count);
-            PowerClans.getEconomy().withdrawPlayer(player, count);
+            PowerClans.getInstance().getEconomy().withdrawPlayer(player, count);
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.deposit").replace("{money}", String.valueOf(count))));
         } else {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-enough-money"))

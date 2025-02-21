@@ -23,7 +23,7 @@ public class ClanLeave extends BaseCommand {
             return;
         }
 
-        String clanName = PowerClans.getInstance().database.getUserClan(player.getName());
+        String clanName = PowerClans.getInstance().getDatabaseManager().getUserClan(player.getName());
 
         if (PowerClans.getInstance().getDatabase().isClanOwner(player.getName()) == true) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.you-owner")));
