@@ -6,8 +6,8 @@ settings:
   cache:
     enabled: true
     update-time:
-      pvp: 10
-      clan: 4
+      pvp: 6
+      clan: 3
   broadcast:
     create: true
     delete: true

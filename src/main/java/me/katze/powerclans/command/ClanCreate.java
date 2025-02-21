@@ -66,6 +66,8 @@ public class ClanCreate extends BaseCommand {
         player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.create-well"))
                 .replace("{clan}", clanName));
 
+        PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " создал клан " + clanName);
+
         if (PowerClans.getInstance().getConfig().getBoolean("settings.broadcast.create")) {
             for (String string : PowerClans.getInstance().getConfig().getStringList("messages.create-broadcast")) {
                 String replacedString = ColorUtility.getMsg(string).replace("{player}", player.getName())

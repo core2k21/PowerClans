@@ -60,5 +60,7 @@ public class ClanInvite extends BaseCommand {
         inviteMap.put(inviteName, clanName);
         player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-send").replace("{player}", inviteName)));
         Bukkit.getPlayer(inviteName).sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-notify").replace("{clan}", clanName)));
+
+        PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " отправил приглашение игроку " + inviteName + " в клан " + clanName);
     }
 }

@@ -1,12 +1,15 @@
 package me.katze.powerclans;
 
 import co.aikar.commands.PaperCommandManager;
+import com.google.common.collect.ImmutableList;
 import me.katze.powerclans.command.*;
 import me.katze.powerclans.listeners.ChestListener;
 import me.katze.powerclans.listeners.DamageListener;
 import me.katze.powerclans.listeners.KillListener;
 import me.katze.powerclans.manager.DatabaseManager;
 import me.katze.powerclans.manager.LevelManager;
+import me.katze.powerclans.manager.LogManager;
+import me.katze.powerclans.task.InviteClearTask;
 import me.katze.powerclans.task.cache.ClanCacheTask;
 import me.katze.powerclans.task.cache.PvPCacheTask;
 import me.katze.powerclans.utility.PlaceholderHook;
@@ -29,6 +32,8 @@ public final class PowerClans extends JavaPlugin {
     private static Economy economy = null;
     private DatabaseManager databaseManager;
     private LevelManager levelManager;
+    private LogManager logManager;
+    private PaperCommandManager commandManager;
 
     @Override
     public void onEnable() {
@@ -54,6 +59,8 @@ public final class PowerClans extends JavaPlugin {
         databaseManager.connect();
         databaseManager.createTable();
 
+        logManager = new LogManager();
+
         loadPlaceholderAPI();
         loadTasks();
     }
@@ -64,7 +71,7 @@ public final class PowerClans extends JavaPlugin {
     }
 
     public void loadCommands() {
-        PaperCommandManager commandManager = new PaperCommandManager(PowerClans.getInstance());
+        commandManager = new PaperCommandManager(PowerClans.getInstance());
 
         commandManager.registerCommand(new ClanHelp());
         commandManager.registerCommand(new ClanCreate());
@@ -85,6 +92,10 @@ public final class PowerClans extends JavaPlugin {
         commandManager.registerCommand(new ClanMember());
         commandManager.registerCommand(new ClanTop());
         commandManager.registerCommand(new ClanAdmin());
+
+        commandManager.getCommandCompletions().registerCompletion("powerclans_clans", c -> {
+            return ImmutableList.of("загрузка...");
+        });
     }
 
     public void loadListeners() {
@@ -100,6 +111,7 @@ public final class PowerClans extends JavaPlugin {
 
     public void loadTasks() {
         //MultiplyingTask.hourlyTask();
+        new InviteClearTask().runTaskTimerAsynchronously(this, 0L, 72000);
 
         if (getConfig().getBoolean("settings.cache.enabled")) {
             new PvPCacheTask().runTaskTimerAsynchronously(this, 0L,
@@ -153,5 +165,13 @@ public final class PowerClans extends JavaPlugin {
 
     public DatabaseManager getDatabase() {
         return databaseManager;
+    }
+
+    public LogManager getLogManager() {
+        return logManager;
+    }
+
+    public PaperCommandManager getCommandManager() {
+        return commandManager;
     }
 }

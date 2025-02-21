@@ -18,7 +18,7 @@ public class ClanTop extends BaseCommand {
 
     @Subcommand("top")
     @CommandPermission("powerclans.top")
-    @CommandCompletion("kills/level")
+    @CommandCompletion("kills|level")
     public void onTop(CommandSender sender, String type) {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;

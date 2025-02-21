@@ -46,6 +46,8 @@ public class ClanDeposit extends BaseCommand {
             PowerClans.getInstance().getDatabase().depositClan(clanName, count);
             PowerClans.getInstance().getEconomy().withdrawPlayer(player, count);
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.deposit").replace("{money}", String.valueOf(count))));
+
+            PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " положил " + count + " в клан " + clanName);
         } else {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-enough-money"))
                     .replace("{money}", String.valueOf(count)));

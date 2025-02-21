@@ -146,8 +146,32 @@ public class DatabaseManager {
         }
     }
 
+    public void addUserKill(String playerName, int count) {
+        String sql = "UPDATE players SET kills = kills + " + count + " WHERE name = ?;";
+
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setString(1, playerName);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public void addUserDeath(String playerName) {
         String sql = "UPDATE players SET deaths = deaths + 1 WHERE name = ?;";
+
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setString(1, playerName);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void addUserDeath(String playerName, int count) {
+        String sql = "UPDATE players SET deaths = deaths + " + count + " WHERE name = ?;";
 
         try {
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -211,6 +235,23 @@ public class DatabaseManager {
                 throw new RuntimeException(e);
             }
         }
+        return null;
+    }
+
+    public String getForceUserClan(String playerName) {
+        String sql = "SELECT clans.name FROM clans INNER JOIN players ON clans.id = players.clan_id WHERE players.name = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, playerName);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getString("name");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
         return null;
     }
 
@@ -397,6 +438,23 @@ public class DatabaseManager {
             } catch (SQLException e) {
                 throw new RuntimeException(e);
             }
+        }
+
+        return false;
+    }
+
+    public boolean getForcePvp(String clanName) {
+        String sql = "SELECT pvp FROM clans WHERE name = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, clanName);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getBoolean("pvp");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
         }
 
         return false;

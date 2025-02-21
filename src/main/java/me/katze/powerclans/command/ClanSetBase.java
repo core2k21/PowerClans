@@ -36,5 +36,7 @@ public class ClanSetBase extends BaseCommand {
 
         PowerClans.getInstance().getDatabase().setClanBase(clanName, location);
         player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.setbase-well")));
+
+        PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " установил базу для клана " + clanName);
     }
 }

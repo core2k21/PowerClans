@@ -32,5 +32,7 @@ public class ClanLeave extends BaseCommand {
 
         PowerClans.getInstance().getDatabase().leaveUser(player.getName());
         player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.leave-well").replace("{clan}", clanName)));
+
+        PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " покинул клан " + clanName);
     }
 }

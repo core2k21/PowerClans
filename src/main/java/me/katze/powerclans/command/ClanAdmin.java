@@ -9,6 +9,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.util.StringUtil;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -18,7 +19,7 @@ import java.util.Map;
 @CommandAlias("clan|clans|powerclans")
 public class ClanAdmin extends BaseCommand {
 
-    @CommandCompletion("reload|chest|delete|balance|base|withdraw|deposit clanName count")
+    @CommandCompletion("reload|chest|delete|balance|base|withdraw|deposit|addLevel|removeLevel clanName count")
     @Subcommand("admin")
     @CommandPermission("powerclans.admin")
     public void onAdmin(CommandSender sender, String arg1, @Optional String arg2, @Optional String arg3) {
@@ -41,12 +42,15 @@ public class ClanAdmin extends BaseCommand {
             for (String string : PowerClans.getInstance().getDatabase().getClans()) {
                 if (arg2.equalsIgnoreCase(string)) {
                     constant = true;
+                    break;
                 }
             }
 
             if (constant) {
                 Inventory inventory = PowerClans.getInstance().getDatabase().getClanChest(arg2);
                 player.openInventory(inventory);
+            } else {
+                player.sendMessage(ColorUtility.getMsg("&cКлан не найден."));
             }
         } else if (arg1.equalsIgnoreCase("delete")) {
             boolean constant = false;
@@ -54,12 +58,15 @@ public class ClanAdmin extends BaseCommand {
             for (String string : PowerClans.getInstance().getDatabase().getClans()) {
                 if (arg2.equalsIgnoreCase(string)) {
                     constant = true;
+                    break;
                 }
             }
 
             if (constant) {
                 PowerClans.getInstance().getDatabase().deleteClan(arg2);
                 player.sendMessage("Клан успешно удалён");
+            } else {
+                player.sendMessage(ColorUtility.getMsg("&cКлан не найден."));
             }
         } else if (arg1.equalsIgnoreCase("balance")) {
             boolean constant = false;
@@ -67,6 +74,7 @@ public class ClanAdmin extends BaseCommand {
             for (String string : PowerClans.getInstance().getDatabase().getClans()) {
                 if (arg2.equalsIgnoreCase(string)) {
                     constant = true;
+                    break;
                 }
             }
 
@@ -74,6 +82,8 @@ public class ClanAdmin extends BaseCommand {
                 int balance = PowerClans.getInstance().getDatabase().getClanBalance(arg2);
 
                 player.sendMessage("Баланс клана " + arg2 + ": " + balance);
+            } else {
+                player.sendMessage(ColorUtility.getMsg("&cКлан не найден."));
             }
         } else if (arg1.equalsIgnoreCase("base")) {
             boolean constant = false;
@@ -81,6 +91,7 @@ public class ClanAdmin extends BaseCommand {
             for (String string : PowerClans.getInstance().getDatabase().getClans()) {
                 if (arg2.equalsIgnoreCase(string)) {
                     constant = true;
+                    break;
                 }
             }
 
@@ -89,6 +100,8 @@ public class ClanAdmin extends BaseCommand {
 
                 player.teleport(location);
                 player.sendMessage("Вы телепортированы на базу клана " + arg2);
+            } else {
+                player.sendMessage(ColorUtility.getMsg("&cКлан не найден."));
             }
         } else if (arg1.equalsIgnoreCase("withdraw")) {
             boolean constant = false;
@@ -96,14 +109,17 @@ public class ClanAdmin extends BaseCommand {
             for (String string : PowerClans.getInstance().getDatabase().getClans()) {
                 if (arg2.equalsIgnoreCase(string)) {
                     constant = true;
+                    break;
                 }
             }
 
             if (constant) {
                 PowerClans.getInstance().getDatabase().withdrawClan(arg2, Integer.parseInt(arg3));
-                PowerClans.getInstance().getEconomy().depositPlayer(player, Double.parseDouble(arg3));
+                //PowerClans.getInstance().getEconomy().depositPlayer(player, Double.parseDouble(arg3));
 
                 player.sendMessage("Вы успешно сняли " + arg3 + " с баланса клана " + arg2);
+            } else {
+                player.sendMessage(ColorUtility.getMsg("&cКлан не найден."));
             }
         } else if (arg1.equalsIgnoreCase("deposit")) {
             boolean constant = false;
@@ -111,14 +127,55 @@ public class ClanAdmin extends BaseCommand {
             for (String string : PowerClans.getInstance().getDatabase().getClans()) {
                 if (arg2.equalsIgnoreCase(string)) {
                     constant = true;
+                    break;
                 }
             }
 
             if (constant) {
                 PowerClans.getInstance().getDatabase().depositClan(arg2, Integer.parseInt(arg3));
-                PowerClans.getInstance().getEconomy().withdrawPlayer(player, Double.parseDouble(arg3));
+                //PowerClans.getInstance().getEconomy().withdrawPlayer(player, Double.parseDouble(arg3));
 
                 player.sendMessage("Вы успешно положили " + arg3 + " на баланса клана " + arg2);
+            } else {
+                player.sendMessage(ColorUtility.getMsg("&cКлан не найден."));
+            }
+        } else if (arg1.equalsIgnoreCase("addLevel")) {
+            boolean constant = false;
+
+            for (String string : PowerClans.getInstance().getDatabase().getClans()) {
+                if (arg2.equalsIgnoreCase(string)) {
+                    constant = true;
+                    break;
+                }
+            }
+
+            if (constant) {
+                PowerClans.getInstance().getDatabase().addUserKill(
+                        PowerClans.getInstance().getDatabase().getClanOwner(arg2), Integer.parseInt(arg3)
+                                * PowerClans.getInstance().getConfig().getInt("settings.level.level-points"));
+
+                player.sendMessage("Вы увеличили уровень клана на " + arg3);
+            } else {
+                player.sendMessage(ColorUtility.getMsg("&cКлан не найден."));
+            }
+        } else if (arg1.equalsIgnoreCase("removeLevel")) {
+            boolean constant = false;
+
+            for (String string : PowerClans.getInstance().getDatabase().getClans()) {
+                if (arg2.equalsIgnoreCase(string)) {
+                    constant = true;
+                    break;
+                }
+            }
+
+            if (constant) {
+                PowerClans.getInstance().getDatabase().addUserDeath(
+                        PowerClans.getInstance().getDatabase().getClanOwner(arg2), Integer.parseInt(arg3)
+                * PowerClans.getInstance().getConfig().getInt("settings.level.level-points"));
+
+                player.sendMessage("Вы уменьшили уровень клана на " + arg3);
+            } else {
+                player.sendMessage(ColorUtility.getMsg("&cКлан не найден."));
             }
         }
     }

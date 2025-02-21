@@ -46,6 +46,8 @@ public class ClanWithdraw extends BaseCommand {
             PowerClans.getInstance().getDatabase().withdrawClan(clanName, count);
             PowerClans.getInstance().getEconomy().depositPlayer(player, count);
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.withdraw").replace("{money}", String.valueOf(count))));
+
+            PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " вывел " + count + " из клана " + clanName);
         }
     }
 }

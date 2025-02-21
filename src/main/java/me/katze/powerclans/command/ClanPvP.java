@@ -28,9 +28,13 @@ public class ClanPvP extends BaseCommand {
         if (PowerClans.getInstance().getDatabase().getPvp(clanName)) {
             PowerClans.getInstance().getDatabase().setPvp(clanName, false);
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.pvp-false")));
+
+            PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " выключил PvP в клане " + clanName);
         } else {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.pvp-true")));
             PowerClans.getInstance().getDatabase().setPvp(clanName, true);
+
+            PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " включил PvP в клане " + clanName);
         }
     }
 }

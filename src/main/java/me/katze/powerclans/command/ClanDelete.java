@@ -40,6 +40,8 @@ public class ClanDelete extends BaseCommand {
         PowerClans.getInstance().getDatabase().deleteClan(clanName);
         player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.delete-well").replace("{clan}", clanName)));
 
+        PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " удалил клан " + clanName);
+
         if (PowerClans.getInstance().getConfig().getBoolean("settings.broadcast.delete") == true) {
             for (String string : PowerClans.getInstance().getConfig().getStringList("messages.delete-broadcast")) {
                 String replacedString = ColorUtility.getMsg(string).replace("{player}", player.getName()).replace("{clan}", clanName);
