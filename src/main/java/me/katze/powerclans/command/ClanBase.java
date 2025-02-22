@@ -19,12 +19,12 @@ public class ClanBase extends BaseCommand {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
-        if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) == null) {
+        if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
             return;
         }
 
-        String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
+        String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
         if (PowerClans.getInstance().getDatabase().getClanBase(clanName) == null) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.base-not-found")));

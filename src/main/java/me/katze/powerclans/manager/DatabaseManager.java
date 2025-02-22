@@ -1,6 +1,5 @@
 package me.katze.powerclans.manager;
 
-
 import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.utility.ColorUtility;
 import me.katze.powerclans.utility.InventoryUtility;
@@ -83,6 +82,7 @@ public class DatabaseManager {
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "name TEXT NOT NULL, "
                 + "owner TEXT NOT NULL, "
+                + "zam TEXT NOT NULL, "
                 + "base TEXT, "
                 + "chest TEXT, "
                 + "kills INTEGER NOT NULL DEFAULT 0, "
@@ -473,9 +473,9 @@ public class DatabaseManager {
         }
     }
 
+
     public void saveClanChest(String clanName, Inventory inventory) {
         try {
-            // Проход по элементам инвентаря
             for (int i = 0; i < inventory.getSize(); i++) {
                 ItemStack item = inventory.getItem(i);
 
@@ -531,7 +531,6 @@ public class DatabaseManager {
             throw new RuntimeException("Ошибка сохранения сундука клана: " + e.getMessage(), e);
         }
     }
-
 
     public Inventory getClanChest(String clanName) {
         Inventory inventory = Bukkit.createInventory(null, PowerClans.getInstance().getConfig().getInt("settings.chest.size"), (ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.title"))));
@@ -670,6 +669,55 @@ public class DatabaseManager {
             throw new RuntimeException(e);
         }
     }
+
+    public String getClanZam(String clanName) {
+        String sql = "SELECT zam FROM clans WHERE name = ?;";
+
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setString(1, clanName);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getString("zam");
+            } else {
+                return null;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void setClanZam(String clanName, String zam) {
+        String sql = "UPDATE clans SET zam = ? WHERE name = ?;";
+
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setString(1, zam);
+            stmt.setString(2, clanName);
+
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void removeZam(String clanName) {
+        String sql = "UPDATE clans SET zam = NULL WHERE name = ?;";
+
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setString(1, clanName);
+            int rowsUpdated = stmt.executeUpdate();
+
+            if (rowsUpdated == 0) {
+                throw new RuntimeException("Clan not found: " + clanName);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 
     public List<String> getClans() {
         String sql = "SELECT name FROM clans;";

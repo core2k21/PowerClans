@@ -25,24 +25,31 @@ public class ClanInvite extends BaseCommand {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
-        if (!PowerClans.getInstance().getDatabase().isClanOwner(player.getName())) {
+        if ((!PowerClans.getInstance().getDatabase().isClanOwner(player.getName()))
+        && !PowerClans.getInstance().getDatabase().getClanZam(player.getName()).equals(player.getName())) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
             return;
         }
 
-        String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
+        if (PowerClans.getInstance().getDatabase().getClanZam(player.getName()).equals(player.getName())
+        && !PowerClans.getInstance().getConfig().getBoolean("settings.ranks.zam.permissions.invite")) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-have-zam-perm")));
+            return;
+        }
+
+        String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
         if (!Bukkit.getPlayer(inviteName).isOnline()) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.player-not-found").replace("{player}", inviteName)));
             return;
         }
 
-        if (player.getName() == inviteName) {
+        if (player.getName().equals(inviteName)) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.player-myself")));
             return;
         }
 
-        if (PowerClans.getInstance().getDatabase().getUserClan(inviteName) != null) {
+        if (PowerClans.getInstance().getDatabase().getForceUserClan(inviteName) != null) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-already").replace("{clan}", clanName)));
             return;
         }
@@ -52,8 +59,13 @@ public class ClanInvite extends BaseCommand {
             return;
         }
 
-        if (PowerClans.getInstance().getDatabase().getClanMembers(clanName).size() == PowerClans.getInstance().getConfig().getInt("settings.max-size")) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.max-size")));
+        if (PowerClans.getInstance().getDatabase().getClanMembers(clanName).size() == PowerClans.getInstance().getLevelManager().getMaxMembers(
+                PowerClans.getInstance().getLevelManager().getClanLevel(clanName)
+        )) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.max-members")
+                    .replace("{count}", String.valueOf(PowerClans.getInstance().getLevelManager().getMaxMembers(
+                            PowerClans.getInstance().getLevelManager().getClanLevel(clanName)
+                    )))));
             return;
         }
 

@@ -18,12 +18,12 @@ public class ClanLeave extends BaseCommand {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
-        if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) == null) {
+        if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
             return;
         }
 
-        String clanName = PowerClans.getInstance().getDatabaseManager().getUserClan(player.getName());
+        String clanName = PowerClans.getInstance().getDatabaseManager().getForceUserClan(player.getName());
 
         if (PowerClans.getInstance().getDatabase().isClanOwner(player.getName()) == true) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.you-owner")));

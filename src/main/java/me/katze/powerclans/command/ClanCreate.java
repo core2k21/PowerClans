@@ -35,7 +35,7 @@ public class ClanCreate extends BaseCommand {
         }
 
 
-        if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) != null) {
+        if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) != null) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.already-clan")));
             return;
         }

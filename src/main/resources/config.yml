@@ -3,11 +3,14 @@
 settings:
   clan-cost: 100
   max-size: 4
-  cache:
-    enabled: true
-    update-time:
-      pvp: 6
-      clan: 3
+  members:
+    levels:
+      level-1: 4
+      level-5: 6
+      level-10: 8
+      level-15: 10
+      level-20: 12
+      level-25: 14
   broadcast:
     create: true
     delete: true
@@ -29,36 +32,27 @@ settings:
     max-balance: 10000
     min-action: 10
     max-action: 1000
+    multiplying:
+      enabled: true
+      delay-seconds: 3600
     levels:
       level-1:
-        multiplying:
-          enabled: true
-          percent: 0.1
+        multiplying-percent: 0.1
         max-balance: 1000
       level-5:
-        multiplying:
-          enabled: true
-          percent: 0.2
+        multiplying-percent: 0.2
         max-balance: 2000
       level-10:
-        multiplying:
-          enabled: true
-          percent: 0.3
+        multiplying-percent: 0.3
         max-balance: 3000
       level-15:
-        multiplying:
-          enabled: true
-          percent: 0.4
+        multiplying-percent: 0.4
         max-balance: 5000
       level-20:
-        multiplying:
-          enabled: true
-          percent: 0.5
+        multiplying-percent: 0.5
         max-balance: 7000
       level-25:
-        multiplying:
-          enabled: true
-          percent: 0.3
+        multiplying-percent: 0.3
         max-balance: 10000
   chest:
     title: "Клановый сундук"
@@ -77,6 +71,12 @@ settings:
   ranks:
     player:
       prefix: "§x§8§6§8§D§9§1Учасник"
+    zam:
+      prefix: "§x§5§A§8§3§F§FЗаместитель"
+      permissions:
+        invite: true
+        kick: true
+        pvp-change: true
     owner:
       prefix: "§x§A§7§C§2§6§FСоздатель"
 
@@ -84,7 +84,8 @@ messages:
   # Разные сообщения
   not-clan: "&cВы не состоите ни в одном клане."
   not-leader: "&cВы не являетесь создателем клана."
-  max-size: "&cВ клане не может быть больше 4 учасников."
+  not-have-zam-perm: "&cЗаместитель не может делать это!"
+  max-members: "&cВ клане не может быть больше {max} учасников."
   already-clan: "&cВы уже состоите в клане."
   clan-absent: "&cКлан {clan} не сущёствует."
   clan-exists: "&cКлан {clan} уже существует."
@@ -109,6 +110,8 @@ messages:
     - "§x§0§0§A§4§F§B/clan member {игрок} &7- &fПосмотреть информацию о игроке"
     - "§x§0§0§A§4§F§B/clan pvp &7- &fИзменить режим PvP в клане"
     - "§x§0§0§A§4§F§B/clan top {kills/level} &7- &fТоп кланов"
+    - "§x§0§0§A§4§F§B/clan removeZam &7- &fУбрать заместителя клана"
+    - "§x§0§0§A§4§F§B/clan setZam {игрок} &7- &fУстановить заместителя клана"
 
   # /clan create
   create-well: "&aВы успешно создали клан {clan}."
@@ -171,6 +174,11 @@ messages:
   # /clan deposit
   deposit: "&fВы успешно положили §x§0§0§A§4§F§B{money} &fкоинов в банку клана."
 
+  # /clan setZam | /clan removeZam
+  zam-arg: "&cУкажите ник игрока!"
+  zam-set: "&aВы успешно установили {player} как заместителя клана!"
+  zam-remove: "&aВы успешно убрали заместителя клана!"
+
   # /clan withdraw
   bank-not-enough-money: "&cВ банке клана не достаточно коинов для данного действия."
   bank-max-min-action: "&fВы не можете перевести или получить больше §x§0§0§A§4§F§B{max} &fили меньше §x§0§0§A§4§F§B{min}."
@@ -219,3 +227,6 @@ messages:
 
   level-up: "&fУровень клана повышен до §x§D§5§F§2§7§A{level}&f, поздравляем! Теперь у вас открыты новые уникальные возможности."
   level-up-max: "&fУровень клана повышен до §x§D§5§F§2§7§A{level}&f, поздравляем! Вы достигли максимального уровня!"
+
+  multiplying-max-balance-error: "&cУровень клана слишком высокий, баланс не был увеличен."
+  multiplying-well: "&aБаланс клана был увеличен на {count}$"

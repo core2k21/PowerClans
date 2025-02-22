@@ -18,12 +18,19 @@ public class ClanPvP extends BaseCommand {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
-        if (PowerClans.getInstance().getDatabase().isClanOwner(player.getName()) == false) {
+        if ((!PowerClans.getInstance().getDatabase().isClanOwner(player.getName()))
+                && !PowerClans.getInstance().getDatabase().getClanZam(player.getName()).equals(player.getName())) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
             return;
         }
 
-        String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
+        if (PowerClans.getInstance().getDatabase().getClanZam(player.getName()).equals(player.getName())
+                && !PowerClans.getInstance().getConfig().getBoolean("settings.ranks.zam.permissions.pvp-change")) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-have-zam-perm")));
+            return;
+        }
+
+        String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
         if (PowerClans.getInstance().getDatabase().getPvp(clanName)) {
             PowerClans.getInstance().getDatabase().setPvp(clanName, false);

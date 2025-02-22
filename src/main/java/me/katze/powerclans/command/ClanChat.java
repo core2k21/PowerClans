@@ -36,12 +36,12 @@ public class ClanChat extends BaseCommand {
             return;
         }
 
-        if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) == null) {
+        if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
             return;
         }
 
-        String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
+        String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
         if (!PowerClans.getInstance().getConfig().getBoolean("settings.clan-chat.enabled")) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chat-disabled")));
@@ -63,6 +63,10 @@ public class ClanChat extends BaseCommand {
 
             if (PowerClans.getInstance().getDatabase().getClanOwner(clanName).equals(member)) {
                 rank = ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.ranks.owner.prefix"));
+            }
+
+            if (PowerClans.getInstance().getDatabase().getClanZam(clanName).equals(member)) {
+                rank = ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.ranks.zam.prefix"));
             }
 
             Player clanMember = Bukkit.getPlayer(member);

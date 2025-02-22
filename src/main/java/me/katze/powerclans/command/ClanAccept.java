@@ -17,7 +17,7 @@ public class ClanAccept extends BaseCommand {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
-        if (PowerClans.getInstance().getDatabaseManager().getUserClan(player.getName()) != null) {
+        if (PowerClans.getInstance().getDatabaseManager().getForceUserClan(player.getName()) != null) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.already-clan")));
             return;
         }
@@ -27,8 +27,13 @@ public class ClanAccept extends BaseCommand {
             return;
         }
 
-        if (PowerClans.getInstance().getDatabaseManager().getClanMembers(clanName).size() == PowerClans.getInstance().getConfig().getInt("settings.max-size")) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.max-size")));
+        if (PowerClans.getInstance().getDatabaseManager().getClanMembers(clanName).size() == PowerClans.getInstance().getLevelManager().getMaxMembers(
+                PowerClans.getInstance().getLevelManager().getClanLevel(clanName)
+        )) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.max-members")
+                    .replace("{count}", String.valueOf(PowerClans.getInstance().getLevelManager().getMaxMembers(
+                            PowerClans.getInstance().getLevelManager().getClanLevel(clanName)
+                    )))));
             return;
         }
 

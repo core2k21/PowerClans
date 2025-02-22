@@ -18,10 +18,10 @@ public class ClanChest extends BaseCommand {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
-        if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) != null) {
+        if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) != null) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chest-well")));
 
-            String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
+            String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
             Inventory inventory = PowerClans.getInstance().getDatabase().getClanChest(clanName);
             player.openInventory(inventory);

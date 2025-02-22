@@ -88,6 +88,38 @@ public class LevelManager {
         }
     }
 
+    public double getMultiplyingPercent(String clanName) {
+        if (PowerClans.getInstance().getConfig().getBoolean("settings.bank.multiplying.enabled")) {
+            int clanLevel = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
+
+            double level1 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-1.multiplying-percent");
+            double level5 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-5.multiplying-percent");
+            double level10 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-10.multiplying-percent");
+            double level15 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-15.multiplying-percent");
+            double level20 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-20.multiplying-percent");
+            double level25 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-25.multiplying-percent");
+
+            double percent = 0;
+            if (clanLevel >= 25) {
+                percent = level25;
+            } else if (clanLevel >= 20) {
+                percent = level20;
+            } else if (clanLevel >= 15) {
+                percent = level15;
+            } else if (clanLevel >= 10) {
+                percent = level10;
+            } else if (clanLevel >= 5) {
+                percent = level5;
+            } else {
+                percent = level1;
+            }
+
+            return percent;
+        }
+
+        return 0;
+    }
+
     public int getMaxBalance(int clanLevel) {
         int level1 = PowerClans.getInstance().getConfig().getInt("settings.bank.levels.level-1.max-balance");
         int level5 = PowerClans.getInstance().getConfig().getInt("settings.bank.levels.level-5.max-balance");
@@ -112,12 +144,35 @@ public class LevelManager {
     }
 
     public double getMultiplying(int clanLevel) {
-        double level1 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-1.multiplying");
-        double level5 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-5.multiplying");
-        double level10 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-10.multiplying");
-        double level15 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-15.multiplying");
-        double level20 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-20.multiplying");
-        double level25 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-25.multiplying");
+        double level1 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-1.multiplying-percent");
+        double level5 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-5.multiplying-percent");
+        double level10 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-10.multiplying-percent");
+        double level15 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-15.multiplying-percent");
+        double level20 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-20.multiplying-percent");
+        double level25 = PowerClans.getInstance().getConfig().getDouble("settings.bank.levels.level-25.multiplying-percent");
+
+        if (clanLevel >= 25) {
+            return level25;
+        } else if (clanLevel >= 20) {
+            return level20;
+        } else if (clanLevel >= 15) {
+            return level15;
+        } else if (clanLevel >= 10) {
+            return level10;
+        } else if (clanLevel >= 5) {
+            return level5;
+        } else {
+            return level1;
+        }
+    }
+
+    public int getMaxMembers(int clanLevel) {
+        int level1 = PowerClans.getInstance().getConfig().getInt("settings.members.levels.level-1");
+        int level5 = PowerClans.getInstance().getConfig().getInt("settings.members.levels.level-5");
+        int level10 = PowerClans.getInstance().getConfig().getInt("settings.members.levels.level-10");
+        int level15 = PowerClans.getInstance().getConfig().getInt("settings.members.levels.level-15");
+        int level20 = PowerClans.getInstance().getConfig().getInt("settings.members.levels.level-20");
+        int level25 = PowerClans.getInstance().getConfig().getInt("settings.members.levels.level-25");
 
         if (clanLevel >= 25) {
             return level25;

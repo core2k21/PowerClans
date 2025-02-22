@@ -11,15 +11,15 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.HashMap;
 import java.util.Map;
 
 public class ChestListener implements Listener {
-    private final Map<String, Long> cooldowns = new HashMap<>();
 
-    private boolean isBlockedItem(org.bukkit.inventory.ItemStack item) {
+    private boolean isBlockedItem(ItemStack item) {
         return item != null && item.getType() == Material.BARRIER &&
                 item.getItemMeta() != null && item.getItemMeta().getDisplayName().contains(
                 ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.item-block.name")));
@@ -33,9 +33,8 @@ public class ChestListener implements Listener {
                 e.setCancelled(true);
                 return;
             }
-            if (!saveInventory(e.getInventory(), player)) {
-                e.setCancelled(true);
-            }
+
+            saveInventory(e.getInventory(), player);
         }
     }
 
@@ -49,9 +48,8 @@ public class ChestListener implements Listener {
                     return;
                 }
             }
-            if (!saveInventory(e.getInventory(), player)) {
-                e.setCancelled(true);
-            }
+
+            saveInventory(e.getInventory(), player);
         }
     }
 
@@ -63,9 +61,8 @@ public class ChestListener implements Listener {
                 e.setCancelled(true);
                 return;
             }
-            if (!saveInventory(player.getOpenInventory().getTopInventory(), player)) {
-                e.setCancelled(true);
-            }
+
+            saveInventory(player.getOpenInventory().getTopInventory(), player);
         }
     }
 
@@ -78,9 +75,8 @@ public class ChestListener implements Listener {
                     e.setCancelled(true);
                     return;
                 }
-                if (!saveInventory(player.getOpenInventory().getTopInventory(), player)) {
-                    e.setCancelled(true);
-                }
+
+                saveInventory(player.getOpenInventory().getTopInventory(), player);
             }
         }
     }
@@ -93,9 +89,8 @@ public class ChestListener implements Listener {
                 e.setCancelled(true);
                 return;
             }
-            if (!saveInventory(player.getOpenInventory().getTopInventory(), player)) {
-                e.setCancelled(true);
-            }
+
+            saveInventory(player.getOpenInventory().getTopInventory(), player);
         }
     }
 
@@ -107,68 +102,43 @@ public class ChestListener implements Listener {
                 e.setCancelled(true);
                 return;
             }
-            if (!saveInventory(player.getOpenInventory().getTopInventory(), player)) {
-                e.setCancelled(true);
-            }
+
+            saveInventory(player.getOpenInventory().getTopInventory(), player);
         }
     }
 
-    // На всякий случай вдруг я забыл обработать какое либо событие
     @EventHandler
     public void onInventoryClose(InventoryCloseEvent e) {
         if (e.getView().getTitle().equals(PowerClans.getInstance().getConfig().getString("settings.chest.title"))) {
-            saveInventory(e.getInventory(), (Player) e.getPlayer());
+
+            String clan = PowerClans.getInstance().getDatabase().getUserClan(e.getPlayer().getName());
+            PowerClans.getInstance().getDatabase().saveClanChest(clan, e.getInventory());
         }
     }
 
-    private boolean saveInventory(Inventory inventory, Player player) {
+    private void saveInventory(Inventory inventory, Player player) {
         String playerName = player.getName();
         String clanName = PowerClans.getInstance().getDatabase().getUserClan(playerName);
 
         if (clanName == null) {
-            return false;
+            return;
         }
 
-        synchronized (clanName.intern()) {
-            try {
-                new BukkitRunnable() {
-                    @Override
-                    public void run() {
-                        try {
-                            PowerClans.getInstance().getDatabaseManager().saveClanChest(clanName, inventory);
+        PowerClans.getInstance().getDatabaseManager().saveClanChest(clanName, inventory);
 
-                            new BukkitRunnable() {
-                                @Override
-                                public void run() {
-                                    updateInventory(clanName);
-                                }
-                            }.runTask(PowerClans.getInstance());
-
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
-                    }
-                }.runTaskAsynchronously(PowerClans.getInstance());
-
-                return true;
-            } catch (Exception e) {
-                e.printStackTrace();
-                return false;
-            }
-        }
+        updateInventory(clanName);
     }
 
     private void updateInventory(String clanName) {
-        synchronized (clanName.intern()) {
-            Inventory inventory = PowerClans.getInstance().getDatabase().getClanChest(clanName);
+        Inventory inventory = PowerClans.getInstance().getDatabase().getClanChest(clanName);
 
-            for (Player player : PowerClans.getInstance().getServer().getOnlinePlayers()) {
-                if (player.getOpenInventory().getTitle().equals(PowerClans.getInstance().getConfig().getString("settings.chest.title"))) {
-                    String playerClanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
-                    if (playerClanName != null && playerClanName.equals(clanName)) {
-                        player.getOpenInventory().getTopInventory().setContents(inventory.getContents());
-                        player.updateInventory();
-                    }
+        for (Player player : PowerClans.getInstance().getServer().getOnlinePlayers()) {
+            if (player.getOpenInventory().getTitle().equals(PowerClans.getInstance().getConfig().getString("settings.chest.title"))) {
+                String playerClanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
+
+                if (playerClanName != null && playerClanName.equals(clanName)) {
+                    player.getOpenInventory().getTopInventory().setContents(inventory.getContents());
+                    player.updateInventory();
                 }
             }
         }

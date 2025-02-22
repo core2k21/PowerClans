@@ -22,12 +22,12 @@ public class ClanMember extends BaseCommand {
         if (!(sender instanceof Player)) return;
         Player player = (Player) sender;
 
-        if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) == null) {
+        if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
             return;
         }
 
-        String userClan = PowerClans.getInstance().getDatabase().getUserClan(user);
+        String userClan = PowerClans.getInstance().getDatabase().getForceUserClan(user);
 
         if (userClan == null || userClan.isEmpty()) {
             player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.player-not-found").replace("{player}", user)));

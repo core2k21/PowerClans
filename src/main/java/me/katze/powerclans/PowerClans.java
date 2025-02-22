@@ -10,6 +10,7 @@ import me.katze.powerclans.manager.DatabaseManager;
 import me.katze.powerclans.manager.LevelManager;
 import me.katze.powerclans.manager.LogManager;
 import me.katze.powerclans.task.InviteClearTask;
+import me.katze.powerclans.task.MultiplyingTask;
 import me.katze.powerclans.task.cache.ClanCacheTask;
 import me.katze.powerclans.task.cache.PvPCacheTask;
 import me.katze.powerclans.utility.PlaceholderHook;
@@ -68,6 +69,7 @@ public final class PowerClans extends JavaPlugin {
     @Override
     public void onDisable() {
         this.databaseManager.disconnect();
+        this.logManager.save();
     }
 
     public void loadCommands() {
@@ -92,6 +94,8 @@ public final class PowerClans extends JavaPlugin {
         commandManager.registerCommand(new ClanMember());
         commandManager.registerCommand(new ClanTop());
         commandManager.registerCommand(new ClanAdmin());
+        commandManager.registerCommand(new ClanSetZam());
+        commandManager.registerCommand(new ClanRemoveZam());
 
         commandManager.getCommandCompletions().registerCompletion("powerclans_clans", c -> {
             return ImmutableList.of("загрузка...");
@@ -111,14 +115,18 @@ public final class PowerClans extends JavaPlugin {
 
     public void loadTasks() {
         //MultiplyingTask.hourlyTask();
-        new InviteClearTask().runTaskTimerAsynchronously(this, 0L, 72000);
+        new InviteClearTask().runTaskTimerAsynchronously(this, 72000, 72000);
 
-        if (getConfig().getBoolean("settings.cache.enabled")) {
-            new PvPCacheTask().runTaskTimerAsynchronously(this, 0L,
-                    getConfig().getLong("settings.cache.update-time.pvp") * 20);
-            new ClanCacheTask().runTaskTimerAsynchronously(this, 0L,
-                    getConfig().getLong("settings.cache.update-time.clan") * 20);
+        if (getConfig().getBoolean("settings.bank.multiplying.enabled")) {
+            new MultiplyingTask().runTaskTimer(this,
+                    getConfig().getLong("settings.bank.multiplying.delay-seconds") * 20,
+                    getConfig().getLong("settings.bank.multiplying.delay-seconds") * 20);
         }
+
+        new PvPCacheTask().runTaskTimerAsynchronously(this, 0L,
+                10 * 20);
+        new ClanCacheTask().runTaskTimerAsynchronously(this, 0L,
+                10 * 20);
     }
 
     public static PowerClans getInstance() {

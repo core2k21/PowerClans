@@ -22,7 +22,12 @@ public class ClanInfo extends BaseCommand {
         Player player = (Player) sender;
 
         if (clanName == null || clanName.isEmpty()) {
-            clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
+            clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
+        }
+
+        if (clanName == null) {
+            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            return;
         }
 
         if (!PowerClans.getInstance().getDatabase().clanExists(clanName))  {
@@ -38,7 +43,9 @@ public class ClanInfo extends BaseCommand {
         boolean pvp = PowerClans.getInstance().getDatabase().getPvp(clanName);
         int balance = PowerClans.getInstance().getDatabase().getClanBalance(clanName);
         int member_count = PowerClans.getInstance().getDatabase().getClanMembers(clanName).toArray().length;
-        int max_member_count = PowerClans.getInstance().getConfig().getInt("settings.max-size");
+        int max_member_count = PowerClans.getInstance().getLevelManager().getMaxMembers(
+                PowerClans.getInstance().getLevelManager().getClanLevel(clanName)
+        );
         List members = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
         String owner = PowerClans.getInstance().getDatabase().getClanOwner(clanName);
 
