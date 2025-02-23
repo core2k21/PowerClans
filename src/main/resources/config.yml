@@ -2,15 +2,6 @@
 
 settings:
   clan-cost: 100
-  max-size: 4
-  members:
-    levels:
-      level-1: 4
-      level-5: 6
-      level-10: 8
-      level-15: 10
-      level-20: 12
-      level-25: 14
   broadcast:
     create: true
     delete: true
@@ -29,45 +20,46 @@ settings:
     level-points: 6
     add-kill: 1
   bank:
-    max-balance: 10000
     min-action: 10
     max-action: 1000
     multiplying:
       enabled: true
       delay-seconds: 3600
-    levels:
-      level-1:
-        multiplying-percent: 0.1
-        max-balance: 1000
-      level-5:
-        multiplying-percent: 0.2
-        max-balance: 2000
-      level-10:
-        multiplying-percent: 0.3
-        max-balance: 3000
-      level-15:
-        multiplying-percent: 0.4
-        max-balance: 5000
-      level-20:
-        multiplying-percent: 0.5
-        max-balance: 7000
-      level-25:
-        multiplying-percent: 0.3
-        max-balance: 10000
   chest:
     title: "Клановый сундук"
     size: 54
-    item-block:
-      name: "§x§F§7§2§E§5§F❌ Слот заблокирован"
-    levels:
-      enabled: true
-      rows:
-        level-1: 1
-        level-5: 2
-        level-10: 3
-        level-15: 4
-        level-20: 5
-        level-25: 6
+    block-item: "§x§F§7§2§E§5§F❌ Слот заблокирован"
+  levels:
+    level-1:
+      max-members: 4
+      multiplying-percent: 0.2
+      max-balance: 2000
+      chest-rows: 1
+    level-5:
+      max-members: 6
+      multiplying-percent: 0.2
+      max-balance: 2000
+      chest-rows: 2
+    level-10:
+      max-members: 8
+      multiplying-percent: 0.2
+      max-balance: 2000
+      chest-rows: 3
+    level-15:
+      max-members: 10
+      multiplying-percent: 0.2
+      max-balance: 2000
+      chest-rows: 4
+    level-20:
+      max-members: 12
+      multiplying-percent: 0.2
+      max-balance: 2000
+      chest-rows: 5
+    level-25:
+      max-members: 14
+      multiplying-percent: 0.2
+      max-balance: 2000
+      chest-rows: 6
   ranks:
     player:
       prefix: "§x§8§6§8§D§9§1Учасник"

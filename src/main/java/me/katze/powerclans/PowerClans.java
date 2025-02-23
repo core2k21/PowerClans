@@ -96,10 +96,6 @@ public final class PowerClans extends JavaPlugin {
         commandManager.registerCommand(new ClanAdmin());
         commandManager.registerCommand(new ClanSetZam());
         commandManager.registerCommand(new ClanRemoveZam());
-
-        commandManager.getCommandCompletions().registerCompletion("powerclans_clans", c -> {
-            return ImmutableList.of("загрузка...");
-        });
     }
 
     public void loadListeners() {
@@ -114,7 +110,6 @@ public final class PowerClans extends JavaPlugin {
     }
 
     public void loadTasks() {
-        //MultiplyingTask.hourlyTask();
         new InviteClearTask().runTaskTimerAsynchronously(this, 72000, 72000);
 
         if (getConfig().getBoolean("settings.bank.multiplying.enabled")) {

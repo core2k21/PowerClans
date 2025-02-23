@@ -483,7 +483,7 @@ public class DatabaseManager {
                     ItemMeta meta = item.getItemMeta();
 
                     if (meta != null && meta.hasDisplayName() &&
-                            ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.item-block.name")).equals(meta.getDisplayName())) {
+                            ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.block-item")).equals(meta.getDisplayName())) {
                         inventory.setItem(i, null);
                     }
                 }

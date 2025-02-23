@@ -22,7 +22,7 @@ public class ChestListener implements Listener {
     private boolean isBlockedItem(ItemStack item) {
         return item != null && item.getType() == Material.BARRIER &&
                 item.getItemMeta() != null && item.getItemMeta().getDisplayName().contains(
-                ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.item-block.name")));
+                ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.block-item")));
     }
 
     @EventHandler
