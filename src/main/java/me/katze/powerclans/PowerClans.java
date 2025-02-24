@@ -1,7 +1,6 @@
 package me.katze.powerclans;
 
 import co.aikar.commands.PaperCommandManager;
-import com.google.common.collect.ImmutableList;
 import me.katze.powerclans.command.*;
 import me.katze.powerclans.listeners.ChestListener;
 import me.katze.powerclans.listeners.DamageListener;
@@ -9,6 +8,7 @@ import me.katze.powerclans.listeners.KillListener;
 import me.katze.powerclans.manager.DatabaseManager;
 import me.katze.powerclans.manager.LevelManager;
 import me.katze.powerclans.manager.LogManager;
+import me.katze.powerclans.task.GlowTask;
 import me.katze.powerclans.task.InviteClearTask;
 import me.katze.powerclans.task.MultiplyingTask;
 import me.katze.powerclans.task.cache.ClanCacheTask;
@@ -96,6 +96,7 @@ public final class PowerClans extends JavaPlugin {
         commandManager.registerCommand(new ClanAdmin());
         commandManager.registerCommand(new ClanSetZam());
         commandManager.registerCommand(new ClanRemoveZam());
+        commandManager.registerCommand(new ClanGlow());
     }
 
     public void loadListeners() {
@@ -111,6 +112,7 @@ public final class PowerClans extends JavaPlugin {
 
     public void loadTasks() {
         new InviteClearTask().runTaskTimerAsynchronously(this, 72000, 72000);
+        new GlowTask().runTaskTimer(this, 120, 120);
 
         if (getConfig().getBoolean("settings.bank.multiplying.enabled")) {
             new MultiplyingTask().runTaskTimer(this,

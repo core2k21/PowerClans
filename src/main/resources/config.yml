@@ -69,6 +69,7 @@ settings:
         invite: true
         kick: true
         pvp-change: true
+        glow-change: true
     owner:
       prefix: "§x§A§7§C§2§6§FСоздатель"
 
@@ -207,6 +208,10 @@ messages:
     - "&r"
   top-kills-format: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§B{clan_name} &f| §x§D§5§F§2§7§A{clan_owner} &f| §x§D§5§F§2§7§A{clan_level} lvl &f| &a{clan_kills}🗡 &f| &c{clan_deaths}☠"
   top-kills-not-found: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§BНе найден &f| §x§D§5§F§2§7§Anull &f| §x§D§5§F§2§7§A1 lvl &f| &a0🗡 &f| &c0☠"
+
+  # /clan glow
+  glow-true: "&fВы &aвключили &fподсветку союзников в клане."
+  glow-false: "&fВы &cвыключили &fподсветку союзников в клане."
 
   # /clan top level
   top-level:

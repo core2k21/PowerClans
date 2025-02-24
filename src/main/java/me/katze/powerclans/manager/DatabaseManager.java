@@ -88,6 +88,7 @@ public class DatabaseManager {
                 + "kills INTEGER NOT NULL DEFAULT 0, "
                 + "deaths INTEGER NOT NULL DEFAULT 0, "
                 + "pvp BOOLEAN NOT NULL DEFAULT 1, "
+                + "glow BOOLEAN NOT NULL DEFAULT 1, "
                 + "balance INTEGER NOT NULL DEFAULT 0"
                 + ");";
 
@@ -443,6 +444,23 @@ public class DatabaseManager {
         return false;
     }
 
+    public boolean getGlow(String clanName) {
+        String sql = "SELECT glow FROM clans WHERE name = ?";
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, clanName);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getBoolean("glow");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return false;
+    }
+
     public boolean getForcePvp(String clanName) {
         String sql = "SELECT pvp FROM clans WHERE name = ?";
 
@@ -473,6 +491,18 @@ public class DatabaseManager {
         }
     }
 
+    public void setGlow(String clanName, boolean status) {
+        String sql = "UPDATE clans SET glow = ? WHERE name = ?;";
+
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setBoolean(1, status);
+            stmt.setString(2, clanName);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
     public void saveClanChest(String clanName, Inventory inventory) {
         try {
