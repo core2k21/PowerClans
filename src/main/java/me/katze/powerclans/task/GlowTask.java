@@ -17,10 +17,17 @@ public class GlowTask extends BukkitRunnable {
             if (pvp_enabled) {
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()).equals(clan)) {
-                        player.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 6, 1));
+                        // выдать
+                    }
+                }
+            } else {
+                for (Player player : Bukkit.getOnlinePlayers()) {
+                    if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()).equals(clan)) {
+                        // убрать
                     }
                 }
             }
         }
     }
+
 }

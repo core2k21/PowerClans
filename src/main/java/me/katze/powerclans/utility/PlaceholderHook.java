@@ -46,6 +46,10 @@ public class PlaceholderHook extends PlaceholderExpansion {
             return String.valueOf(PowerClans.getInstance().getDatabase().getPvp(clanName));
         }
 
+        if (params.equalsIgnoreCase("glow_status")) {
+            return String.valueOf(PowerClans.getInstance().getDatabase().getGlow(clanName));
+        }
+
         if (params.equalsIgnoreCase("clan_name")) {
             return clanName;
         }

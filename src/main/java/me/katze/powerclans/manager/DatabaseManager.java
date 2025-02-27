@@ -63,13 +63,12 @@ public class DatabaseManager {
             if (generatedKeys.next()) {
                 int clanId = generatedKeys.getInt(1);
 
-                String sqlPlayer = "INSERT INTO players (name, kills, deaths, ranks, clan_id) VALUES (?, ?, ?, ?, ?);";
+                String sqlPlayer = "INSERT INTO players (name, kills, deaths, clan_id) VALUES (?, ?, ?, ?, ?);";
                 PreparedStatement stmtPlayer = connection.prepareStatement(sqlPlayer);
                 stmtPlayer.setString(1, owner);
                 stmtPlayer.setInt(2, 0);
                 stmtPlayer.setInt(3, 0);
-                stmtPlayer.setString(4, "Owner");
-                stmtPlayer.setInt(5, clanId);
+                stmtPlayer.setInt(4, clanId);
                 stmtPlayer.executeUpdate();
             }
         } catch (SQLException e) {
@@ -82,7 +81,7 @@ public class DatabaseManager {
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "name TEXT NOT NULL, "
                 + "owner TEXT NOT NULL, "
-                + "zam TEXT NOT NULL, "
+                + "zam TEXT, "
                 + "base TEXT, "
                 + "chest TEXT, "
                 + "kills INTEGER NOT NULL DEFAULT 0, "
@@ -97,7 +96,6 @@ public class DatabaseManager {
                 + "name TEXT NOT NULL, "
                 + "kills INTEGER NOT NULL DEFAULT 0, "
                 + "deaths INTEGER NOT NULL DEFAULT 0, "
-                + "ranks TEXT NOT NULL, "
                 + "clan_id INTEGER, "
                 + "FOREIGN KEY (clan_id) REFERENCES clans(id)"
                 + ");";
@@ -297,13 +295,12 @@ public class DatabaseManager {
             if (rs.next()) {
                 int clanId = rs.getInt("id");
 
-                String insertPlayerSql = "INSERT INTO players (name, kills, deaths, ranks, clan_id) VALUES (?, ?, ?, ?, ?);";
+                String insertPlayerSql = "INSERT INTO players (name, kills, deaths, clan_id) VALUES (?, ?, ?, ?, ?);";
                 PreparedStatement insertPlayerStmt = connection.prepareStatement(insertPlayerSql);
                 insertPlayerStmt.setString(1, playerName);
                 insertPlayerStmt.setInt(2, 0);
                 insertPlayerStmt.setInt(3, 0);
-                insertPlayerStmt.setString(4, "Member");
-                insertPlayerStmt.setInt(5, clanId);
+                insertPlayerStmt.setInt(4, clanId);
                 insertPlayerStmt.executeUpdate();
             }
         } catch (SQLException e) {
@@ -724,6 +721,26 @@ public class DatabaseManager {
         try {
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.setString(1, zam);
+            stmt.setString(2, clanName);
+
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void setClanOwner(String clanName, String owner) {
+        String sql = "UPDATE clans SET owner = ? WHERE name = ?;";
+
+        String clanZam = getClanZam(clanName);
+
+        if (clanZam != null && clanZam.equals(owner)) {
+            setClanZam(clanName, null);
+        }
+
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setString(1, owner);
             stmt.setString(2, clanName);
 
             stmt.executeUpdate();

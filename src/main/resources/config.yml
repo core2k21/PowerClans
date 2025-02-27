@@ -227,3 +227,6 @@ messages:
 
   multiplying-max-balance-error: "&cУровень клана слишком высокий, баланс не был увеличен."
   multiplying-well: "&aБаланс клана был увеличен на {count}$"
+
+  set-leader-arg: "&cУкажите ник нового лидера"
+  set-leader-set: "&fНовый лидер клана теперь: &b{player}"
