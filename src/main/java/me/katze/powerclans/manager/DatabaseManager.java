@@ -282,7 +282,7 @@ public class DatabaseManager {
             if (rs.next()) {
                 int clanId = rs.getInt("id");
 
-                String insertPlayerSql = "INSERT INTO players (name, kills, deaths, clan_id) VALUES (?, ?, ?, ?, ?);";
+                String insertPlayerSql = "INSERT INTO players (name, kills, deaths, clan_id) VALUES (?, ?, ?, ?);";
                 PreparedStatement insertPlayerStmt = connection.prepareStatement(insertPlayerSql);
                 insertPlayerStmt.setString(1, playerName);
                 insertPlayerStmt.setInt(2, 0);
@@ -460,59 +460,33 @@ public class DatabaseManager {
 
     public void saveClanChest(String clanName, Inventory inventory) {
         try {
-            for (int i = 0; i < inventory.getSize(); i++) {
-                ItemStack item = inventory.getItem(i);
+            String blockItemName = ColorUtility.getMsg(PowerClans.getInstance().CHEST_BLOCKED_ITEM);
+            Map<Integer, ? extends ItemStack> barriers = inventory.all(Material.BARRIER);
 
-                if (item != null && item.getType() == Material.BARRIER) {
+            for (Map.Entry<Integer, ? extends ItemStack> entry : barriers.entrySet()) {
+                ItemStack item = entry.getValue();
+                if (item != null && item.hasItemMeta()) {
                     ItemMeta meta = item.getItemMeta();
-
-                    if (meta != null && meta.hasDisplayName() &&
-                            ColorUtility
-                                    .getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.block-item"))
-                                    .equals(meta.getDisplayName())) {
-                        inventory.setItem(i, null);
+                    if (meta.hasDisplayName() && blockItemName.equals(meta.getDisplayName())) {
+                        inventory.setItem(entry.getKey(), null);
                     }
                 }
             }
 
-            String string = InventoryUtility.serializer(inventory);
-
+            String serializedInventory = InventoryUtility.serializer(inventory);
             String sql = "UPDATE clans SET chest = ? WHERE name = ?;";
-            PreparedStatement stmt = null;
-
-            try {
+            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
                 connection.setAutoCommit(false);
-                stmt = connection.prepareStatement(sql);
-
-                stmt.setString(1, string);
+                stmt.setString(1, serializedInventory);
                 stmt.setString(2, clanName);
                 stmt.executeUpdate();
                 connection.commit();
-
             } catch (SQLException e) {
-                try {
-                    connection.rollback();
-                } catch (SQLException rollbackEx) {
-                    System.err.println("Ошибка при откате: " + rollbackEx.getMessage());
-                }
+                connection.rollback();
                 throw new RuntimeException("Ошибка выполнения SQL-запроса: " + e.getMessage(), e);
-
             } finally {
-                if (stmt != null) {
-                    try {
-                        stmt.close();
-                    } catch (SQLException closeEx) {
-                        System.err.println("Ошибка при закрытии PreparedStatement: " + closeEx.getMessage());
-                    }
-                }
-
-                try {
-                    connection.setAutoCommit(true);
-                } catch (SQLException autoCommitEx) {
-                    System.err.println("Ошибка при восстановлении режима автофиксации: " + autoCommitEx.getMessage());
-                }
+                connection.setAutoCommit(true);
             }
-
         } catch (Exception e) {
             throw new RuntimeException("Ошибка сохранения сундука клана: " + e.getMessage(), e);
         }
@@ -520,20 +494,20 @@ public class DatabaseManager {
 
     public Inventory getClanChest(String clanName) {
         Inventory inventory = Bukkit.createInventory(null,
-                PowerClans.getInstance().getConfig().getInt("settings.chest.size"),
-                (ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.title"))));
+                PowerClans.getInstance().CHEST_SIZE,
+                ColorUtility.getMsg(PowerClans.getInstance().CHEST_TITLE));
+
         String sql = "SELECT chest FROM clans WHERE name = ?;";
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, clanName);
-            ResultSet rs = stmt.executeQuery();
-
-            String string = rs.getString("chest");
-
-            InventoryUtility.deserialize(inventory, string);
-
-            PowerClans.getInstance().getLevelManager().handlingClanChest(inventory, clanName);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    String string = rs.getString("chest");
+                    InventoryUtility.deserialize(inventory, string);
+                    PowerClans.getInstance().getLevelManager().handlingClanChest(inventory, clanName);
+                }
+            }
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }

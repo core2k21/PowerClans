@@ -25,6 +25,7 @@ public class ClanAdmin extends BaseCommand {
         if (arg1.equalsIgnoreCase("reload")) {
             PowerClans.getInstance().saveDefaultConfig();
             PowerClans.getInstance().reloadConfig();
+            PowerClans.getInstance().setupConfig();
             PowerClans.getInstance().getConfig().setDefaults(YamlConfiguration.loadConfiguration(
                     new InputStreamReader(PowerClans.getInstance().getResource("config.yml"), StandardCharsets.UTF_8)));
 
@@ -112,7 +113,8 @@ public class ClanAdmin extends BaseCommand {
 
             if (constant) {
                 PowerClans.getInstance().getDatabase().withdrawClan(arg2, Integer.parseInt(arg3));
-                //PowerClans.getInstance().getEconomy().depositPlayer(player, Double.parseDouble(arg3));
+                // PowerClans.getInstance().getEconomy().depositPlayer(player,
+                // Double.parseDouble(arg3));
 
                 player.sendMessage("Вы успешно сняли " + arg3 + " с баланса клана " + arg2);
             } else {
@@ -130,7 +132,8 @@ public class ClanAdmin extends BaseCommand {
 
             if (constant) {
                 PowerClans.getInstance().getDatabase().depositClan(arg2, Integer.parseInt(arg3));
-                //PowerClans.getInstance().getEconomy().withdrawPlayer(player, Double.parseDouble(arg3));
+                // PowerClans.getInstance().getEconomy().withdrawPlayer(player,
+                // Double.parseDouble(arg3));
 
                 player.sendMessage("Вы успешно положили " + arg3 + " на баланса клана " + arg2);
             } else {
@@ -149,7 +152,7 @@ public class ClanAdmin extends BaseCommand {
             if (constant) {
                 PowerClans.getInstance().getDatabase().addUserKill(
                         PowerClans.getInstance().getDatabase().getClanOwner(arg2), Integer.parseInt(arg3)
-                                * PowerClans.getInstance().getConfig().getInt("settings.level.level-points"));
+                                * PowerClans.getInstance().getConfig().getInt("settings.levels.level-points"));
 
                 player.sendMessage("Вы увеличили уровень клана на " + arg3);
             } else {
@@ -168,7 +171,7 @@ public class ClanAdmin extends BaseCommand {
             if (constant) {
                 PowerClans.getInstance().getDatabase().addUserDeath(
                         PowerClans.getInstance().getDatabase().getClanOwner(arg2), Integer.parseInt(arg3)
-                * PowerClans.getInstance().getConfig().getInt("settings.level.level-points"));
+                                * PowerClans.getInstance().getConfig().getInt("settings.levels.level-points"));
 
                 player.sendMessage("Вы уменьшили уровень клана на " + arg3);
             } else {

@@ -12,23 +12,13 @@ import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitRunnable;
-
-import java.util.HashMap;
-import java.util.Map;
 
 public class ChestListener implements Listener {
-
-    private boolean isBlockedItem(ItemStack item) {
-        return item != null && item.getType() == Material.BARRIER &&
-                item.getItemMeta() != null && item.getItemMeta().getDisplayName().contains(
-                ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.block-item")));
-    }
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent e) {
         Player player = (Player) e.getWhoClicked();
-        if (e.getView().getTitle().equals(PowerClans.getInstance().getConfig().getString("settings.chest.title"))) {
+        if (e.getView().getTitle().equals(PowerClans.getInstance().CHEST_TITLE)) {
             if (isBlockedItem(e.getCurrentItem())) {
                 e.setCancelled(true);
                 return;
@@ -41,7 +31,7 @@ public class ChestListener implements Listener {
     @EventHandler
     public void onInventoryDrag(InventoryDragEvent e) {
         Player player = (Player) e.getWhoClicked();
-        if (e.getView().getTitle().equals(PowerClans.getInstance().getConfig().getString("settings.chest.title"))) {
+        if (e.getView().getTitle().equals(PowerClans.getInstance().CHEST_TITLE)) {
             for (int slot : e.getInventorySlots()) {
                 if (isBlockedItem(e.getInventory().getItem(slot))) {
                     e.setCancelled(true);
@@ -56,7 +46,8 @@ public class ChestListener implements Listener {
     @EventHandler
     public void onItemDrop(PlayerDropItemEvent e) {
         Player player = e.getPlayer();
-        if (player.getOpenInventory().getTitle().equals(PowerClans.getInstance().getConfig().getString("settings.chest.title"))) {
+        if (player.getOpenInventory().getTitle()
+                .equals(PowerClans.getInstance().CHEST_TITLE)) {
             if (isBlockedItem(e.getItemDrop().getItemStack())) {
                 e.setCancelled(true);
                 return;
@@ -70,7 +61,8 @@ public class ChestListener implements Listener {
     public void onInventoryMoveItem(InventoryMoveItemEvent e) {
         if (e.getDestination().getHolder() instanceof Player) {
             Player player = (Player) e.getDestination().getHolder();
-            if (player.getOpenInventory().getTitle().equals(PowerClans.getInstance().getConfig().getString("settings.chest.title"))) {
+            if (player.getOpenInventory().getTitle()
+                    .equals(PowerClans.getInstance().CHEST_TITLE)) {
                 if (isBlockedItem(e.getItem())) {
                     e.setCancelled(true);
                     return;
@@ -84,7 +76,8 @@ public class ChestListener implements Listener {
     @EventHandler
     public void onItemHeld(PlayerItemHeldEvent e) {
         Player player = e.getPlayer();
-        if (player.getOpenInventory().getTitle().equals(PowerClans.getInstance().getConfig().getString("settings.chest.title"))) {
+        if (player.getOpenInventory().getTitle()
+                .equals(PowerClans.getInstance().CHEST_TITLE)) {
             if (isBlockedItem(player.getInventory().getItem(e.getNewSlot()))) {
                 e.setCancelled(true);
                 return;
@@ -97,7 +90,8 @@ public class ChestListener implements Listener {
     @EventHandler
     public void onSwapHandItems(PlayerSwapHandItemsEvent e) {
         Player player = e.getPlayer();
-        if (player.getOpenInventory().getTitle().equals(PowerClans.getInstance().getConfig().getString("settings.chest.title"))) {
+        if (player.getOpenInventory().getTitle()
+                .equals(PowerClans.getInstance().CHEST_TITLE)) {
             if ((isBlockedItem(e.getMainHandItem()) || isBlockedItem(e.getOffHandItem()))) {
                 e.setCancelled(true);
                 return;
@@ -109,7 +103,7 @@ public class ChestListener implements Listener {
 
     @EventHandler
     public void onInventoryClose(InventoryCloseEvent e) {
-        if (e.getView().getTitle().equals(PowerClans.getInstance().getConfig().getString("settings.chest.title"))) {
+        if (e.getView().getTitle().equals(PowerClans.getInstance().CHEST_TITLE)) {
 
             String clan = PowerClans.getInstance().getDatabase().getUserClan(e.getPlayer().getName());
             PowerClans.getInstance().getDatabase().saveClanChest(clan, e.getInventory());
@@ -133,14 +127,22 @@ public class ChestListener implements Listener {
         Inventory inventory = PowerClans.getInstance().getDatabase().getClanChest(clanName);
 
         for (Player player : PowerClans.getInstance().getServer().getOnlinePlayers()) {
-            if (player.getOpenInventory().getTitle().equals(PowerClans.getInstance().getConfig().getString("settings.chest.title"))) {
-                String playerClanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
+            String playerClanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
 
-                if (playerClanName != null && playerClanName.equals(clanName)) {
-                    player.getOpenInventory().getTopInventory().setContents(inventory.getContents());
-                    player.updateInventory();
-                }
+            if (playerClanName == null || !playerClanName.equals(clanName)) {
+                continue;
+            }
+
+            if (player.getOpenInventory().getTitle().equals(PowerClans.getInstance().CHEST_TITLE)) {
+                player.getOpenInventory().getTopInventory().setContents(inventory.getContents());
+                player.updateInventory();
             }
         }
+    }
+
+    private boolean isBlockedItem(ItemStack item) {
+        return item != null && item.getType() == Material.BARRIER &&
+                item.getItemMeta() != null && item.getItemMeta().getDisplayName().contains(
+                        ColorUtility.getMsg(PowerClans.getInstance().CHEST_BLOCKED_ITEM));
     }
 }

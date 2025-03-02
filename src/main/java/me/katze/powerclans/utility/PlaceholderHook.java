@@ -42,6 +42,10 @@ public class PlaceholderHook extends PlaceholderExpansion {
 
         String clanName = PowerClans.getInstance().getDatabase().getUserClan(playerName);
 
+        if (clanName == null) {
+            return ColorUtility.getMsg(PowerClans.getInstance().PLACEHOLDER_CLAN_NOT_FOUND);
+        }
+
         if (params.equalsIgnoreCase("pvp_status")) {
             return String.valueOf(PowerClans.getInstance().getDatabase().getPvp(clanName));
         }
@@ -50,8 +54,18 @@ public class PlaceholderHook extends PlaceholderExpansion {
             return clanName;
         }
 
+        if (params.equalsIgnoreCase("clan_name_colored")) {
+            return String.valueOf(ColorUtility.getMsg(PowerClans.getInstance().getLevelManager().getClanColor(clanName))
+                    + clanName);
+        }
+
         if (params.equalsIgnoreCase("clan_kills")) {
             return String.valueOf(PowerClans.getInstance().getDatabase().getClanKills(clanName));
+        }
+
+        if (params.equalsIgnoreCase("clan_color")) {
+            return String
+                    .valueOf(ColorUtility.getMsg(PowerClans.getInstance().getLevelManager().getClanColor(clanName)));
         }
 
         if (params.equalsIgnoreCase("clan_deaths")) {

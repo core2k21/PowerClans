@@ -16,49 +16,57 @@ public class ClanCreate extends BaseCommand {
     @Subcommand("create")
     @CommandPermission("powerclans.create")
     public void onCreate(CommandSender sender, String clanName) {
-        if (!(sender instanceof Player)) return;
+        if (!(sender instanceof Player))
+            return;
         Player player = (Player) sender;
 
         int cost = PowerClans.getInstance().getConfig().getInt("settings.clan-cost");
 
         if (!clanName.matches("^[a-zA-Z0-9_]+$")) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.name-not-valid")));
+            player.sendMessage(
+                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.name-not-valid")));
             return;
         }
 
-        for (String string : PowerClans.getInstance().getConfig().getStringList("settings.clan-name.bad-words")) {
+        for (String string : PowerClans.getInstance().CHAT_BAD_WORDS) {
             if (clanName == string) {
-                player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.create-name-bad-words"))
+                player.sendMessage(ColorUtility
+                        .getMsg(PowerClans.getInstance().getConfig().getString("messages.create-name-bad-words"))
                         .replace("{word}", string));
                 return;
             }
         }
 
-
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) != null) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.already-clan")));
+            player.sendMessage(
+                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.already-clan")));
             return;
         }
 
         if (PowerClans.getInstance().getDatabase().clanExists(clanName)) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.clan-exists")
-                    .replace("{clan}", clanName)));
+            player.sendMessage(
+                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.clan-exists")
+                            .replace("{clan}", clanName)));
             return;
         }
-        
+
         if (clanName.length() > PowerClans.getInstance().getConfig().getInt("settings.clan-name.max")
-        || clanName.length() < PowerClans.getInstance().getConfig().getInt("settings.clan-name.min")) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.create-name-length"))
-                    .replace("{max}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.clan-name.max")))
-                    .replace("{min}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.clan-name.min"))));
+                || clanName.length() < PowerClans.getInstance().getConfig().getInt("settings.clan-name.min")) {
+            player.sendMessage(ColorUtility
+                    .getMsg(PowerClans.getInstance().getConfig().getString("messages.create-name-length"))
+                    .replace("{max}",
+                            String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.clan-name.max")))
+                    .replace("{min}",
+                            String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.clan-name.min"))));
             return;
         }
 
         if (PowerClans.getInstance().getEconomy().getBalance(player) >= cost) {
             PowerClans.getInstance().getEconomy().withdrawPlayer(player, cost);
         } else {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-enough-money"))
-                    .replace("{money}", String.valueOf(cost)));
+            player.sendMessage(
+                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-enough-money"))
+                            .replace("{money}", String.valueOf(cost)));
             return;
         }
 

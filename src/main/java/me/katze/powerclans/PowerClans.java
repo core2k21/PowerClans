@@ -16,9 +16,15 @@ import me.katze.powerclans.utility.PlaceholderHook;
 import net.milkbowl.vault.economy.Economy;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.logging.Logger;
 
 public final class PowerClans extends JavaPlugin {
@@ -34,6 +40,16 @@ public final class PowerClans extends JavaPlugin {
     private LevelManager levelManager;
     private LogManager logManager;
     private PaperCommandManager commandManager;
+
+    public String PLACEHOLDER_CLAN_NOT_FOUND = null;
+    public String RANK_PLAYER_PREFIX = null;
+    public String RANK_ZAM_PREFIX = null;
+    public String RANK_OWNER_PREFIX = null;
+    public String CHEST_BLOCKED_ITEM = null;
+    public String CHEST_TITLE = null;
+    public Integer CHEST_SIZE = null;
+    public List<String> NAME_BAD_WORDS = new ArrayList<>();
+    public List<String> CHAT_BAD_WORDS = new ArrayList<>();
 
     @Override
     public void onEnable() {
@@ -63,12 +79,18 @@ public final class PowerClans extends JavaPlugin {
 
         loadPlaceholderAPI();
         loadTasks();
+
+        setupConfig();
     }
 
     @Override
     public void onDisable() {
-        this.databaseManager.disconnect();
-        this.logManager.save();
+        if (databaseManager != null) {
+            this.databaseManager.disconnect();
+        }
+        if (logManager != null) {
+            this.logManager.save();
+        }
     }
 
     public void loadCommands() {
@@ -107,6 +129,18 @@ public final class PowerClans extends JavaPlugin {
     public void loadConfig() {
         getConfig().options().copyDefaults(true);
         saveConfig();
+    }
+
+    public void setupConfig() {
+        PLACEHOLDER_CLAN_NOT_FOUND = getConfig().getString("settings.placeholders.not-found", "&7Нету");
+        RANK_PLAYER_PREFIX = getConfig().getString("settings.ranks.player.prefix");
+        RANK_ZAM_PREFIX = getConfig().getString("settings.ranks.zam.prefix");
+        RANK_OWNER_PREFIX = getConfig().getString("settings.ranks.owner.prefix");
+        NAME_BAD_WORDS = getConfig().getStringList("settings.clan-name.bad-words");
+        CHAT_BAD_WORDS = getConfig().getStringList("settings.clan-chat.bad-words");
+        CHEST_BLOCKED_ITEM = getConfig().getString("settings.chest.block-item");
+        CHEST_TITLE = getConfig().getString("settings.chest.title");
+        CHEST_SIZE = getConfig().getInt("settings.chest.size");
     }
 
     public void loadTasks() {

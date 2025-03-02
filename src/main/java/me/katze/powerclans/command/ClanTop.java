@@ -20,7 +20,8 @@ public class ClanTop extends BaseCommand {
     @CommandPermission("powerclans.top")
     @CommandCompletion("kills|level")
     public void onTop(CommandSender sender, String type) {
-        if (!(sender instanceof Player)) return;
+        if (!(sender instanceof Player))
+            return;
         Player player = (Player) sender;
 
         if (type.equalsIgnoreCase("kills")) {
@@ -35,7 +36,8 @@ public class ClanTop extends BaseCommand {
 
                         if (i >= killsList.size()) {
                             Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
-                                player.sendMessage(ColorUtility.getMsg(notFound.replace("{clan_top}", String.valueOf(top))));
+                                player.sendMessage(
+                                        ColorUtility.getMsg(notFound.replace("{clan_top}", String.valueOf(top))));
                             });
                             continue;
                         }
@@ -46,9 +48,11 @@ public class ClanTop extends BaseCommand {
                         int deaths = PowerClans.getInstance().getDatabase().getClanDeaths(clan);
                         int level = PowerClans.getInstance().getLevelManager().getClanLevel(clan);
 
-                        String formattedMessage = PowerClans.getInstance().getConfig().getString("messages.top-kills-format")
+                        String formattedMessage = PowerClans.getInstance().getConfig()
+                                .getString("messages.top-kills-format")
                                 .replace("{clan_top}", String.valueOf(top))
-                                .replace("{clan_name}", clan)
+                                .replace("{clan_name}", ColorUtility
+                                        .getMsg(PowerClans.getInstance().getLevelManager().getClanColor(clan) + clan))
                                 .replace("{clan_owner}", owner)
                                 .replace("{clan_level}", String.valueOf(level))
                                 .replace("{clan_kills}", String.valueOf(kills))
@@ -72,7 +76,8 @@ public class ClanTop extends BaseCommand {
 
                         if (i >= levelList.size()) {
                             Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
-                                player.sendMessage(ColorUtility.getMsg(notFound.replace("{clan_top}", String.valueOf(top))));
+                                player.sendMessage(
+                                        ColorUtility.getMsg(notFound.replace("{clan_top}", String.valueOf(top))));
                             });
                             continue;
                         }
@@ -83,7 +88,8 @@ public class ClanTop extends BaseCommand {
                         int deaths = PowerClans.getInstance().getDatabase().getClanDeaths(clan);
                         int level = PowerClans.getInstance().getLevelManager().getClanLevel(clan);
 
-                        String formattedMessage = PowerClans.getInstance().getConfig().getString("messages.top-level-format")
+                        String formattedMessage = PowerClans.getInstance().getConfig()
+                                .getString("messages.top-level-format")
                                 .replace("{clan_top}", String.valueOf(top))
                                 .replace("{clan_name}", clan)
                                 .replace("{clan_owner}", owner)
@@ -98,7 +104,6 @@ public class ClanTop extends BaseCommand {
                 }
             }.runTaskAsynchronously(PowerClans.getInstance());
         }
-
 
         // Мне лень делать другие топы
     }

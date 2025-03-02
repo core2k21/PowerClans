@@ -36,7 +36,8 @@ public class KillListener implements Listener {
                 if (after_level > before_level) {
                     if (after_level == 25) {
                         String string = PowerClans.getInstance().getConfig().getString("messages.level-up-max");
-                        String replacedString = ColorUtility.getMsg(string).replace("{level}", String.valueOf(after_level));
+                        String replacedString = ColorUtility.getMsg(string).replace("{level}",
+                                String.valueOf(after_level));
 
                         List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
                         for (String member : clanMembers) {
@@ -45,7 +46,8 @@ public class KillListener implements Listener {
                         }
                     } else {
                         String string = PowerClans.getInstance().getConfig().getString("messages.level-up");
-                        String replacedString = ColorUtility.getMsg(string).replace("{level}", String.valueOf(after_level));
+                        String replacedString = ColorUtility.getMsg(string).replace("{level}",
+                                String.valueOf(after_level));
 
                         List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
                         for (String member : clanMembers) {

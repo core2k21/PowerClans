@@ -53,7 +53,7 @@ public class ClanChat extends BaseCommand {
             return;
         }
 
-        for (String string : PowerClans.getInstance().getConfig().getStringList("settings.clan-chat.bad-words")) {
+        for (String string : PowerClans.getInstance().CHAT_BAD_WORDS) {
             if (message.equalsIgnoreCase(string)) {
                 player.sendMessage(
                         ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chat-bad-words"))
@@ -66,16 +66,17 @@ public class ClanChat extends BaseCommand {
 
         for (String member : clanMembers) {
             String rank = ColorUtility
-                    .getMsg(PowerClans.getInstance().getConfig().getString("settings.ranks.player.prefix"));
+                    .getMsg(PowerClans.getInstance().RANK_PLAYER_PREFIX);
 
             if (PowerClans.getInstance().getDatabase().getClanOwner(clanName).equals(member)) {
                 rank = ColorUtility
-                        .getMsg(PowerClans.getInstance().getConfig().getString("settings.ranks.owner.prefix"));
+                        .getMsg(PowerClans.getInstance().RANK_OWNER_PREFIX);
             }
 
             String clanZam = PowerClans.getInstance().getDatabase().getClanZam(clanName);
             if (clanZam != null && clanZam.equals(member)) {
-                rank = ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.ranks.zam.prefix"));
+                rank = ColorUtility
+                        .getMsg(PowerClans.getInstance().RANK_ZAM_PREFIX);
             }
 
             Player clanMember = Bukkit.getPlayer(member);
