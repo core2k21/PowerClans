@@ -17,26 +17,32 @@ public class ClanSetBase extends BaseCommand {
     @Subcommand("setbase")
     @CommandPermission("powerclans.setbase")
     public void onSetBase(CommandSender sender) {
-        if (!(sender instanceof Player)) return;
+        if (!(sender instanceof Player))
+            return;
         Player player = (Player) sender;
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            player.sendMessage(
+                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
             return;
         }
 
         String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
-        if (PowerClans.getInstance().getDatabase().isClanOwner(player.getName()) != true) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+        if (!PowerClans.getInstance().getDatabase().isClanOwner(player.getName())) {
+            player.sendMessage(
+                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
             return;
         }
 
-        Location location = new Location(player.getWorld(), player.getLocation().getX(), player.getLocation().getY(), player.getLocation().getZ());
+        Location location = new Location(player.getWorld(), player.getLocation().getX(), player.getLocation().getY(),
+                player.getLocation().getZ());
 
         PowerClans.getInstance().getDatabase().setClanBase(clanName, location);
-        player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.setbase-well")));
+        player.sendMessage(
+                ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.setbase-well")));
 
-        PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " установил базу для клана " + clanName);
+        PowerClans.getInstance().getLogManager()
+                .addLog("Игрок " + player.getName() + " установил базу для клана " + clanName);
     }
 }

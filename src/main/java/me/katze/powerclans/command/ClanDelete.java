@@ -17,39 +17,46 @@ public class ClanDelete extends BaseCommand {
     @CommandPermission("powerclans.delete")
     @CommandCompletion("accept")
     public void onDelete(CommandSender sender, @Optional String arg) {
-        if (!(sender instanceof Player)) return;
+        if (!(sender instanceof Player))
+            return;
         Player player = (Player) sender;
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            player.sendMessage(
+                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
             return;
         }
 
         String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
-        if (PowerClans.getInstance().getDatabase().isClanOwner(player.getName()) != true) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+        if (!PowerClans.getInstance().getDatabase().isClanOwner(player.getName())) {
+            player.sendMessage(
+                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
             return;
         }
 
         if (arg == null) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.delete-usage")));
+            player.sendMessage(
+                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.delete-usage")));
             return;
         }
 
         if (!arg.equalsIgnoreCase("accept")) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.delete-usage")));
+            player.sendMessage(
+                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.delete-usage")));
             return;
         }
 
         PowerClans.getInstance().getDatabase().deleteClan(clanName);
-        player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.delete-well").replace("{clan}", clanName)));
+        player.sendMessage(ColorUtility.getMsg(
+                PowerClans.getInstance().getConfig().getString("messages.delete-well").replace("{clan}", clanName)));
 
         PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " удалил клан " + clanName);
 
         if (PowerClans.getInstance().getConfig().getBoolean("settings.broadcast.delete") == true) {
             for (String string : PowerClans.getInstance().getConfig().getStringList("messages.delete-broadcast")) {
-                String replacedString = ColorUtility.getMsg(string).replace("{player}", player.getName()).replace("{clan}", clanName);
+                String replacedString = ColorUtility.getMsg(string).replace("{player}", player.getName())
+                        .replace("{clan}", clanName);
                 Bukkit.getServer().broadcastMessage(replacedString);
             }
         }

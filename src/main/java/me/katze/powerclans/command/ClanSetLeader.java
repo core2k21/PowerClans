@@ -17,21 +17,39 @@ public class ClanSetLeader extends BaseCommand {
     @Subcommand("setLeader|setOwner")
     @CommandPermission("powerclans.setLeader")
     public void onSetLeader(CommandSender sender, String nOwner) {
-        if (!(sender instanceof Player)) return;
+        if (!(sender instanceof Player))
+            return;
         Player player = (Player) sender;
 
-        if ((!PowerClans.getInstance().getDatabase().isClanOwner(player.getName()))) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+        if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
+            player.sendMessage(
+                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            return;
+        }
+
+        if (!PowerClans.getInstance().getDatabase().isClanOwner(player.getName())) {
+            player.sendMessage(
+                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
             return;
         }
 
         if (nOwner == null) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.set-leader-arg")));
+            player.sendMessage(
+                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.set-leader-arg")));
             return;
         }
 
         if (nOwner.equals(player.getName())) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.player-myself")));
+            player.sendMessage(
+                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.player-myself")));
+            return;
+        }
+
+        String argClan = PowerClans.getInstance().getDatabase().getForceUserClan(nOwner);
+
+        if (argClan != null) {
+            player.sendMessage(
+                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.set-leader-in-clan")));
             return;
         }
 

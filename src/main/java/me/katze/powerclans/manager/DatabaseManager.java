@@ -35,7 +35,6 @@ public class DatabaseManager {
         LOGGER.info("Database connection successful!");
     }
 
-
     public void disconnect() {
         if (connection != null) {
             try {
@@ -53,7 +52,7 @@ public class DatabaseManager {
 
         try {
             PreparedStatement stmt = null;
-                stmt = connection.prepareStatement(sqlClan, Statement.RETURN_GENERATED_KEYS);
+            stmt = connection.prepareStatement(sqlClan, Statement.RETURN_GENERATED_KEYS);
 
             stmt.setString(1, clanName);
             stmt.setString(2, owner);
@@ -63,7 +62,7 @@ public class DatabaseManager {
             if (generatedKeys.next()) {
                 int clanId = generatedKeys.getInt(1);
 
-                String sqlPlayer = "INSERT INTO players (name, kills, deaths, clan_id) VALUES (?, ?, ?, ?, ?);";
+                String sqlPlayer = "INSERT INTO players (name, kills, deaths, clan_id) VALUES (?, ?, ?, ?);";
                 PreparedStatement stmtPlayer = connection.prepareStatement(sqlPlayer);
                 stmtPlayer.setString(1, owner);
                 stmtPlayer.setInt(2, 0);
@@ -87,7 +86,6 @@ public class DatabaseManager {
                 + "kills INTEGER NOT NULL DEFAULT 0, "
                 + "deaths INTEGER NOT NULL DEFAULT 0, "
                 + "pvp BOOLEAN NOT NULL DEFAULT 1, "
-                + "glow BOOLEAN NOT NULL DEFAULT 1, "
                 + "balance INTEGER NOT NULL DEFAULT 0"
                 + ");";
 
@@ -255,21 +253,10 @@ public class DatabaseManager {
     }
 
     public boolean isClanOwner(String playerName) {
-        String sql = "SELECT COUNT(*) FROM clans WHERE owner = ?;";
+        String clanName = getForceUserClan(playerName);
+        String owner = getClanOwner(clanName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, playerName);
-
-            ResultSet rs = stmt.executeQuery();
-            if (rs.next()) {
-                return rs.getInt(1) > 0;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-
-        return false;
+        return owner != null && owner.equals(playerName);
     }
 
     public void leaveUser(String playerName) {
@@ -441,23 +428,6 @@ public class DatabaseManager {
         return false;
     }
 
-    public boolean getGlow(String clanName) {
-        String sql = "SELECT glow FROM clans WHERE name = ?";
-
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, clanName);
-            ResultSet rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return rs.getBoolean("glow");
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-
-        return false;
-    }
-
     public boolean getForcePvp(String clanName) {
         String sql = "SELECT pvp FROM clans WHERE name = ?";
 
@@ -488,19 +458,6 @@ public class DatabaseManager {
         }
     }
 
-    public void setGlow(String clanName, boolean status) {
-        String sql = "UPDATE clans SET glow = ? WHERE name = ?;";
-
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setBoolean(1, status);
-            stmt.setString(2, clanName);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
     public void saveClanChest(String clanName, Inventory inventory) {
         try {
             for (int i = 0; i < inventory.getSize(); i++) {
@@ -510,7 +467,9 @@ public class DatabaseManager {
                     ItemMeta meta = item.getItemMeta();
 
                     if (meta != null && meta.hasDisplayName() &&
-                            ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.block-item")).equals(meta.getDisplayName())) {
+                            ColorUtility
+                                    .getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.block-item"))
+                                    .equals(meta.getDisplayName())) {
                         inventory.setItem(i, null);
                     }
                 }
@@ -560,7 +519,9 @@ public class DatabaseManager {
     }
 
     public Inventory getClanChest(String clanName) {
-        Inventory inventory = Bukkit.createInventory(null, PowerClans.getInstance().getConfig().getInt("settings.chest.size"), (ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.title"))));
+        Inventory inventory = Bukkit.createInventory(null,
+                PowerClans.getInstance().getConfig().getInt("settings.chest.size"),
+                (ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.title"))));
         String sql = "SELECT chest FROM clans WHERE name = ?;";
 
         try {
@@ -586,7 +547,8 @@ public class DatabaseManager {
         try {
             PreparedStatement stmt = connection.prepareStatement(sql);
 
-            String baseLocation = location.getWorld().getName() + "," + location.getX() + "," + location.getY() + "," + location.getZ();
+            String baseLocation = location.getWorld().getName() + "," + location.getX() + "," + location.getY() + ","
+                    + location.getZ();
             stmt.setString(1, baseLocation);
             stmt.setString(2, clanName);
             stmt.executeUpdate();
@@ -708,7 +670,7 @@ public class DatabaseManager {
             if (rs.next()) {
                 return rs.getString("zam");
             } else {
-                return null;
+                return "-";
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -729,23 +691,26 @@ public class DatabaseManager {
         }
     }
 
-    public void setClanOwner(String clanName, String owner) {
+    public void setClanOwner(String clanName, String newOwner) {
         String sql = "UPDATE clans SET owner = ? WHERE name = ?;";
-
+        String currentOwner = getClanOwner(clanName);
         String clanZam = getClanZam(clanName);
 
-        if (clanZam != null && clanZam.equals(owner)) {
+        if (clanZam != null && clanZam.equals(newOwner)) {
             setClanZam(clanName, null);
         }
 
         try {
             PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, owner);
+            stmt.setString(1, newOwner);
             stmt.setString(2, clanName);
-
             stmt.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException(e);
+        }
+
+        if (currentOwner != null && !currentOwner.equals(newOwner)) {
+            setClanZam(clanName, currentOwner);
         }
     }
 
@@ -765,7 +730,6 @@ public class DatabaseManager {
         }
     }
 
-
     public List<String> getClans() {
         String sql = "SELECT name FROM clans;";
         List<String> clanNames = new ArrayList<>();
@@ -783,7 +747,6 @@ public class DatabaseManager {
 
         return clanNames;
     }
-
 
     public List<String> getClansKills() {
         List<String> clans = getClans();
