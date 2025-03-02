@@ -492,7 +492,16 @@ public class DatabaseManager {
         }
     }
 
+    private Map<String, Inventory> chestInventories = new HashMap<>();
+
     public Inventory getClanChest(String clanName) {
+        if (chestInventories.containsKey(clanName)) {
+            Inventory inventory = chestInventories.get(clanName);
+            PowerClans.getInstance().getLevelManager().handlingClanChest(inventory, clanName);
+
+            return inventory;
+        }
+
         Inventory inventory = Bukkit.createInventory(null,
                 PowerClans.getInstance().CHEST_SIZE,
                 ColorUtility.getMsg(PowerClans.getInstance().CHEST_TITLE));
@@ -511,6 +520,8 @@ public class DatabaseManager {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+
+        chestInventories.put(clanName, inventory);
 
         return inventory;
     }

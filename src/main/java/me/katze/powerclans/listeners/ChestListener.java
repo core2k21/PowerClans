@@ -2,6 +2,8 @@ package me.katze.powerclans.listeners;
 
 import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.utility.ColorUtility;
+
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -23,8 +25,6 @@ public class ChestListener implements Listener {
                 e.setCancelled(true);
                 return;
             }
-
-            saveInventory(e.getInventory(), player);
         }
     }
 
@@ -38,8 +38,6 @@ public class ChestListener implements Listener {
                     return;
                 }
             }
-
-            saveInventory(e.getInventory(), player);
         }
     }
 
@@ -52,8 +50,6 @@ public class ChestListener implements Listener {
                 e.setCancelled(true);
                 return;
             }
-
-            saveInventory(player.getOpenInventory().getTopInventory(), player);
         }
     }
 
@@ -67,8 +63,6 @@ public class ChestListener implements Listener {
                     e.setCancelled(true);
                     return;
                 }
-
-                saveInventory(player.getOpenInventory().getTopInventory(), player);
             }
         }
     }
@@ -82,8 +76,6 @@ public class ChestListener implements Listener {
                 e.setCancelled(true);
                 return;
             }
-
-            saveInventory(player.getOpenInventory().getTopInventory(), player);
         }
     }
 
@@ -96,8 +88,6 @@ public class ChestListener implements Listener {
                 e.setCancelled(true);
                 return;
             }
-
-            saveInventory(player.getOpenInventory().getTopInventory(), player);
         }
     }
 
@@ -105,8 +95,7 @@ public class ChestListener implements Listener {
     public void onInventoryClose(InventoryCloseEvent e) {
         if (e.getView().getTitle().equals(PowerClans.getInstance().CHEST_TITLE)) {
 
-            String clan = PowerClans.getInstance().getDatabase().getUserClan(e.getPlayer().getName());
-            PowerClans.getInstance().getDatabase().saveClanChest(clan, e.getInventory());
+            saveInventory(e.getInventory(), Bukkit.getPlayer(e.getPlayer().getName()));
         }
     }
 
@@ -135,7 +124,6 @@ public class ChestListener implements Listener {
 
             if (player.getOpenInventory().getTitle().equals(PowerClans.getInstance().CHEST_TITLE)) {
                 player.getOpenInventory().getTopInventory().setContents(inventory.getContents());
-                player.updateInventory();
             }
         }
     }
