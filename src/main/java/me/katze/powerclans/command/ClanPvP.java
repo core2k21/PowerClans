@@ -35,7 +35,7 @@ public class ClanPvP extends BaseCommand {
 
         String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
-        if (PowerClans.getInstance().getDatabase().getPvp(clanName)) {
+        if (PowerClans.getInstance().getDatabase().getPvp(clanName) == true) {
             PowerClans.getInstance().getDatabase().setPvp(clanName, false);
             player.sendMessage(
                     ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.pvp-false")));

@@ -91,7 +91,8 @@ public class ClanTop extends BaseCommand {
                         String formattedMessage = PowerClans.getInstance().getConfig()
                                 .getString("messages.top-level-format")
                                 .replace("{clan_top}", String.valueOf(top))
-                                .replace("{clan_name}", clan)
+                                .replace("{clan_name}", ColorUtility
+                                        .getMsg(PowerClans.getInstance().getLevelManager().getClanColor(clan) + clan))
                                 .replace("{clan_owner}", owner)
                                 .replace("{clan_level}", String.valueOf(level))
                                 .replace("{clan_kills}", String.valueOf(kills))
