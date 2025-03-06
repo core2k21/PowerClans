@@ -13,7 +13,7 @@ import org.bukkit.entity.Player;
 @CommandAlias("clan|clans|powerclans")
 public class ClanDelete extends BaseCommand {
 
-    @Subcommand("delete")
+    @Subcommand("delete|disband")
     @CommandPermission("powerclans.delete")
     @CommandCompletion("accept")
     public void onDelete(CommandSender sender, @Optional String arg) {

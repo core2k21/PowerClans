@@ -27,8 +27,7 @@ public class ClanTop extends BaseCommand {
         if (type.equalsIgnoreCase("kills")) {
             new BukkitRunnable() {
                 @Override
-                public void run() {
-                    List<String> killsList = PowerClans.getInstance().getDatabase().getClansKills();
+                public void run() {                    List<String> killsList = PowerClans.getInstance().getDatabase().getClansKills();
                     String notFound = PowerClans.getInstance().getConfig().getString("messages.top-kills-not-found");
 
                     for (int i = 0; i < 5; i++) {
