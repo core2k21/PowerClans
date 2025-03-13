@@ -40,14 +40,14 @@ public class PlaceholderHook extends PlaceholderExpansion {
     public String onRequest(OfflinePlayer player, String params) {
         String playerName = player.getName();
 
-        String clanName = PowerClans.getInstance().getDatabase().getUserClan(playerName);
+        String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(playerName);
 
         if (clanName == null) {
             return ColorUtility.getMsg(PowerClans.getInstance().PLACEHOLDER_CLAN_NOT_FOUND);
         }
 
         if (params.equalsIgnoreCase("pvp_status")) {
-            return String.valueOf(PowerClans.getInstance().getDatabase().getPvp(clanName));
+            return String.valueOf(PowerClans.getInstance().getDatabase().getForcePvp(clanName));
         }
 
         if (params.equalsIgnoreCase("clan_name")) {
