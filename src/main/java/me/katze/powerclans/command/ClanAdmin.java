@@ -6,12 +6,15 @@ import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.utility.ColorUtility;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 @CommandAlias("clan|clans|powerclans")
 public class ClanAdmin extends BaseCommand {
@@ -28,6 +31,12 @@ public class ClanAdmin extends BaseCommand {
             PowerClans.getInstance().setupConfig();
             PowerClans.getInstance().getConfig().setDefaults(YamlConfiguration.loadConfiguration(
                     new InputStreamReader(PowerClans.getInstance().getResource("config.yml"), StandardCharsets.UTF_8)));
+
+            try {
+                PowerClans.getInstance().getCommandManager().getLocales().loadYamlLanguageFile("command_lang.yml", Locale.ENGLISH);
+            } catch (IOException | InvalidConfigurationException e) {
+                e.printStackTrace();
+            }
 
             if (player != null) {
                 player.sendMessage("Конфигурация перезагружена.");

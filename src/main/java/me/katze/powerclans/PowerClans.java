@@ -1,5 +1,6 @@
 package me.katze.powerclans;
 
+import co.aikar.commands.MessageType;
 import co.aikar.commands.PaperCommandManager;
 import me.katze.powerclans.command.*;
 import me.katze.powerclans.listeners.ChestListener;
@@ -21,6 +22,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,7 +57,7 @@ public final class PowerClans extends JavaPlugin {
     public void onEnable() {
         LOGGER.info("$_$ by: https://t.me/core2k21 $_$");
         if (!setupEconomy()) {
-            getLogger().severe("Vault plugin not found!");
+            getLogger().severe("Установте плагин EssentialsX, CMI, или PlayerPoints. Чтобы плагин мог взаемодействовать с экономикой.");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -118,6 +120,12 @@ public final class PowerClans extends JavaPlugin {
         commandManager.registerCommand(new ClanSetZam());
         commandManager.registerCommand(new ClanRemoveZam());
         commandManager.registerCommand(new ClanSetLeader());
+
+        try {
+            commandManager.getLocales().loadYamlLanguageFile("command_lang.yml", Locale.ENGLISH);
+        } catch (IOException | InvalidConfigurationException e) {
+            e.printStackTrace();
+        }
     }
 
     public void loadListeners() {
@@ -129,6 +137,16 @@ public final class PowerClans extends JavaPlugin {
     public void loadConfig() {
         getConfig().options().copyDefaults(true);
         saveConfig();
+
+        File langFile = new File(getDataFolder(), "command_lang.yml");
+
+        if (!langFile.exists()) {
+            try {
+                saveResource("command_lang.yml", false);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
     }
 
     public void setupConfig() {
