@@ -17,6 +17,7 @@ import me.katze.powerclans.utility.PlaceholderHook;
 import net.milkbowl.vault.economy.Economy;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.RegisteredServiceProvider;
@@ -52,6 +53,7 @@ public final class PowerClans extends JavaPlugin {
     public Integer CHEST_SIZE = null;
     public List<String> NAME_BAD_WORDS = new ArrayList<>();
     public List<String> CHAT_BAD_WORDS = new ArrayList<>();
+    public List<Material> BLOCKED_ITEMS = new ArrayList<>();
 
     @Override
     public void onEnable() {
@@ -159,6 +161,16 @@ public final class PowerClans extends JavaPlugin {
         CHEST_BLOCKED_ITEM = getConfig().getString("settings.chest.block-item");
         CHEST_TITLE = getConfig().getString("settings.chest.title");
         CHEST_SIZE = getConfig().getInt("settings.chest.size");
+
+        for (String material : getConfig().getStringList("settings.chest.blocked-items")) {
+            Material bukkitMaterial = Material.valueOf(material);
+
+            if (bukkitMaterial != null) {
+                BLOCKED_ITEMS.add(
+                        Material.valueOf(material)
+                );
+            }
+        }
     }
 
     public void loadTasks() {

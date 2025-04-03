@@ -29,7 +29,11 @@ settings:
   chest:
     title: "Клановый сундук"
     size: 54
+    # Данная строка устанавливает название заблокированого слота
     block-item: "§x§F§7§2§E§5§F❌ Слот заблокирован"
+    # Список заблокированных предметов, которые нельзя положить в chest
+    blocked-items:
+      - "BARRIER"
   levels:
     level-points: 6
     add-kill: 1

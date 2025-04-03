@@ -129,8 +129,16 @@ public class ChestListener implements Listener {
     }
 
     private boolean isBlockedItem(ItemStack item) {
-        return item != null && item.getType() == Material.BARRIER &&
-                item.getItemMeta() != null && item.getItemMeta().getDisplayName().contains(
-                        ColorUtility.getMsg(PowerClans.getInstance().CHEST_BLOCKED_ITEM));
+        if (item != null) {
+            if (item.getItemMeta() != null
+            && item.getItemMeta().getDisplayName().contains(
+                    ColorUtility.getMsg(PowerClans.getInstance().CHEST_BLOCKED_ITEM))) {
+                return true;
+            } else if (PowerClans.getInstance().BLOCKED_ITEMS.contains(item.getType())) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
