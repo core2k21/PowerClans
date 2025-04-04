@@ -1,7 +1,7 @@
 package me.katze.powerclans.manager;
 
 import me.katze.powerclans.PowerClans;
-import me.katze.powerclans.utility.ColorUtility;
+import me.katze.powerclans.utility.StringUtility;
 import me.katze.powerclans.utility.InventoryUtility;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -460,7 +460,7 @@ public class DatabaseManager {
 
     public void saveClanChest(String clanName, Inventory inventory) {
         try {
-            String blockItemName = ColorUtility.getMsg(PowerClans.getInstance().CHEST_BLOCKED_ITEM);
+            String blockItemName = StringUtility.getMessage(PowerClans.getInstance().CHEST_BLOCKED_ITEM);
             Map<Integer, ? extends ItemStack> barriers = inventory.all(Material.BARRIER);
 
             for (Map.Entry<Integer, ? extends ItemStack> entry : barriers.entrySet()) {
@@ -504,7 +504,7 @@ public class DatabaseManager {
 
         Inventory inventory = Bukkit.createInventory(null,
                 PowerClans.getInstance().CHEST_SIZE,
-                ColorUtility.getMsg(PowerClans.getInstance().CHEST_TITLE));
+                StringUtility.getMessage(PowerClans.getInstance().CHEST_TITLE));
 
         String sql = "SELECT chest FROM clans WHERE name = ?;";
 

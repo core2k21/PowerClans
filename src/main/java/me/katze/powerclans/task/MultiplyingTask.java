@@ -1,7 +1,7 @@
 package me.katze.powerclans.task;
 
 import me.katze.powerclans.PowerClans;
-import me.katze.powerclans.utility.ColorUtility;
+import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -26,7 +26,7 @@ public class MultiplyingTask extends BukkitRunnable {
                     );
 
                     if (player != null) {
-                        player.sendMessage(ColorUtility.getMsg(
+                        player.sendMessage(StringUtility.getMessage(
                                 PowerClans.getInstance().getConfig().getString("messages.multiplying-max-balance-error")
                         ));
                     }
@@ -38,7 +38,7 @@ public class MultiplyingTask extends BukkitRunnable {
                     );
 
                     if (player != null) {
-                        player.sendMessage(ColorUtility.getMsg(
+                        player.sendMessage(StringUtility.getMessage(
                                 PowerClans.getInstance().getConfig().getString("messages.multiplying-well")
                                         .replace("{count}", String.valueOf(nBalance - current_balance))
                         ));

@@ -1,5 +1,8 @@
 # by https://t.me/core2k21
 
+#
+# НАСТРОЙКИ
+#
 settings:
   clan-cost: 100
   broadcast:
@@ -87,6 +90,187 @@ settings:
     owner:
       prefix: "§x§A§7§C§2§6§FСоздатель"
 
+#
+# МЕНЮ
+#
+menus:
+  # Данная настройка изменяет некоторые команды
+  # Если существует меню для данной комадны оно будет открыто вместо сообщений в чате
+  # Чтобы отключить все меню установите false и заберите право на команду clan.menu, clan.members
+  use-menus: true
+  # Примечание, чтобы отключить какой либо предмет можно задать ему слот -1
+  members:
+    title: "Список участников"
+    size: 54
+    items:
+      arrow-left:
+        title: "&eНазад"
+        slot: 48
+        type: ARROW
+        lore:
+          - ""
+      arrow-right:
+        title: "&eВперед"
+        slot: 50
+        type: ARROW
+        lore:
+          - ""
+      back:
+        title: "&cНазад"
+        slot: 53
+        type: BARRIER
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы вернуться назад"
+          - "&r"
+      fill:
+        type: LIME_STAINED_GLASS_PANE
+        # Можно указать сразу несколько диапазонов, чтобы отключить: 0-0
+        slots:
+          - "0-0"
+      player:
+        title: "&e{player_name}"
+        slots:
+          - "0-45"
+        type: player_head
+        lore:
+          - "&r"
+          - "&fРоль: {rank}"
+          - "&fУбийств: &a{kills}"
+          - "&fСмертей: &c{death}"
+          - "&r"
+  main:
+    title: "Меню кланов"
+    size: 27
+    items:
+      close:
+        title: "&cЗакрыть меню"
+        slot: 26
+        type: BARRIER
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы закрыть меню"
+          - "&r"
+      fill:
+        type: LIME_STAINED_GLASS_PANE
+        # Можно указать сразу несколько диапазонов, чтобы отключить: 0-0
+        slots:
+          - "0-0"
+      you-clan:
+        title: "&eВаш клан"
+        slot: 14
+        type: golden_chestplate
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы открыть ваш клан"
+          - "&r"
+      clan-top:
+        title: "&eТоп кланов"
+        slot: 12
+        type: DIAMOND
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы открыть топ кланов"
+          - "&r"
+  you-clan:
+    title: "Твой клан"
+    size: 27
+    items:
+      fill:
+        type: LIME_STAINED_GLASS_PANE
+        # Можно указать сразу несколько диапазонов, чтобы отключить: 0-0
+        slots:
+          - "0-0"
+      info:
+        title: "&eКлан {clan_name}"
+        slot: 13
+        type: diamond_chestplate
+        lore:
+          - "&r"
+          - "&fСоздатель: &e{clan_owner}"
+          - "&fУчастники: &e{clan_members}"
+          - "&fУбийств: &a{clan_kills}🗡"
+          - "&fСмертей: &c{clan_deaths}☠"
+          - "&fУровень: &d{clan_level}☠"
+          - "&r"
+      chest:
+        title: "&eКлановый сундук"
+        slot: 15
+        type: chest
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы открыть клановый сундук"
+          - "&r"
+      members:
+        title: "&eВсе участики клана"
+        slot: 11
+        type: bell
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы открыть список участников клана"
+          - "&r"
+      back:
+        title: "&cВернуться назад"
+        slot: 26
+        type: BARRIER
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы вернуться назад"
+          - "&r"
+  clan-top:
+    title: "Топ кланов"
+    size: 54
+    items:
+      fill:
+        type: LIME_STAINED_GLASS_PANE
+        # Можно указать сразу несколько диапазонов, чтобы отключить: 0-0
+        slots:
+          - "0-0"
+      arrow-left:
+        title: "&eНазад"
+        slot: 48
+        type: ARROW
+        lore:
+          - ""
+      arrow-right:
+        title: "&eВперед"
+        slot: 50
+        type: ARROW
+        lore:
+          - ""
+      change-type:
+        title: "&eИзменить тип сортировки"
+        slot: 49
+        type: firework_star
+        lore:
+          - "&r"
+          - "&fНажмите, чтобы установить топ по &e{type}"
+          - "&r"
+      item:
+        title: "&7#{clan_top} &e{clan_name}"
+        type: player_head
+        slots:
+          - "0-45"
+        lore:
+          - "&r"
+          - "&fУбийств: &a{clan_kills}🗡"
+          - "&fСмертей: &c{clan_deaths}☠"
+          - "&fУровень: &d{clan_level}☠"
+          - "&fСоздатель: &e{clan_owner}"
+          - "&r"
+      back:
+        title: "&cВернуться назад"
+        slot: 53
+        type: BARRIER
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы вернуться назад"
+          - "&r"
+
+
+#
+# СООБЩЕНИЯ
+#
 messages:
   # Разные сообщения
   not-clan: "&cВы не состоите ни в одном клане."
@@ -106,6 +290,7 @@ messages:
   help:
     - "§x§0§0§A§4§F§BPowerClans:"
     - "§x§0§0§A§4§F§B/clan help &7- &fПоказывает список команд"
+    - "§x§0§0§A§4§F§B/clan menu &7- &fОткрыть меню клана"
     - "§x§0§0§A§4§F§B/clan accept {клан} &7- &fПринять запрос в клан"
     - "§x§0§0§A§4§F§B/clan chat {сообщение} &7- &fНаписать в клановый чат"
     - "§x§0§0§A§4§F§B/clan create {имя} &7- &fСоздать клан"
@@ -214,7 +399,10 @@ messages:
     - "&fСмертей: &c{deaths}"
     - "&r"
 
+  # Команда /clan top kills работает только если menus.use-menus = false
   # /clan top kills
+  top-usage: "&fИспользуйте: §x§0§0§A§4§F§B/clan top kills/level"
+
   top-kills:
     - "&r"
     - "§x§0§0§A§4§F§BPowerClans: &fТоп кланов по убийствам"
@@ -223,6 +411,7 @@ messages:
   top-kills-format: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§B{clan_name} &f| §x§D§5§F§2§7§A{clan_owner} &f| §x§D§5§F§2§7§A{clan_level} lvl &f| &a{clan_kills}🗡 &f| &c{clan_deaths}☠"
   top-kills-not-found: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§BНе найден &f| §x§D§5§F§2§7§Anull &f| §x§D§5§F§2§7§A1 lvl &f| &a0🗡 &f| &c0☠"
 
+  # Команда /clan top level работает только если menus.use-menus = false
   # /clan top level
   top-level:
     - "&r"

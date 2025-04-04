@@ -6,7 +6,7 @@ import co.aikar.commands.annotation.CommandPermission;
 import co.aikar.commands.annotation.Default;
 import co.aikar.commands.annotation.Subcommand;
 import me.katze.powerclans.PowerClans;
-import me.katze.powerclans.utility.ColorUtility;
+import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.command.CommandSender;
 
 @CommandAlias("clan|clans|powerclans")
@@ -17,7 +17,7 @@ public class ClanHelp extends BaseCommand {
     @CommandPermission("powerclans.help")
     public void onHelp(CommandSender sender) {
         for (String string : PowerClans.getInstance().getConfig().getStringList("messages.help")) {
-            String replacedString = ColorUtility.getMsg(string);
+            String replacedString = StringUtility.getMessage(string);
             sender.sendMessage(replacedString);
         }
     }

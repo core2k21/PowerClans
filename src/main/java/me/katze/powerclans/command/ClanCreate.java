@@ -4,7 +4,7 @@ import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import me.katze.powerclans.PowerClans;
 
-import me.katze.powerclans.utility.ColorUtility;
+import me.katze.powerclans.utility.StringUtility;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -24,14 +24,14 @@ public class ClanCreate extends BaseCommand {
 
         if (!clanName.matches("^[a-zA-Z0-9_]+$")) {
             player.sendMessage(
-                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.name-not-valid")));
+                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.name-not-valid")));
             return;
         }
 
         for (String string : PowerClans.getInstance().CHAT_BAD_WORDS) {
             if (clanName == string) {
-                player.sendMessage(ColorUtility
-                        .getMsg(PowerClans.getInstance().getConfig().getString("messages.create-name-bad-words"))
+                player.sendMessage(StringUtility
+                        .getMessage(PowerClans.getInstance().getConfig().getString("messages.create-name-bad-words"))
                         .replace("{word}", string));
                 return;
             }
@@ -39,21 +39,21 @@ public class ClanCreate extends BaseCommand {
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) != null) {
             player.sendMessage(
-                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.already-clan")));
+                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.already-clan")));
             return;
         }
 
         if (PowerClans.getInstance().getDatabase().clanExists(clanName)) {
             player.sendMessage(
-                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.clan-exists")
+                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.clan-exists")
                             .replace("{clan}", clanName)));
             return;
         }
 
         if (clanName.length() > PowerClans.getInstance().getConfig().getInt("settings.clan-name.max")
                 || clanName.length() < PowerClans.getInstance().getConfig().getInt("settings.clan-name.min")) {
-            player.sendMessage(ColorUtility
-                    .getMsg(PowerClans.getInstance().getConfig().getString("messages.create-name-length"))
+            player.sendMessage(StringUtility
+                    .getMessage(PowerClans.getInstance().getConfig().getString("messages.create-name-length"))
                     .replace("{max}",
                             String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.clan-name.max")))
                     .replace("{min}",
@@ -65,20 +65,20 @@ public class ClanCreate extends BaseCommand {
             PowerClans.getInstance().getEconomy().withdrawPlayer(player, cost);
         } else {
             player.sendMessage(
-                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-enough-money"))
+                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-enough-money"))
                             .replace("{money}", String.valueOf(cost)));
             return;
         }
 
         PowerClans.getInstance().getDatabase().createClan(player.getName(), clanName);
-        player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.create-well"))
+        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.create-well"))
                 .replace("{clan}", clanName));
 
         PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " создал клан " + clanName);
 
         if (PowerClans.getInstance().getConfig().getBoolean("settings.broadcast.create")) {
             for (String string : PowerClans.getInstance().getConfig().getStringList("messages.create-broadcast")) {
-                String replacedString = ColorUtility.getMsg(string).replace("{player}", player.getName())
+                String replacedString = StringUtility.getMessage(string).replace("{player}", player.getName())
                         .replace("{clan}", clanName);
                 Bukkit.getServer().broadcastMessage(replacedString);
             }

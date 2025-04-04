@@ -1,0 +1,156 @@
+package me.katze.powerclans.inventory.impl;
+
+import me.katze.powerclans.PowerClans;
+import me.katze.powerclans.inventory.AbstractInventory;
+import me.katze.powerclans.utility.StringUtility;
+import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+
+import java.util.stream.Collectors;
+
+public class MainInventory extends AbstractInventory {
+
+    public MainInventory() {
+        super(
+                StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("menus.main.title")),
+                PowerClans.getInstance().getConfig().getInt("menus.main.size"),
+                InventoryType.CHEST
+        );
+    }
+
+    @Override
+    protected void setup(Player player) {
+        FileConfiguration config = PowerClans.getInstance().getConfig();
+
+        // Заполнители
+        ItemStack fillItemStack = new ItemStack(Material.valueOf(config.getString("menus.main.items.fill.type").toUpperCase()));
+        ItemMeta fillItemMeta = fillItemStack.getItemMeta();
+        fillItemMeta.setDisplayName("");
+        fillItemStack.setItemMeta(fillItemMeta);
+
+        for (String string : config.getStringList("menus.main.items.fill.slots")) {
+            String[] parts = string.split("-");
+            int num1 = Integer.parseInt(parts[0]);
+            int num2 = Integer.parseInt(parts[1]);
+
+            if (num1 == 0 && num2 == 0) {
+                continue;
+            }
+
+            for (int i = num1; i <= num2; i++) {
+                inventory.setItem(i, fillItemStack);
+            }
+        }
+
+        // Твой клан
+        ItemStack youClanItemStack = new ItemStack(Material.valueOf(config.getString("menus.main.items.you-clan.type").toUpperCase()));
+        ItemMeta youClanItemMeta = youClanItemStack.getItemMeta();
+        youClanItemMeta.setDisplayName(
+                StringUtility.getMessage(
+                        config.getString("menus.main.items.you-clan.title")
+                )
+        );
+
+        youClanItemMeta.setLore(config.getStringList("menus.main.items.you-clan.lore")
+                .stream()
+                .map(s -> StringUtility.getMessage(s))
+                .collect(Collectors.toList()));
+        youClanItemStack.setItemMeta(youClanItemMeta);
+
+        if (config.getInt("menus.main.items.you-clan.slot") != -1) {
+            inventory.setItem(config.getInt("menus.main.items.you-clan.slot"), youClanItemStack);
+        }
+
+        // Клан топ
+        ItemStack clanTopItemStack = new ItemStack(Material.valueOf(config.getString("menus.main.items.clan-top.type").toUpperCase()));
+        ItemMeta clanTopItemMeta = clanTopItemStack.getItemMeta();
+        clanTopItemMeta.setDisplayName(
+                StringUtility.getMessage(
+                        config.getString("menus.main.items.clan-top.title")
+                )
+        );
+
+        clanTopItemMeta.setLore(config.getStringList("menus.main.items.clan-top.lore")
+                .stream()
+                .map(s -> StringUtility.getMessage(s))
+                .collect(Collectors.toList()));
+        clanTopItemStack.setItemMeta(clanTopItemMeta);
+
+        if (config.getInt("menus.main.items.clan-top.slot") != -1) {
+            inventory.setItem(config.getInt("menus.main.items.clan-top.slot"), clanTopItemStack);
+        }
+
+        // Закрыть
+        ItemStack closeItemStack = new ItemStack(Material.valueOf(config.getString("menus.main.items.close.type").toUpperCase()));
+        ItemMeta closeItemMeta = closeItemStack.getItemMeta();
+        closeItemMeta.setDisplayName(
+                StringUtility.getMessage(
+                        config.getString("menus.main.items.close.title")
+                )
+        );
+
+        closeItemMeta.setLore(config.getStringList("menus.main.items.close.lore")
+                .stream()
+                .map(s -> StringUtility.getMessage(s))
+                .collect(Collectors.toList()));
+        closeItemStack.setItemMeta(closeItemMeta);
+
+        if (config.getInt("menus.main.items.close.slot") != -1) {
+            inventory.setItem(config.getInt("menus.main.items.close.slot"), closeItemStack);
+        }
+    }
+
+    @Override
+    public void onClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player)) {
+            return;
+        }
+
+        if (!event.getView().getTitle().equals(
+                StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("menus.main.title")))) {
+            return;
+        }
+
+        event.setCancelled(true);
+
+        Player player = (Player) event.getWhoClicked();
+
+        if (event.getCurrentItem() == null) {
+            return;
+        }
+
+        String displayName = event.getCurrentItem().getItemMeta().getDisplayName();
+        FileConfiguration config = PowerClans.getInstance().getConfig();
+
+        if (displayName == null) {
+            return;
+        }
+
+        player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1, 1);
+
+        if (displayName.contains(StringUtility.getMessage(
+                config.getString("menus.main.items.clan-top.title")))) {
+            ClanTopInventory clanTopInventory = new ClanTopInventory();
+
+            clanTopInventory.open(player);
+        } else if (displayName.contains(StringUtility.getMessage(
+                config.getString("menus.main.items.you-clan.title")))) {
+            if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) != null) {
+                YouClanInventory youClanInventory = new YouClanInventory();
+                youClanInventory.open(player);
+            } else {
+                player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+                player.closeInventory();
+            }
+        } else if (displayName.contains(StringUtility.getMessage(
+                config.getString("menus.main.items.close.title")))) {
+            player.closeInventory();
+        }
+    }
+}

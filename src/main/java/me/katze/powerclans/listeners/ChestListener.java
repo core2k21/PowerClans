@@ -1,10 +1,9 @@
 package me.katze.powerclans.listeners;
 
 import me.katze.powerclans.PowerClans;
-import me.katze.powerclans.utility.ColorUtility;
+import me.katze.powerclans.utility.StringUtility;
 
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -132,7 +131,7 @@ public class ChestListener implements Listener {
         if (item != null) {
             if (item.getItemMeta() != null
             && item.getItemMeta().getDisplayName().contains(
-                    ColorUtility.getMsg(PowerClans.getInstance().CHEST_BLOCKED_ITEM))) {
+                    StringUtility.getMessage(PowerClans.getInstance().CHEST_BLOCKED_ITEM))) {
                 return true;
             } else if (PowerClans.getInstance().BLOCKED_ITEMS.contains(item.getType())) {
                 return true;

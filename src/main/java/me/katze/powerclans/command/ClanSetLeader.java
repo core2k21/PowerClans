@@ -6,7 +6,7 @@ import co.aikar.commands.annotation.CommandCompletion;
 import co.aikar.commands.annotation.CommandPermission;
 import co.aikar.commands.annotation.Subcommand;
 import me.katze.powerclans.PowerClans;
-import me.katze.powerclans.utility.ColorUtility;
+import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -23,25 +23,25 @@ public class ClanSetLeader extends BaseCommand {
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
             player.sendMessage(
-                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
             return;
         }
 
         if (!PowerClans.getInstance().getDatabase().isClanOwner(player.getName())) {
             player.sendMessage(
-                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
             return;
         }
 
         if (nOwner == null) {
             player.sendMessage(
-                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.set-leader-arg")));
+                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.set-leader-arg")));
             return;
         }
 
         if (nOwner.equals(player.getName())) {
             player.sendMessage(
-                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.player-myself")));
+                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.player-myself")));
             return;
         }
 
@@ -49,7 +49,7 @@ public class ClanSetLeader extends BaseCommand {
 
         if (argClan != null) {
             player.sendMessage(
-                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.set-leader-in-clan")));
+                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.set-leader-in-clan")));
             return;
         }
 
@@ -57,7 +57,7 @@ public class ClanSetLeader extends BaseCommand {
 
         PowerClans.getInstance().getDatabase().setClanOwner(clanName, nOwner);
 
-        player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.set-leader-set")
+        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.set-leader-set")
                 .replace("{player}", nOwner)));
 
     }

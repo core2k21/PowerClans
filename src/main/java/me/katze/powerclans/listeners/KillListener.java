@@ -1,7 +1,7 @@
 package me.katze.powerclans.listeners;
 
 import me.katze.powerclans.PowerClans;
-import me.katze.powerclans.utility.ColorUtility;
+import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -36,7 +36,7 @@ public class KillListener implements Listener {
                 if (after_level > before_level) {
                     if (after_level == 25) {
                         String string = PowerClans.getInstance().getConfig().getString("messages.level-up-max");
-                        String replacedString = ColorUtility.getMsg(string).replace("{level}",
+                        String replacedString = StringUtility.getMessage(string).replace("{level}",
                                 String.valueOf(after_level));
 
                         List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
@@ -46,7 +46,7 @@ public class KillListener implements Listener {
                         }
                     } else {
                         String string = PowerClans.getInstance().getConfig().getString("messages.level-up");
-                        String replacedString = ColorUtility.getMsg(string).replace("{level}",
+                        String replacedString = StringUtility.getMessage(string).replace("{level}",
                                 String.valueOf(after_level));
 
                         List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);

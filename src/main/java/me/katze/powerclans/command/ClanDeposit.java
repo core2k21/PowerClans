@@ -3,12 +3,9 @@ package me.katze.powerclans.command;
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import me.katze.powerclans.PowerClans;
-import me.katze.powerclans.utility.ColorUtility;
+import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-
-import java.util.HashMap;
-import java.util.Map;
 
 @CommandAlias("clan|clans|powerclans")
 public class ClanDeposit extends BaseCommand {
@@ -19,7 +16,7 @@ public class ClanDeposit extends BaseCommand {
         Player player = (Player) sender;
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
             return;
         }
 
@@ -27,7 +24,7 @@ public class ClanDeposit extends BaseCommand {
 
         if (count > PowerClans.getInstance().getConfig().getInt("settings.bank.max-action") ||
                 count < PowerClans.getInstance().getConfig().getInt("settings.bank.min-action")) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.bank-max-min-action")
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.bank-max-min-action")
                     .replace("{max}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.bank.max-action")))
                     .replace("{min}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.bank.min-action")))));
             return;
@@ -37,7 +34,7 @@ public class ClanDeposit extends BaseCommand {
         int general = balance + count;
 
         if (general > PowerClans.getInstance().getLevelManager().getMaxBalance(PowerClans.getInstance().getLevelManager().getClanLevel(clanName))) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.bank-max-balance"))
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.bank-max-balance"))
                     .replace("{max}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.bank.max-balance"))));
             return;
         }
@@ -45,11 +42,11 @@ public class ClanDeposit extends BaseCommand {
         if (PowerClans.getInstance().getEconomy().getBalance(player) >= count) {
             PowerClans.getInstance().getDatabase().depositClan(clanName, count);
             PowerClans.getInstance().getEconomy().withdrawPlayer(player, count);
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.deposit").replace("{money}", String.valueOf(count))));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.deposit").replace("{money}", String.valueOf(count))));
 
             PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " положил " + count + " в клан " + clanName);
         } else {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-enough-money"))
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-enough-money"))
                     .replace("{money}", String.valueOf(count)));
         }
     }

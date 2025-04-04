@@ -4,7 +4,7 @@ import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import me.katze.powerclans.PowerClans;
 
-import me.katze.powerclans.utility.ColorUtility;
+import me.katze.powerclans.utility.StringUtility;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -22,38 +22,38 @@ public class ClanKick extends BaseCommand {
 
         if ((!PowerClans.getInstance().getDatabase().isClanOwner(player.getName()))
                 && !PowerClans.getInstance().getDatabase().getClanZam(player.getName()).equals(player.getName())) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
             return;
         }
 
         if (PowerClans.getInstance().getDatabase().getClanZam(player.getName()).equals(player.getName())
                 && !PowerClans.getInstance().getConfig().getBoolean("settings.ranks.zam.permissions.kick")) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-have-zam-perm")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-have-zam-perm")));
             return;
         }
 
         String clanName = PowerClans.getInstance().getDatabaseManager().getForceUserClan(player.getName());
 
         if (player.getName().equalsIgnoreCase(member)) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.player-myself")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.player-myself")));
             return;
         }
 
         String userClan = PowerClans.getInstance().getDatabaseManager().getForceUserClan(member);
 
         if (userClan == null) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-not-member").replace("{player}", member)));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.kick-not-member").replace("{player}", member)));
             return;
         }
 
         if (userClan.equalsIgnoreCase(clanName)) {
             PowerClans.getInstance().getDatabaseManager().leaveUser(member);
-            Bukkit.getPlayer(member).sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-notify").replace("{clan}", clanName)));
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-well").replace("{player}", member)));
+            Bukkit.getPlayer(member).sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.kick-notify").replace("{clan}", clanName)));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.kick-well").replace("{player}", member)));
 
             PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " кикнул игрока " + member + " из клана " + clanName);
         } else {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.kick-not-member").replace("{player}", member)));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.kick-not-member").replace("{player}", member)));
         }
     }
 }

@@ -3,7 +3,7 @@ package me.katze.powerclans.command;
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import me.katze.powerclans.PowerClans;
-import me.katze.powerclans.utility.ColorUtility;
+import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -18,19 +18,19 @@ public class ClanAccept extends BaseCommand {
         Player player = (Player) sender;
 
         if (PowerClans.getInstance().getDatabaseManager().getForceUserClan(player.getName()) != null) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.already-clan")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.already-clan")));
             return;
         }
 
         if (PowerClans.getInstance().getDatabaseManager().clanExists(clanName) == false) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.clan-absent")).replace("{clan}", clanName));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.clan-absent")).replace("{clan}", clanName));
             return;
         }
 
         if (PowerClans.getInstance().getDatabaseManager().getClanMembers(clanName).size() == PowerClans.getInstance().getLevelManager().getMaxMembers(
                 PowerClans.getInstance().getLevelManager().getClanLevel(clanName)
         )) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.max-members")
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.max-members")
                     .replace("{count}", String.valueOf(PowerClans.getInstance().getLevelManager().getMaxMembers(
                             PowerClans.getInstance().getLevelManager().getClanLevel(clanName)
                     )))));
@@ -39,19 +39,19 @@ public class ClanAccept extends BaseCommand {
 
         if (ClanInvite.inviteMap.containsKey(player.getName()) && ClanInvite.inviteMap.containsValue(clanName)) {
             PowerClans.getInstance().getDatabaseManager().inviteUser(player.getName(), clanName);
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-well")
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.invite-well")
                     .replace("{clan}", clanName)));
 
             String owner = PowerClans.getInstance().getDatabaseManager().getClanOwner(clanName);
 
             if (Bukkit.getPlayer(owner).isOnline()) {
-                Bukkit.getPlayer(owner).sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-accepted"))
+                Bukkit.getPlayer(owner).sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.invite-accepted"))
                         .replace("{player}", player.getName()));
             }
 
             PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " принял приглашение в клан " + clanName);
         } else {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.invite-not-found").replace("{clan}", clanName)));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.invite-not-found").replace("{clan}", clanName)));
         }
     }
 }

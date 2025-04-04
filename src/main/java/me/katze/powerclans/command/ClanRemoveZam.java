@@ -5,7 +5,7 @@ import co.aikar.commands.annotation.CommandAlias;
 import co.aikar.commands.annotation.CommandPermission;
 import co.aikar.commands.annotation.Subcommand;
 import me.katze.powerclans.PowerClans;
-import me.katze.powerclans.utility.ColorUtility;
+import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -19,7 +19,7 @@ public class ClanRemoveZam extends BaseCommand {
         Player player = (Player) sender;
 
         if ((!PowerClans.getInstance().getDatabase().isClanOwner(player.getName()))) {
-            player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
             return;
         }
 
@@ -27,6 +27,6 @@ public class ClanRemoveZam extends BaseCommand {
 
         PowerClans.getInstance().getDatabase().removeZam(clanName);
 
-        player.sendMessage(ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.zam-remove")));
+        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.zam-remove")));
     }
 }

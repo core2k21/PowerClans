@@ -4,7 +4,7 @@ import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import me.katze.powerclans.PowerClans;
 
-import me.katze.powerclans.utility.ColorUtility;
+import me.katze.powerclans.utility.StringUtility;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -33,7 +33,7 @@ public class ClanChat extends BaseCommand {
             long remainingTime = (cooldownTime - (currentTime - cooldownMap.get(player.getName()))) / 1000;
 
             player.sendMessage(
-                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chat-cooldown"))
+                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.chat-cooldown"))
                             .replace("{time}", String.valueOf(remainingTime)));
 
             return;
@@ -41,7 +41,7 @@ public class ClanChat extends BaseCommand {
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
             player.sendMessage(
-                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
             return;
         }
 
@@ -49,14 +49,14 @@ public class ClanChat extends BaseCommand {
 
         if (!PowerClans.getInstance().getConfig().getBoolean("settings.clan-chat.enabled")) {
             player.sendMessage(
-                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chat-disabled")));
+                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.chat-disabled")));
             return;
         }
 
         for (String string : PowerClans.getInstance().CHAT_BAD_WORDS) {
             if (message.equalsIgnoreCase(string)) {
                 player.sendMessage(
-                        ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chat-bad-words"))
+                        StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.chat-bad-words"))
                                 .replace("{word}", string));
                 return;
             }
@@ -65,24 +65,24 @@ public class ClanChat extends BaseCommand {
         List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
 
         for (String member : clanMembers) {
-            String rank = ColorUtility
-                    .getMsg(PowerClans.getInstance().RANK_PLAYER_PREFIX);
+            String rank = StringUtility
+                    .getMessage(PowerClans.getInstance().RANK_PLAYER_PREFIX);
 
             if (PowerClans.getInstance().getDatabase().getClanOwner(clanName).equals(member)) {
-                rank = ColorUtility
-                        .getMsg(PowerClans.getInstance().RANK_OWNER_PREFIX);
+                rank = StringUtility
+                        .getMessage(PowerClans.getInstance().RANK_OWNER_PREFIX);
             }
 
             String clanZam = PowerClans.getInstance().getDatabase().getClanZam(clanName);
             if (clanZam != null && clanZam.equals(member)) {
-                rank = ColorUtility
-                        .getMsg(PowerClans.getInstance().RANK_ZAM_PREFIX);
+                rank = StringUtility
+                        .getMessage(PowerClans.getInstance().RANK_ZAM_PREFIX);
             }
 
             Player clanMember = Bukkit.getPlayer(member);
             if (clanMember != null) {
                 clanMember.sendMessage(
-                        ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.chat-style"))
+                        StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.chat-style"))
                                 .replace("{player}", player.getName())
                                 .replace("{message}", message)
                                 .replace("{rank}", rank));

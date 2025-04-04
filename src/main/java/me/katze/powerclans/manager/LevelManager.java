@@ -1,7 +1,7 @@
 package me.katze.powerclans.manager;
 
 import me.katze.powerclans.PowerClans;
-import me.katze.powerclans.utility.ColorUtility;
+import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.Material;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -78,7 +78,7 @@ public class LevelManager {
         ItemMeta barrierMeta = barrierItem.getItemMeta();
 
         barrierMeta.setDisplayName(
-                ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("settings.chest.block-item")));
+                StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("settings.chest.block-item")));
         barrierItem.setItemMeta(barrierMeta);
 
         for (int i = rowsToKeep * rowSize; i < inventory.getSize(); i++) {

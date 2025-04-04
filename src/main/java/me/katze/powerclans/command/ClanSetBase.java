@@ -3,13 +3,10 @@ package me.katze.powerclans.command;
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import me.katze.powerclans.PowerClans;
-import me.katze.powerclans.utility.ColorUtility;
+import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-
-import java.util.HashMap;
-import java.util.Map;
 
 @CommandAlias("clan|clans|powerclans")
 public class ClanSetBase extends BaseCommand {
@@ -23,7 +20,7 @@ public class ClanSetBase extends BaseCommand {
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
             player.sendMessage(
-                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
             return;
         }
 
@@ -31,7 +28,7 @@ public class ClanSetBase extends BaseCommand {
 
         if (!PowerClans.getInstance().getDatabase().isClanOwner(player.getName())) {
             player.sendMessage(
-                    ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
             return;
         }
 
@@ -40,7 +37,7 @@ public class ClanSetBase extends BaseCommand {
 
         PowerClans.getInstance().getDatabase().setClanBase(clanName, location);
         player.sendMessage(
-                ColorUtility.getMsg(PowerClans.getInstance().getConfig().getString("messages.setbase-well")));
+                StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.setbase-well")));
 
         PowerClans.getInstance().getLogManager()
                 .addLog("Игрок " + player.getName() + " установил базу для клана " + clanName);

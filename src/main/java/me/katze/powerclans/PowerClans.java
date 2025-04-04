@@ -5,8 +5,10 @@ import co.aikar.commands.PaperCommandManager;
 import me.katze.powerclans.command.*;
 import me.katze.powerclans.listeners.ChestListener;
 import me.katze.powerclans.listeners.DamageListener;
+import me.katze.powerclans.listeners.InventoryListener;
 import me.katze.powerclans.listeners.KillListener;
 import me.katze.powerclans.manager.DatabaseManager;
+import me.katze.powerclans.manager.InventoryManager;
 import me.katze.powerclans.manager.LevelManager;
 import me.katze.powerclans.manager.LogManager;
 import me.katze.powerclans.task.InviteClearTask;
@@ -43,6 +45,8 @@ public final class PowerClans extends JavaPlugin {
     private LevelManager levelManager;
     private LogManager logManager;
     private PaperCommandManager commandManager;
+    private InventoryManager inventoryManager;
+    private Metrics metrics;
 
     public String PLACEHOLDER_CLAN_NOT_FOUND = null;
     public String RANK_PLAYER_PREFIX = null;
@@ -57,7 +61,14 @@ public final class PowerClans extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        LOGGER.info("$_$ by: https://t.me/core2k21 $_$");
+        LOGGER.info("*");
+        LOGGER.info(" _              __            ");
+        LOGGER.info("|_) _     _  __/   |  _ __  _ ");
+        LOGGER.info("|  (_)\\^/(/_ | \\__ | (_|| |_> ");
+        LOGGER.info("*");
+        LOGGER.info("Мой tg: https://t.me/core2k21");
+        LOGGER.info("Мой канал: https://t.me/tik_boost");
+        LOGGER.info("*");
         if (!setupEconomy()) {
             getLogger().severe("Установте плагин EssentialsX, CMI, или PlayerPoints. Чтобы плагин мог взаемодействовать с экономикой.");
             getServer().getPluginManager().disablePlugin(this);
@@ -80,6 +91,8 @@ public final class PowerClans extends JavaPlugin {
         databaseManager.createTable();
 
         logManager = new LogManager();
+
+        inventoryManager = new InventoryManager();
 
         loadPlaceholderAPI();
         loadTasks();
@@ -122,6 +135,8 @@ public final class PowerClans extends JavaPlugin {
         commandManager.registerCommand(new ClanSetZam());
         commandManager.registerCommand(new ClanRemoveZam());
         commandManager.registerCommand(new ClanSetLeader());
+        commandManager.registerCommand(new ClanMembers());
+        commandManager.registerCommand(new ClanMenu());
 
         try {
             commandManager.getLocales().loadYamlLanguageFile("command_lang.yml", Locale.ENGLISH);
@@ -134,6 +149,7 @@ public final class PowerClans extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new KillListener(), this);
         getServer().getPluginManager().registerEvents(new DamageListener(), this);
         getServer().getPluginManager().registerEvents(new ChestListener(), this);
+        getServer().getPluginManager().registerEvents(new InventoryListener(), this);
     }
 
     public void loadConfig() {
@@ -219,7 +235,7 @@ public final class PowerClans extends JavaPlugin {
     }
 
     public void loadMetrics() {
-        Metrics metrics = new Metrics(this, PLUGIN_ID);
+        metrics = new Metrics(this, PLUGIN_ID);
     }
 
     public LevelManager getLevelManager() {
@@ -240,5 +256,9 @@ public final class PowerClans extends JavaPlugin {
 
     public PaperCommandManager getCommandManager() {
         return commandManager;
+    }
+
+    public InventoryManager getInventoryManager() {
+        return inventoryManager;
     }
 }
