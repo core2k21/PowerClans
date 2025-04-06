@@ -1,6 +1,7 @@
 package me.katze.powerclans.listeners;
 
 import me.katze.powerclans.PowerClans;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -11,6 +12,12 @@ public class DamageListener implements Listener {
     @EventHandler
     public void on(EntityDamageByEntityEvent e) {
         if (!(e.getEntity() instanceof Player) || !(e.getDamager() instanceof Player)) return;
+
+        for (String worldName : PowerClans.getInstance().DISABLED_WORLDS) {
+            if (e.getDamager().getWorld().getName().equalsIgnoreCase(worldName)) {
+                return;
+            }
+        }
 
         Player player = (Player) e.getEntity();
         Player damager = (Player) e.getDamager();

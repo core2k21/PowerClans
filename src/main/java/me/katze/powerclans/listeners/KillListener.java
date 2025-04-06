@@ -21,6 +21,12 @@ public class KillListener implements Listener {
         Player killer = e.getEntity().getKiller();
 
         if (target instanceof Player && killer instanceof Player) {
+            for (String worldName : PowerClans.getInstance().DISABLED_WORLDS) {
+                if (e.getEntity().getWorld().getName().equalsIgnoreCase(worldName)) {
+                    return;
+                }
+            }
+
             if (PowerClans.getInstance().getDatabase().getUserClan(target.getName()) != null) {
                 PowerClans.getInstance().getDatabase().addUserDeath(target.getName());
             }

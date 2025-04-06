@@ -20,6 +20,7 @@ import net.milkbowl.vault.economy.Economy;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.RegisteredServiceProvider;
@@ -58,6 +59,8 @@ public final class PowerClans extends JavaPlugin {
     public List<String> NAME_BAD_WORDS = new ArrayList<>();
     public List<String> CHAT_BAD_WORDS = new ArrayList<>();
     public List<Material> BLOCKED_ITEMS = new ArrayList<>();
+    public List<String> DISABLED_WORLDS = new ArrayList<>();
+
 
     @Override
     public void onEnable() {
@@ -187,6 +190,8 @@ public final class PowerClans extends JavaPlugin {
                 );
             }
         }
+
+        DISABLED_WORLDS = getConfig().getStringList("settings.disabled-worlds");
     }
 
     public void loadTasks() {

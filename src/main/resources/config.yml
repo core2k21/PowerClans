@@ -5,6 +5,9 @@
 #
 settings:
   clan-cost: 100
+  # Миры в которых - Уровень клана не будет прокачиваться и защита от пвп не будет работать
+  disabled-worlds:
+    - spawn
   broadcast:
     create: true
     delete: true
