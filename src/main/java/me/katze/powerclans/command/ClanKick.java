@@ -48,7 +48,13 @@ public class ClanKick extends BaseCommand {
 
         if (userClan.equalsIgnoreCase(clanName)) {
             PowerClans.getInstance().getDatabaseManager().leaveUser(member);
-            Bukkit.getPlayer(member).sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.kick-notify").replace("{clan}", clanName)));
+
+            Player bukkitMember = Bukkit.getPlayer(member);
+
+            if (bukkitMember != null) {
+                bukkitMember.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.kick-notify").replace("{clan}", clanName)));
+            }
+
             player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.kick-well").replace("{player}", member)));
 
             PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " кикнул игрока " + member + " из клана " + clanName);
