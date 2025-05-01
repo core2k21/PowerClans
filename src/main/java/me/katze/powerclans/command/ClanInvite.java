@@ -22,8 +22,10 @@ public class ClanInvite extends BaseCommand {
     @CommandCompletion("@players")
     @CommandPermission("powerclans.invite")
     public void onInvite(CommandSender sender, String inviteName) {
-        if (!(sender instanceof Player))
+        if (!(sender instanceof Player)) {
             return;
+        }
+
         Player player = (Player) sender;
 
         if ((!PowerClans.getInstance().getDatabase().isClanOwner(player.getName()))
@@ -42,7 +44,9 @@ public class ClanInvite extends BaseCommand {
 
         String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
-        if (!Bukkit.getPlayer(inviteName).isOnline()) {
+        Player invitedPlayer = Bukkit.getPlayer(inviteName);
+
+        if (invitedPlayer == null) {
             player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig()
                     .getString("messages.player-not-found").replace("{player}", inviteName)));
             return;
@@ -79,7 +83,7 @@ public class ClanInvite extends BaseCommand {
         inviteMap.put(inviteName, clanName);
         player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.invite-send")
                 .replace("{player}", inviteName)));
-        Bukkit.getPlayer(inviteName).sendMessage(StringUtility.getMessage(
+        invitedPlayer.sendMessage(StringUtility.getMessage(
                 PowerClans.getInstance().getConfig().getString("messages.invite-notify").replace("{clan}", clanName)));
 
         PowerClans.getInstance().getLogManager().addLog(

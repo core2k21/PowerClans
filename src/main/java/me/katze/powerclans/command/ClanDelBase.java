@@ -1,0 +1,48 @@
+package me.katze.powerclans.command;
+
+import co.aikar.commands.BaseCommand;
+import co.aikar.commands.annotation.CommandAlias;
+import co.aikar.commands.annotation.CommandPermission;
+import co.aikar.commands.annotation.Subcommand;
+import me.katze.powerclans.PowerClans;
+import me.katze.powerclans.utility.StringUtility;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+
+@CommandAlias("clan|clans|powerclans")
+public class ClanDelBase extends BaseCommand {
+
+    @Subcommand("delbase")
+    @CommandPermission("powerclans.delbase")
+    public void onDelBase(CommandSender sender) {
+        if (!(sender instanceof Player))
+            return;
+        Player player = (Player) sender;
+
+        if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
+            player.sendMessage(
+                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            return;
+        }
+
+        String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
+
+        if (!PowerClans.getInstance().getDatabase().isClanOwner(player.getName())) {
+            player.sendMessage(
+                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+            return;
+        }
+
+        if (PowerClans.getInstance().getDatabase().getClanBase(clanName) == null) {
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.base-not-found")));
+            return;
+        }
+
+        PowerClans.getInstance().getDatabase().delClanBase(clanName);
+        player.sendMessage(
+                StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.delbase-well")));
+
+        PowerClans.getInstance().getLogManager()
+                .addLog("Игрок " + player.getName() + " удалил базу для клана " + clanName);
+    }
+}

@@ -32,11 +32,11 @@ public class ClanAdmin extends BaseCommand {
             PowerClans.getInstance().getConfig().setDefaults(YamlConfiguration.loadConfiguration(
                     new InputStreamReader(PowerClans.getInstance().getResource("config.yml"), StandardCharsets.UTF_8)));
 
-            try {
-                PowerClans.getInstance().getCommandManager().getLocales().loadYamlLanguageFile("command_lang.yml", Locale.ENGLISH);
-            } catch (IOException | InvalidConfigurationException e) {
-                e.printStackTrace();
-            }
+           // try {
+           //     PowerClans.getInstance().getCommandManager().getLocales().loadYamlLanguageFile("command_lang.yml", Locale.ENGLISH);
+         //   } catch (IOException | InvalidConfigurationException e) {
+        //        e.printStackTrace();
+        //    }
 
             if (player != null) {
                 player.sendMessage("Конфигурация перезагружена.");

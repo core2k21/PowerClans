@@ -74,7 +74,9 @@ public class LevelManager {
 
         int rowSize = 9;
 
-        ItemStack barrierItem = new ItemStack(Material.BARRIER);
+        ItemStack barrierItem = new ItemStack(Material.valueOf(
+                PowerClans.getInstance().getConfig().getString("settings.chest.block-item-type", "BARRIER").toUpperCase()
+        ));
         ItemMeta barrierMeta = barrierItem.getItemMeta();
 
         barrierMeta.setDisplayName(

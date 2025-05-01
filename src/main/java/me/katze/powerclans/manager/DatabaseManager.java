@@ -542,6 +542,18 @@ public class DatabaseManager {
         }
     }
 
+    public void delClanBase(String clanName) {
+        String sql = "UPDATE clans SET base = NULL WHERE name = ?;";
+
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setString(1, clanName);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public Location getClanBase(String clanName) {
         String sql = "SELECT base FROM clans WHERE name = ?;";
 
@@ -552,6 +564,11 @@ public class DatabaseManager {
 
             if (rs.next()) {
                 String baseLocation = rs.getString("base");
+
+                if (baseLocation == null) {
+                    return null;
+                }
+
                 String[] parts = baseLocation.split(",");
                 String worldName = parts[0];
                 double x = Double.parseDouble(parts[1]);

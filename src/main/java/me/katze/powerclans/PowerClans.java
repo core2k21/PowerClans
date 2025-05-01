@@ -140,6 +140,7 @@ public final class PowerClans extends JavaPlugin {
         commandManager.registerCommand(new ClanSetLeader());
         commandManager.registerCommand(new ClanMembers());
         commandManager.registerCommand(new ClanMenu());
+        commandManager.registerCommand(new ClanDelBase());
 
         try {
             commandManager.getLocales().loadYamlLanguageFile("command_lang.yml", Locale.ENGLISH);
