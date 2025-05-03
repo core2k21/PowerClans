@@ -73,6 +73,11 @@ public class DatabaseManager {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+
+        // Стандартные значения
+        setPvp(clanName, PowerClans.getInstance().getConfig().getBoolean(
+                "settings.default.pvp", false
+        ));
     }
 
     public void createTable() {
@@ -94,9 +99,13 @@ public class DatabaseManager {
                 + "name TEXT NOT NULL, "
                 + "kills INTEGER NOT NULL DEFAULT 0, "
                 + "deaths INTEGER NOT NULL DEFAULT 0, "
+                + "mob_kills INTEGER NOT NULL DEFAULT 0, "
+                + "block_breaks INTEGER NOT NULL DEFAULT 0, "
+                + "block_placed INTEGER NOT NULL DEFAULT 0, "
                 + "clan_id INTEGER, "
                 + "FOREIGN KEY (clan_id) REFERENCES clans(id)"
                 + ");";
+
 
         String sqlTriggerUpdateKillsInsert = "CREATE TRIGGER IF NOT EXISTS update_kills_insert AFTER INSERT ON players "
                 + "BEGIN "
@@ -129,6 +138,34 @@ public class DatabaseManager {
             throw new RuntimeException(e);
         }
     }
+
+    public void updateColumns() {
+        try (Statement stmt = connection.createStatement()) {
+            // for version 0.8.3 -> 0.9
+            ResultSet rs = stmt.executeQuery("PRAGMA table_info(players);");
+
+            Set<String> existingColumns = new HashSet<>();
+            while (rs.next()) {
+                existingColumns.add(rs.getString("name"));
+            }
+
+            if (!existingColumns.contains("mob_kills")) {
+                stmt.executeUpdate("ALTER TABLE players ADD COLUMN mob_kills INTEGER NOT NULL DEFAULT 0;");
+            }
+
+            if (!existingColumns.contains("block_breaks")) {
+                stmt.executeUpdate("ALTER TABLE players ADD COLUMN block_breaks INTEGER NOT NULL DEFAULT 0;");
+            }
+
+            if (!existingColumns.contains("block_placed")) {
+                stmt.executeUpdate("ALTER TABLE players ADD COLUMN block_placed INTEGER NOT NULL DEFAULT 0;");
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Ошибка при проверке или добавлении столбцов в таблицу players: " + e.getMessage(), e);
+        }
+    }
+
 
     // Users
     public void addUserKill(String playerName) {
@@ -178,6 +215,70 @@ public class DatabaseManager {
             throw new RuntimeException(e);
         }
     }
+
+    public void addMobKill(String playerName) {
+        String sql = "UPDATE players SET mob_kills = mob_kills + 1 WHERE name = ?;";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, playerName);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void addBlockBreak(String playerName) {
+        String sql = "UPDATE players SET block_breaks = block_breaks + 1 WHERE name = ?;";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, playerName);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void addBlockPlace(String playerName) {
+        String sql = "UPDATE players SET block_placed = block_placed + 1 WHERE name = ?;";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, playerName);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public int getClanMobKills(String clanName) {
+        String sql = "SELECT SUM(mob_kills) FROM players WHERE clan_id = (SELECT id FROM clans WHERE name = ?)";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, clanName);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next() ? rs.getInt(1) : 0;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public int getClanBlocksBroken(String clanName) {
+        String sql = "SELECT SUM(block_breaks) FROM players WHERE clan_id = (SELECT id FROM clans WHERE name = ?)";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, clanName);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next() ? rs.getInt(1) : 0;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public int getClanBlocksPlaced(String clanName) {
+        String sql = "SELECT SUM(block_placed) FROM players WHERE clan_id = (SELECT id FROM clans WHERE name = ?)";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, clanName);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next() ? rs.getInt(1) : 0;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
 
     public int getUserKills(String playerName) {
         String sql = "SELECT kills FROM players WHERE name = ?;";

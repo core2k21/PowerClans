@@ -1,12 +1,11 @@
 package me.katze.powerclans;
 
-import co.aikar.commands.MessageType;
 import co.aikar.commands.PaperCommandManager;
 import me.katze.powerclans.command.*;
 import me.katze.powerclans.listeners.ChestListener;
 import me.katze.powerclans.listeners.DamageListener;
 import me.katze.powerclans.listeners.InventoryListener;
-import me.katze.powerclans.listeners.KillListener;
+import me.katze.powerclans.listeners.LevelListener;
 import me.katze.powerclans.manager.DatabaseManager;
 import me.katze.powerclans.manager.InventoryManager;
 import me.katze.powerclans.manager.LevelManager;
@@ -20,7 +19,6 @@ import net.milkbowl.vault.economy.Economy;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.World;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.RegisteredServiceProvider;
@@ -92,6 +90,7 @@ public final class PowerClans extends JavaPlugin {
         databaseManager = new DatabaseManager();
         databaseManager.connect();
         databaseManager.createTable();
+        databaseManager.updateColumns();
 
         logManager = new LogManager();
 
@@ -150,7 +149,7 @@ public final class PowerClans extends JavaPlugin {
     }
 
     public void loadListeners() {
-        getServer().getPluginManager().registerEvents(new KillListener(), this);
+        getServer().getPluginManager().registerEvents(new LevelListener(), this);
         getServer().getPluginManager().registerEvents(new DamageListener(), this);
         getServer().getPluginManager().registerEvents(new ChestListener(), this);
         getServer().getPluginManager().registerEvents(new InventoryListener(), this);

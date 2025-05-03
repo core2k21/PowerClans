@@ -10,7 +10,7 @@ import org.bukkit.entity.Player;
 @CommandAlias("clan|clans|powerclans")
 public class ClanBase extends BaseCommand {
 
-    @Subcommand("base")
+    @Subcommand("base|home")
     @CommandPermission("powerclans.base")
     public void onBase(CommandSender sender) {
         if (!(sender instanceof Player)) return;

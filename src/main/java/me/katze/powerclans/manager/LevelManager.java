@@ -3,6 +3,7 @@ package me.katze.powerclans.manager;
 import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.Material;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -13,26 +14,33 @@ import java.util.Map;
 
 public class LevelManager {
     public int getClanLevel(String clan) {
-        int kills = PowerClans.getInstance().getDatabase().getClanKills(clan);
+        if (clan == null) return 1;
 
-        if (kills == 0) {
-            return 1;
-        }
+        PowerClans plugin = PowerClans.getInstance();
+        DatabaseManager db = plugin.getDatabase();
+        FileConfiguration config = plugin.getConfig();
 
-        int add_kills = PowerClans.getInstance().getConfig().getInt("settings.levels.add-kill");
-        int level_points = PowerClans.getInstance().getConfig().getInt("settings.levels.level-points");
+        int kills = db.getClanKills(clan);
+        int mobKills = db.getClanMobKills(clan);
+        int blockBreaks = db.getClanBlocksBroken(clan);
+        int blockPlaced = db.getClanBlocksPlaced(clan);
 
-        int total_points = kills * add_kills;
+        int addKill = config.getInt("settings.levels.add-kill");
+        int addMobKill = config.getInt("settings.levels.add-mob-kill");
+        int addBreak = config.getInt("settings.levels.add-block-break");
+        int addPlace = config.getInt("settings.levels.add-block-place");
+        int levelPoints = config.getInt("settings.levels.level-points");
+        int maxLevel = 25;
 
-        int level = (total_points / level_points) + 1;
-        int max_level = 25;
+        int totalPoints = (kills * addKill) +
+                (mobKills * addMobKill) +
+                (blockBreaks * addBreak) +
+                (blockPlaced * addPlace);
 
-        if (level > max_level) {
-            return max_level;
-        }
-
-        return level;
+        int level = (totalPoints / levelPoints) + 1;
+        return Math.min(level, maxLevel);
     }
+
 
     public List<String> getClansLevel() {
         List<String> clans = PowerClans.getInstance().getDatabaseManager().getClans();

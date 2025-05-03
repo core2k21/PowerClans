@@ -12,7 +12,7 @@ import org.bukkit.entity.Player;
 @CommandAlias("clan|clans|powerclans")
 public class ClanDelBase extends BaseCommand {
 
-    @Subcommand("delbase")
+    @Subcommand("delbase|delhome")
     @CommandPermission("powerclans.delbase")
     public void onDelBase(CommandSender sender) {
         if (!(sender instanceof Player))

@@ -11,7 +11,7 @@ import org.bukkit.entity.Player;
 @CommandAlias("clan|clans|powerclans")
 public class ClanSetBase extends BaseCommand {
 
-    @Subcommand("setbase")
+    @Subcommand("setbase|sethome")
     @CommandPermission("powerclans.setbase")
     public void onSetBase(CommandSender sender) {
         if (!(sender instanceof Player))

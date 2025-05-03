@@ -6,7 +6,7 @@
 
     <groupId>me.katze</groupId>
     <artifactId>PowerClans</artifactId>
-    <version>0.8.3</version>
+    <version>0.9</version>
     <packaging>jar</packaging>
 
     <name>PowerClans</name>
