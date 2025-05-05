@@ -141,6 +141,9 @@ public class MembersInventory extends AbstractInventory {
                         String finalRank = rank;
                         long kills = PowerClans.getInstance().getDatabase().getUserKills(currentPlayerName);
                         long deaths = PowerClans.getInstance().getDatabase().getUserDeaths(currentPlayerName);
+                        long block_breaks = PowerClans.getInstance().getDatabase().getUserBlockBreaks(currentPlayerName);
+                        long block_placed = PowerClans.getInstance().getDatabase().getUserBlockPlaced(currentPlayerName);
+                        long mob_kills = PowerClans.getInstance().getDatabase().getUserMobKills(currentPlayerName);
 
                         ItemStack pInfoItemStack = new ItemStack(Material.valueOf(config.getString("menus.members.items.player.type").toUpperCase()));
                         ItemMeta pInfoItemMeta = pInfoItemStack.getItemMeta();
@@ -150,6 +153,9 @@ public class MembersInventory extends AbstractInventory {
                                 .map(s -> StringUtility.getMessage(s)
                                         .replace("{rank}", finalRank)
                                         .replace("{kills}", String.valueOf(kills))
+                                        .replace("{breaks_blocks}", String.valueOf(block_breaks))
+                                        .replace("{placed_blocks}", String.valueOf(block_placed))
+                                        .replace("{mob_kills}", String.valueOf(mob_kills))
                                         .replace("{death}", String.valueOf(deaths)))
                                 .collect(Collectors.toList()));
                         pInfoItemStack.setItemMeta(pInfoItemMeta);

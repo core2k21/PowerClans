@@ -21,10 +21,16 @@ public class ClanChat extends BaseCommand {
     @Subcommand("chat")
     @CommandPermission("powerclans.chat")
     public void onChat(CommandSender sender, String message) {
-        if (!(sender instanceof Player))
+        if (!(sender instanceof Player)) {
             return;
-        Player player = (Player) sender;
+        }
 
+        Player player = ((Player) sender).getPlayer();
+
+        handleChat(player, message);
+    }
+
+    public static void handleChat(Player player, String message) {
         long currentTime = System.currentTimeMillis();
         long cooldownTime = PowerClans.getInstance().getConfig().getInt("settings.clan-chat.cooldown") * 1000L;
 
@@ -91,5 +97,4 @@ public class ClanChat extends BaseCommand {
 
         cooldownMap.put(player.getName(), currentTime);
     }
-
 }

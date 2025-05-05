@@ -57,6 +57,12 @@ public class ClanInfo extends BaseCommand {
         List members = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
         String owner = PowerClans.getInstance().getDatabase().getClanOwner(clanName);
 
+        long block_breaks = PowerClans.getInstance().getDatabase().getClanBlocksBroken(clanName);
+        long block_placed = PowerClans.getInstance().getDatabase().getClanBlocksPlaced(clanName);
+        long mob_kills = PowerClans.getInstance().getDatabase().getClanMobKills(clanName);
+        int chest_slots = PowerClans.getInstance().getLevelManager().getAvailableChestSlots(clanName);
+        double balance_multiplying = PowerClans.getInstance().getLevelManager().getMultiplyingPercent(clanName);
+
         for (String string : PowerClans.getInstance().getConfig().getStringList("messages.info")) {
             String replacedString = StringUtility.getMessage(string)
                     .replace("{clan}", clanName)
@@ -69,6 +75,11 @@ public class ClanInfo extends BaseCommand {
                     .replace("{members}", String.join(", ", members))
                     .replace("{kills}", String.valueOf(kills))
                     .replace("{deaths}", String.valueOf(deaths))
+                    .replace("{breaks_blocks}", String.valueOf(block_breaks))
+                    .replace("{placed_blocks}", String.valueOf(block_placed))
+                    .replace("{mob_kills}", String.valueOf(mob_kills))
+                    .replace("{chest_slots}", String.valueOf(chest_slots))
+                    .replace("{balance_multiplying}", String.valueOf(balance_multiplying))
                     .replace("{owner}", owner);
             player.sendMessage(replacedString);
         }

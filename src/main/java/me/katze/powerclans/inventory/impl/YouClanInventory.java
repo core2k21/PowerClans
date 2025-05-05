@@ -60,6 +60,14 @@ public class YouClanInventory extends AbstractInventory {
                 )
         );
 
+        int level = PowerClans.getInstance().getLevelManager().getClanLevel(userClan);
+        int max_balance = PowerClans.getInstance().getLevelManager().getMaxBalance(level);
+        long block_breaks = PowerClans.getInstance().getDatabase().getClanBlocksBroken(userClan);
+        long block_placed = PowerClans.getInstance().getDatabase().getClanBlocksPlaced(userClan);
+        long mob_kills = PowerClans.getInstance().getDatabase().getClanMobKills(userClan);
+        int chest_slots = PowerClans.getInstance().getLevelManager().getAvailableChestSlots(userClan);
+        double balance_multiplying = PowerClans.getInstance().getLevelManager().getMultiplyingPercent(userClan);
+
         infoItemMeta.setLore(config.getStringList("menus.you-clan.items.info.lore")
                 .stream()
                 .map(s -> StringUtility.getMessage(s)
@@ -68,7 +76,14 @@ public class YouClanInventory extends AbstractInventory {
                         .replace("{clan_members}", PowerClans.getInstance().getDatabase().getClanMembers(userClan).toString())
                         .replace("{clan_kills}", String.valueOf(PowerClans.getInstance().getDatabase().getClanKills(userClan)))
                         .replace("{clan_deaths}", String.valueOf(PowerClans.getInstance().getDatabase().getClanDeaths(userClan)))
-                        .replace("{clan_level}", String.valueOf(PowerClans.getInstance().getLevelManager().getClanLevel(userClan))))
+                        .replace("{clan_balance}", String.valueOf(PowerClans.getInstance().getDatabase().getClanBalance(userClan)))
+                        .replace("{clan_balance_max}", String.valueOf(max_balance))
+                        .replace("{breaks_blocks}", String.valueOf(block_breaks))
+                        .replace("{placed_blocks}", String.valueOf(block_placed))
+                        .replace("{mob_kills}", String.valueOf(mob_kills))
+                        .replace("{chest_slots}", String.valueOf(chest_slots))
+                        .replace("{balance_multiplying}", String.valueOf(balance_multiplying))
+                        .replace("{clan_level}", String.valueOf(level)))
                 .collect(Collectors.toList()));
         infoItemStack.setItemMeta(infoItemMeta);
 

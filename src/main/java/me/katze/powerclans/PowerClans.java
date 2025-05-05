@@ -1,18 +1,18 @@
 package me.katze.powerclans;
 
 import co.aikar.commands.PaperCommandManager;
+import com.github.retrooper.packetevents.PacketEvents;
 import me.katze.powerclans.command.*;
-import me.katze.powerclans.listeners.ChestListener;
-import me.katze.powerclans.listeners.DamageListener;
-import me.katze.powerclans.listeners.InventoryListener;
-import me.katze.powerclans.listeners.LevelListener;
+import me.katze.powerclans.listeners.*;
 import me.katze.powerclans.manager.DatabaseManager;
 import me.katze.powerclans.manager.InventoryManager;
 import me.katze.powerclans.manager.LevelManager;
 import me.katze.powerclans.manager.LogManager;
+import me.katze.powerclans.packet.EntityEquipmentPacket;
 import me.katze.powerclans.task.InviteClearTask;
 import me.katze.powerclans.task.MultiplyingTask;
 import me.katze.powerclans.task.cache.ClanCacheTask;
+import me.katze.powerclans.task.cache.GlowCacheTask;
 import me.katze.powerclans.task.cache.PvPCacheTask;
 import me.katze.powerclans.utility.PlaceholderHook;
 import net.milkbowl.vault.economy.Economy;
@@ -59,6 +59,22 @@ public final class PowerClans extends JavaPlugin {
     public List<Material> BLOCKED_ITEMS = new ArrayList<>();
     public List<String> DISABLED_WORLDS = new ArrayList<>();
 
+    public boolean ENABLED_CLAN_GLOW;
+
+    @Override
+    public void onLoad() {
+        if (getServer().getPluginManager().getPlugin("packetevents") == null) {
+            getLogger().severe("Для поддержки подсветки тиммейтов клана установите плагин PacketEvents!");
+
+            ENABLED_CLAN_GLOW = false;
+        } else {
+            LOGGER.info("Hooking PacketEvents...");
+
+            ENABLED_CLAN_GLOW = true;
+
+            PacketEvents.getAPI().getEventManager().registerListener(new EntityEquipmentPacket());
+        }
+    }
 
     @Override
     public void onEnable() {
@@ -67,8 +83,9 @@ public final class PowerClans extends JavaPlugin {
         LOGGER.info("|_) _     _  __/   |  _ __  _ ");
         LOGGER.info("|  (_)\\^/(/_ | \\__ | (_|| |_> ");
         LOGGER.info("*");
-        LOGGER.info("Мой tg: https://t.me/core2k21");
-        LOGGER.info("Мой канал: https://t.me/tik_boost");
+        LOGGER.info("Мой тг: https://t.me/core2k21");
+        LOGGER.info("Telegram канал: https://t.me/tik_boost");
+        LOGGER.info("Discord сервер: https://discord.gg/34jJwefxzq");
         LOGGER.info("*");
         if (!setupEconomy()) {
             getLogger().severe("Установте плагин EssentialsX, CMI, или PlayerPoints. Чтобы плагин мог взаемодействовать с экономикой.");
@@ -153,6 +170,7 @@ public final class PowerClans extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new DamageListener(), this);
         getServer().getPluginManager().registerEvents(new ChestListener(), this);
         getServer().getPluginManager().registerEvents(new InventoryListener(), this);
+        getServer().getPluginManager().registerEvents(new ChatListener(), this);
     }
 
     public void loadConfig() {
@@ -191,6 +209,10 @@ public final class PowerClans extends JavaPlugin {
             }
         }
 
+        if (ENABLED_CLAN_GLOW) {
+            ENABLED_CLAN_GLOW = getConfig().getBoolean("settings.glow-teammates.enabled");
+        }
+
         DISABLED_WORLDS = getConfig().getStringList("settings.disabled-worlds");
     }
 
@@ -207,6 +229,8 @@ public final class PowerClans extends JavaPlugin {
                 10 * 20);
         new ClanCacheTask().runTaskTimerAsynchronously(this, 0L,
                 10 * 20);
+        new GlowCacheTask().runTaskTimerAsynchronously(this, 0L,
+                10 * 20);
     }
 
     public static PowerClans getInstance() {
@@ -219,9 +243,11 @@ public final class PowerClans extends JavaPlugin {
 
     private boolean setupEconomy() {
         if (getServer().getPluginManager().getPlugin("Vault") == null) {
-            LOGGER.info("Hooking Vault...");
             return false;
         }
+
+        LOGGER.info("Hooking Vault...");
+
         RegisteredServiceProvider<Economy> rsp = getServer().getServicesManager().getRegistration(Economy.class);
         if (rsp == null) {
             return false;

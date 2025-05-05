@@ -4,6 +4,7 @@
 # НАСТРОЙКИ
 #
 settings:
+  # Цена создания клана
   clan-cost: 100
   # Миры в которых - Уровень клана не будет прокачиваться и защита от пвп не будет работать
   disabled-worlds:
@@ -15,14 +16,18 @@ settings:
   # Стандартные значения при создании клана
   default:
     pvp: false
+  # Настройка имени клана
   clan-name:
     min: 4
     max: 16
     bad-words:
       - "Admins"
       - "Fuck"
+  # Настройка кланового чата
   clan-chat:
     enabled: true
+    # Разрешает писать в клановый чат используя символ. Если пусто - отключено.
+    symbol: ""
     cooldown: 3
     bad-words:
       - "Fuck"
@@ -48,59 +53,82 @@ settings:
       - "BARRIER"
   levels:
     # Сколько нужно очков до одного уровня
-    level-points: 6
+    level-points: 20
 
     # Количество очков которые дает за какое-то действие
     # Если вы хотите чтобы за что-то не давали уровень - установите 0
-    add-kill: 2
+    add-kill: 4
     add-mob-kill: 1
     add-block-break: 1
     add-block-place: 1
 
     # настройка уровней
     level-1:
+      # Максимальное количество участников в клане
       max-members: 4
+      # Процент умножения кланового баланса (настроить - settings.bank.multiplying)
       multiplying-percent: 0.2
+      # Максимальный баланс клана
       max-balance: 2000
+      # Количество доступных рядов кланового сундука
       chest-rows: 1
+      # Доступный цвет префикса
       prefix-color: "&7"
+      # Доступный цвет брони для тиммейтов
+      # Используйте - BLUE, GREEN, PINK, PURPLE, RED, YELLOW
+      glow-color: "BLUE"
     level-5:
       max-members: 6
       multiplying-percent: 0.2
       max-balance: 2000
       chest-rows: 2
       prefix-color: "&a"
+      glow-color: "GREEN"
     level-10:
       max-members: 8
       multiplying-percent: 0.2
       max-balance: 2000
       chest-rows: 3
       prefix-color: "&b"
+      glow-color: "PINK"
     level-15:
       max-members: 10
       multiplying-percent: 0.2
       max-balance: 2000
       chest-rows: 4
       prefix-color: "&9"
+      glow-color: "PURPLE"
     level-20:
       max-members: 12
       multiplying-percent: 0.2
       max-balance: 2000
       chest-rows: 5
       prefix-color: "&c"
+      glow-color: "YELLOW"
     level-25:
       max-members: 14
       multiplying-percent: 0.2
       max-balance: 2000
       chest-rows: 6
       prefix-color: "&6"
+      glow-color: "RED"
+  # Плаесхолдеры плагина
   placeholders:
+    # Если клан не будет найден, будет возвращего данное значение
     not-found: "&7Нету"
+
+  # Подсветка своих игроков в клане
+  # !!! Для работы необходим PacketEvents !!!
+  glow-teammates:
+    enabled: true
+
+  # Ранги кланов
   ranks:
     player:
       prefix: "§x§8§6§8§D§9§1Учасник"
     zam:
       prefix: "§x§5§A§8§3§F§FЗаместитель"
+      # Что может делать заместитель?
       permissions:
         invite: true
         kick: true
@@ -117,6 +145,38 @@ menus:
   # Чтобы отключить все меню установите false и заберите право на команду clan.menu, clan.members
   use-menus: true
   # Примечание, чтобы отключить какой либо предмет можно задать ему слот -1
+  glow:
+    title: "Подсветка участников"
+    size: 27
+    items:
+      back:
+        title: "&cНазад"
+        slot: 26
+        type: BARRIER
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы вернуться назад"
+          - "&r"
+      reset:
+        title: "&7Убрать подсветку"
+        slot: 16
+        type: light_gray_wool
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы убрать броню"
+          - "&r"
+      color:
+        title: "&fЦвет: {color}"
+        slots:
+          - "10-15"
+        lore-available:
+          - "&r"
+          - "&7Нажмите, чтобы установить"
+          - "&r"
+        lore-unavailable:
+          - "&r"
+          - "&cНедоступно!"
+          - "&r"
   members:
     title: "Список участников"
     size: 54
@@ -151,6 +211,7 @@ menus:
         slots:
           - "0-45"
         type: player_head
+        # Также доступно: {breaks_blocks} {placed_blocks} {mob_kills}
         lore:
           - "&r"
           - "&fРоль: {rank}"
@@ -210,6 +271,7 @@ menus:
           - "&fУбийств: &a{clan_kills}🗡"
           - "&fСмертей: &c{clan_deaths}☠"
           - "&fУровень: &d{clan_level}☠"
+          - "&fБаланс: &a{clan_balance}&7/&a{clan_balance_max}$"
           - "&r"
       chest:
         title: "&eКлановый сундук"
@@ -399,6 +461,7 @@ messages:
   withdraw: "&fВы успешно сняли §x§0§0§A§4§F§B{money} &fкоинов с банки клана."
 
   # /clan info
+  # Также доступно: {breaks_blocks} {placed_blocks} {mob_kills} {chest_slots} {balance_multiplying}
   info:
     - "&r"
     - "§x§0§0§A§4§F§BPowerClans: &fИнформация о клане §x§0§0§A§4§F§B{clan}"
@@ -412,6 +475,7 @@ messages:
     - "&r"
 
   # /clan member
+  # Также доступно: {breaks_blocks} {placed_blocks} {mob_kills}
   member:
     - "&r"
     - "§x§0§0§A§4§F§BPowerClans: &fИнформация о игроке §x§0§0§A§4§F§B{player}"

@@ -23,6 +23,7 @@ public class DatabaseManager {
 
     public Map<String, Boolean> pvpCacheMap = new HashMap<>();
     public Map<String, String> clanCacheMap = new HashMap<>();
+    public Map<String, String> glowColorCacheMap = new HashMap<>();
 
     public void connect() {
         try {
@@ -91,6 +92,7 @@ public class DatabaseManager {
                 + "kills INTEGER NOT NULL DEFAULT 0, "
                 + "deaths INTEGER NOT NULL DEFAULT 0, "
                 + "pvp BOOLEAN NOT NULL DEFAULT 1, "
+                + "glow_color TEXT, "
                 + "balance INTEGER NOT NULL DEFAULT 0"
                 + ");";
 
@@ -141,28 +143,38 @@ public class DatabaseManager {
 
     public void updateColumns() {
         try (Statement stmt = connection.createStatement()) {
-            // for version 0.8.3 -> 0.9
-            ResultSet rs = stmt.executeQuery("PRAGMA table_info(players);");
-
-            Set<String> existingColumns = new HashSet<>();
-            while (rs.next()) {
-                existingColumns.add(rs.getString("name"));
+            // Проверка таблицы players
+            ResultSet rsPlayers = stmt.executeQuery("PRAGMA table_info(players);");
+            Set<String> existingPlayerColumns = new HashSet<>();
+            while (rsPlayers.next()) {
+                existingPlayerColumns.add(rsPlayers.getString("name"));
             }
 
-            if (!existingColumns.contains("mob_kills")) {
+            if (!existingPlayerColumns.contains("mob_kills")) {
                 stmt.executeUpdate("ALTER TABLE players ADD COLUMN mob_kills INTEGER NOT NULL DEFAULT 0;");
             }
 
-            if (!existingColumns.contains("block_breaks")) {
+            if (!existingPlayerColumns.contains("block_breaks")) {
                 stmt.executeUpdate("ALTER TABLE players ADD COLUMN block_breaks INTEGER NOT NULL DEFAULT 0;");
             }
 
-            if (!existingColumns.contains("block_placed")) {
+            if (!existingPlayerColumns.contains("block_placed")) {
                 stmt.executeUpdate("ALTER TABLE players ADD COLUMN block_placed INTEGER NOT NULL DEFAULT 0;");
             }
 
+            // Проверка таблицы clans
+            ResultSet rsClans = stmt.executeQuery("PRAGMA table_info(clans);");
+            Set<String> existingClanColumns = new HashSet<>();
+            while (rsClans.next()) {
+                existingClanColumns.add(rsClans.getString("name"));
+            }
+
+            if (!existingClanColumns.contains("glow_color")) {
+                stmt.executeUpdate("ALTER TABLE clans ADD COLUMN glow_color TEXT;");
+            }
+
         } catch (SQLException e) {
-            throw new RuntimeException("Ошибка при проверке или добавлении столбцов в таблицу players: " + e.getMessage(), e);
+            throw new RuntimeException("Ошибка при проверке или добавлении столбцов в таблицы: " + e.getMessage(), e);
         }
     }
 
@@ -506,6 +518,86 @@ public class DatabaseManager {
         }
 
         return false;
+    }
+
+    public int getUserMobKills(String playerName) {
+        String sql = "SELECT mob_kills FROM players WHERE name = ?;";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, playerName);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next() ? rs.getInt("mob_kills") : 0;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void setGlowColor(String clanName, String color) {
+        String sql = "UPDATE clans SET glow_color = ? WHERE name = ?;";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, color);
+            stmt.setString(2, clanName);
+            stmt.executeUpdate();
+            glowColorCacheMap.put(clanName, color);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public String getGlowColor(String clanName) {
+        if (glowColorCacheMap.containsKey(clanName)) {
+            return glowColorCacheMap.get(clanName);
+        }
+
+        String sql = "SELECT glow_color FROM clans WHERE name = ?;";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, clanName);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                String color = rs.getString("glow_color");
+                glowColorCacheMap.put(clanName, color);
+                return color;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return null;
+    }
+
+    public String getForceGlowColor(String clanName) {
+        String sql = "SELECT glow_color FROM clans WHERE name = ?;";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, clanName);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return rs.getString("glow_color");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return null;
+    }
+
+
+    public int getUserBlockBreaks(String playerName) {
+        String sql = "SELECT block_breaks FROM players WHERE name = ?;";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, playerName);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next() ? rs.getInt("block_breaks") : 0;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public int getUserBlockPlaced(String playerName) {
+        String sql = "SELECT block_placed FROM players WHERE name = ?;";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, playerName);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next() ? rs.getInt("block_placed") : 0;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public boolean getPvp(String clanName) {

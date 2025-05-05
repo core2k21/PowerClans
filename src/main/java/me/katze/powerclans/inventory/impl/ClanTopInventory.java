@@ -178,6 +178,12 @@ public class ClanTopInventory extends AbstractInventory {
                         int level = PowerClans.getInstance().getLevelManager().getClanLevel(currentClan);
                         String owner = PowerClans.getInstance().getDatabase().getClanOwner(currentClan);
 
+                        long block_breaks = PowerClans.getInstance().getDatabase().getClanBlocksBroken(currentClan);
+                        long block_placed = PowerClans.getInstance().getDatabase().getClanBlocksPlaced(currentClan);
+                        long mob_kills = PowerClans.getInstance().getDatabase().getClanMobKills(currentClan);
+                        int chest_slots = PowerClans.getInstance().getLevelManager().getAvailableChestSlots(currentClan);
+                        double balance_multiplying = PowerClans.getInstance().getLevelManager().getMultiplyingPercent(currentClan);
+
                         // Логика создания предмета
                         ItemStack pInfoItemStack = new ItemStack(Material.valueOf(config.getString("menus.clan-top.items.item.type").toUpperCase()));
                         ItemMeta pInfoItemMeta = pInfoItemStack.getItemMeta();
@@ -187,6 +193,11 @@ public class ClanTopInventory extends AbstractInventory {
                                 .replace("{clan_kills}", String.valueOf(kills))
                                 .replace("{clan_deaths}", String.valueOf(deaths))
                                 .replace("{clan_level}", String.valueOf(level))
+                                .replace("{breaks_blocks}", String.valueOf(block_breaks))
+                                .replace("{placed_blocks}", String.valueOf(block_placed))
+                                .replace("{mob_kills}", String.valueOf(mob_kills))
+                                .replace("{chest_slots}", String.valueOf(chest_slots))
+                                .replace("{balance_multiplying}", String.valueOf(balance_multiplying))
                                 .replace("{clan_owner}", owner));
 
                         pInfoItemMeta.setLore(config.getStringList("menus.clan-top.items.item.lore")
@@ -197,6 +208,11 @@ public class ClanTopInventory extends AbstractInventory {
                                         .replace("{clan_kills}", String.valueOf(kills))
                                         .replace("{clan_deaths}", String.valueOf(deaths))
                                         .replace("{clan_level}", String.valueOf(level))
+                                        .replace("{breaks_blocks}", String.valueOf(block_breaks))
+                                        .replace("{placed_blocks}", String.valueOf(block_placed))
+                                        .replace("{mob_kills}", String.valueOf(mob_kills))
+                                        .replace("{chest_slots}", String.valueOf(chest_slots))
+                                        .replace("{balance_multiplying}", String.valueOf(balance_multiplying))
                                         .replace("{clan_owner}", owner)).collect(Collectors.toList()));
                         pInfoItemStack.setItemMeta(pInfoItemMeta);
 

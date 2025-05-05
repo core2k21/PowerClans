@@ -33,11 +33,17 @@ public class ClanMember extends BaseCommand {
 
         int userDeaths = PowerClans.getInstance().getDatabase().getUserDeaths(user);
         int userKills = PowerClans.getInstance().getDatabase().getUserKills(user);
+        long block_breaks = PowerClans.getInstance().getDatabase().getUserBlockBreaks(user);
+        long block_placed = PowerClans.getInstance().getDatabase().getUserBlockPlaced(user);
+        long mob_kills = PowerClans.getInstance().getDatabase().getUserMobKills(user);
 
         for (String string : PowerClans.getInstance().getConfig().getStringList("messages.member")) {
             String replacedString = StringUtility.getMessage(string)
                     .replace("{clan}", userClan)
                     .replace("{player}", user)
+                    .replace("{breaks_blocks}", String.valueOf(block_breaks))
+                    .replace("{placed_blocks}", String.valueOf(block_placed))
+                    .replace("{mob_kills}", String.valueOf(mob_kills))
                     .replace("{kills}", String.valueOf(userKills))
                     .replace("{deaths}", String.valueOf(userDeaths));
             player.sendMessage(replacedString);

@@ -97,6 +97,34 @@ public class LevelManager {
 
     }
 
+    public int getAvailableChestSlots(String clanName) {
+        int clanLevel = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
+
+        int level1 = PowerClans.getInstance().getConfig().getInt("settings.levels.level-1.chest-rows");
+        int level5 = PowerClans.getInstance().getConfig().getInt("settings.levels.level-5.chest-rows");
+        int level10 = PowerClans.getInstance().getConfig().getInt("settings.levels.level-10.chest-rows");
+        int level15 = PowerClans.getInstance().getConfig().getInt("settings.levels.level-15.chest-rows");
+        int level20 = PowerClans.getInstance().getConfig().getInt("settings.levels.level-20.chest-rows");
+        int level25 = PowerClans.getInstance().getConfig().getInt("settings.levels.level-25.chest-rows");
+
+        int rowsToKeep;
+        if (clanLevel >= 25) {
+            rowsToKeep = level25;
+        } else if (clanLevel >= 20) {
+            rowsToKeep = level20;
+        } else if (clanLevel >= 15) {
+            rowsToKeep = level15;
+        } else if (clanLevel >= 10) {
+            rowsToKeep = level10;
+        } else if (clanLevel >= 5) {
+            rowsToKeep = level5;
+        } else {
+            rowsToKeep = level1;
+        }
+
+        return rowsToKeep * 9;
+    }
+
     public String getClanColor(String clanName) {
         if (PowerClans.getInstance().getConfig().getBoolean("settings.bank.multiplying.enabled")) {
             int clanLevel = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);

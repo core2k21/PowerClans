@@ -3,6 +3,7 @@ package me.katze.powerclans.listeners;
 import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
@@ -44,6 +45,11 @@ public class LevelListener implements Listener {
     @EventHandler
     public void onBlockBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
+
+        if (player.getGameMode() != GameMode.SURVIVAL) {
+            return;
+        }
+
         if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) != null) {
             handleLevelUP(player, event);
         }
@@ -52,6 +58,11 @@ public class LevelListener implements Listener {
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent event) {
         Player player = event.getPlayer();
+
+        if (player.getGameMode() != GameMode.SURVIVAL) {
+            return;
+        }
+
         if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) != null) {
             handleLevelUP(player, event);
         }
