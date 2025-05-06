@@ -39,9 +39,15 @@ public class LevelManager {
                 (blockPlaced * addPlace);
 
         int level = (totalPoints / levelPoints) + 1;
-        return Math.min(level, maxLevel);
-    }
 
+        int result = Math.min(level, maxLevel);
+
+        if (result == 0) {
+            return 1;
+        } else {
+            return result;
+        }
+    }
 
     public List<String> getClansLevel() {
         List<String> clans = PowerClans.getInstance().getDatabaseManager().getClans();
@@ -294,7 +300,7 @@ public class LevelManager {
         int level = getClanLevel(clan);
         FileConfiguration config = PowerClans.getInstance().getConfig();
 
-        for (int i = 1; i <= level; i += 5) {
+        for (int i = 1; i <= level; i++) {
             String path = "settings.levels.level-" + i + ".glow-color";
             if (!config.contains(path)) continue;
 
@@ -303,5 +309,63 @@ public class LevelManager {
         }
 
         return false;
+    }
+
+    public List<String> getAvailablePrefixColors() {
+        FileConfiguration config = PowerClans.getInstance().getConfig();
+        List<String> colors = new ArrayList<>();
+
+        for (int i = 1; i <= 25; i++) {
+            String path = "settings.levels.level-" + i + ".prefix-color";
+            if (!config.contains(path)) continue;
+
+            String color = config.getString(path);
+            if (color != null && !colors.contains(color)) {
+                colors.add(color);
+            }
+        }
+
+        return colors;
+    }
+
+    public String expandColorCode(String code) {
+        switch (code.toLowerCase()) {
+            case "&0":
+                return "&0Black";
+            case "&1":
+                return "&1Dark Blue";
+            case "&2":
+                return "&2Dark Green";
+            case "&3":
+                return "&3Dark Aqua";
+            case "&4":
+                return "&4Dark Red";
+            case "&5":
+                return "&5Dark Purple";
+            case "&6":
+                return "&6Gold";
+            case "&7":
+                return "&7Gray";
+            case "&8":
+                return "&8Dark Gray";
+            case "&9":
+                return "&9Blue";
+            case "&a":
+                return "&aGreen";
+            case "&b":
+                return "&bAqua";
+            case "&c":
+                return "&cRed";
+            case "&d":
+                return "&dLight Purple";
+            case "&e":
+                return "&eYellow";
+            case "&f":
+                return "&fWhite";
+            case "&r":
+                return "&rReset";
+            default:
+                return code;
+        }
     }
 }

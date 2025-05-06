@@ -6,6 +6,7 @@ import co.aikar.commands.annotation.CommandCompletion;
 import co.aikar.commands.annotation.CommandPermission;
 import co.aikar.commands.annotation.Subcommand;
 import me.katze.powerclans.PowerClans;
+import me.katze.powerclans.utility.ArmorUtility;
 import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -13,7 +14,7 @@ import org.bukkit.entity.Player;
 @CommandAlias("clan|clans|powerclans")
 public class ClanSetGlow extends BaseCommand {
 
-    @CommandCompletion("NONE|ОТКЛЮЧИТЬ|RESET|BLUE|GREEN|PINK|PURPLE|RED|YELLOW")
+    @CommandCompletion("none|отключить|reset|blue|green|pink|purple|red|yellow")
     @Subcommand("setglow")
     @CommandPermission("powerclans.setglow")
     public void onSetGlow(CommandSender sender, String color) {
@@ -52,9 +53,7 @@ public class ClanSetGlow extends BaseCommand {
                 PowerClans.getInstance().getDatabase().setGlowColor(clanName, "none");
 
                 player.sendMessage(StringUtility.getMessage(
-                        PowerClans.getInstance().getConfig().getString("messages.set-glow-well")
-                                .replace("{color}", color)
-                ));
+                        PowerClans.getInstance().getConfig().getString("messages.set-glow-removed")));
                 return;
             }
 
@@ -63,7 +62,7 @@ public class ClanSetGlow extends BaseCommand {
 
                 player.sendMessage(StringUtility.getMessage(
                         PowerClans.getInstance().getConfig().getString("messages.set-glow-well")
-                                .replace("{color}", color)
+                                .replace("{color}", ArmorUtility.getColorByName(color) + color)
                 ));
             } else {
                 player.sendMessage(StringUtility.getMessage(

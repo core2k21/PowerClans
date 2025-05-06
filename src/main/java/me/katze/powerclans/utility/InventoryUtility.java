@@ -31,7 +31,6 @@ public class InventoryUtility {
             return null;
         }
     }
-
     public static void deserialize(Inventory inventory, String data) {
         if (data == null || data.isEmpty()) {
             inventory.clear();
@@ -43,16 +42,19 @@ public class InventoryUtility {
             BukkitObjectInputStream dataInput = new BukkitObjectInputStream(inputStream);
 
             int size = dataInput.readInt();
-
             inventory.clear();
+
             for (int i = 0; i < size; i++) {
                 ItemStack item = (ItemStack) dataInput.readObject();
-                inventory.setItem(i, item);
+
+                if (i < inventory.getSize()) {
+                    inventory.setItem(i, item);
+                }
             }
 
             dataInput.close();
         } catch (IOException | ClassNotFoundException e) {
-            LOGGER.severe(e.getMessage());
+            LOGGER.severe("Failed to deserialize inventory: " + e.getMessage());
         }
     }
 }

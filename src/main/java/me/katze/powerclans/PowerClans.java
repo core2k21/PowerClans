@@ -35,7 +35,6 @@ public final class PowerClans extends JavaPlugin {
 
     private static PowerClans instance;
     private static final Logger LOGGER = Logger.getLogger("PowerClans");
-    private FileConfiguration config;
 
     private int PLUGIN_ID = 23643;
 
@@ -94,7 +93,6 @@ public final class PowerClans extends JavaPlugin {
         }
 
         instance = this;
-        config = getConfig();
 
         loadMetrics();
         loadConfig();

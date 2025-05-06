@@ -1,6 +1,5 @@
 package me.katze.powerclans.utility;
 
-
 import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 import org.bukkit.Color;
 import org.bukkit.Material;

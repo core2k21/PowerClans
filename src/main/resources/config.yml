@@ -138,7 +138,7 @@ settings:
     not-found: "&7Нету"
 
   # Подсветка своих игроков в клане
-  # !!! Для работы необходим PacketEvents !!!
+  # !!! Для работы необходим PacketEvents (https://www.spigotmc.org/resources/packetevents-api.80279/)
   glow-teammates:
     enabled: true
 
@@ -512,3 +512,4 @@ messages:
   set-glow-not-found: "&cЦвет не найден"
   set-glow-need-level: "&cДанный цвет недоступен на вашем уровне"
   set-glow-well: "&fЦвет {color}&f, успешно установлен!"
+  set-glow-removed: "&cУчастники клана теперь не будут подсвечиваться"
