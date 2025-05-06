@@ -275,4 +275,19 @@ public class LevelManager {
             return level1;
         }
     }
+
+    public boolean canUseGlowColor(String clan, String color) {
+        int level = getClanLevel(clan);
+        FileConfiguration config = PowerClans.getInstance().getConfig();
+
+        for (int i = 1; i <= level; i += 5) {
+            String path = "settings.levels.level-" + i + ".glow-color";
+            if (!config.contains(path)) continue;
+
+            String allowedColor = config.getString(path, "").toUpperCase();
+            if (allowedColor.equalsIgnoreCase(color)) return true;
+        }
+
+        return false;
+    }
 }

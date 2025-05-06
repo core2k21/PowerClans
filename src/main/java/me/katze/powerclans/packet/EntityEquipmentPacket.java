@@ -67,6 +67,10 @@ public class EntityEquipmentPacket extends PacketListenerAbstract {
             Color receiverGlowColorBukkit = ArmorUtility.getColorByName(receiverGlowColor);
             //Color receiverGlowColorBukkit = Color.fromRGB(255, 0, 0);
 
+            if (receiverGlowColorBukkit == null) {
+                return;
+            }
+
             for (Equipment equipment : equipmentList) {
                 EquipmentSlot slot = equipment.getSlot();
 

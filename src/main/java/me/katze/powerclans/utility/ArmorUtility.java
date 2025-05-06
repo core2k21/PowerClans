@@ -17,7 +17,7 @@ public class ArmorUtility {
             case "YELLOW": return Color.fromRGB(255, 255, 0);
             case "PURPLE": return Color.fromRGB(128, 0, 128);
             case "PINK": return Color.fromRGB(255, 192, 203);
-            default: return Color.fromRGB(255, 0, 0);
+            default: return null;
         }
     }
 

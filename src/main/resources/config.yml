@@ -133,6 +133,7 @@ settings:
         invite: true
         kick: true
         pvp-change: true
+        set-glow: true
     owner:
       prefix: "§x§A§7§C§2§6§FСоздатель"
 
@@ -145,38 +146,6 @@ menus:
   # Чтобы отключить все меню установите false и заберите право на команду clan.menu, clan.members
   use-menus: true
   # Примечание, чтобы отключить какой либо предмет можно задать ему слот -1
-  glow:
-    title: "Подсветка участников"
-    size: 27
-    items:
-      back:
-        title: "&cНазад"
-        slot: 26
-        type: BARRIER
-        lore:
-          - "&r"
-          - "&7Нажмите, чтобы вернуться назад"
-          - "&r"
-      reset:
-        title: "&7Убрать подсветку"
-        slot: 16
-        type: light_gray_wool
-        lore:
-          - "&r"
-          - "&7Нажмите, чтобы убрать броню"
-          - "&r"
-      color:
-        title: "&fЦвет: {color}"
-        slots:
-          - "10-15"
-        lore-available:
-          - "&r"
-          - "&7Нажмите, чтобы установить"
-          - "&r"
-        lore-unavailable:
-          - "&r"
-          - "&cНедоступно!"
-          - "&r"
   members:
     title: "Список участников"
     size: 54
@@ -517,3 +486,7 @@ messages:
   set-leader-in-clan: "&cИгрок уже состоит в клане"
 
   delbase-well: "&aУспешно удалена точка базы клана!"
+
+  set-glow-not-found: "&cЦвет не найден"
+  set-glow-need-level: "&cДанный цвет недоступен на вашем уровне"
+  set-glow-well: "&fЦвет {color}&f, успешно установлен!"
