@@ -4,6 +4,7 @@ import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.utility.StringUtility;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -23,8 +24,6 @@ public class ClanAdmin extends BaseCommand {
     @Subcommand("admin")
     @CommandPermission("powerclans.admin")
     public void onAdmin(CommandSender sender, String arg1, @Optional String arg2, @Optional String arg3) {
-        Player player = (Player) sender;
-
         if (arg1.equalsIgnoreCase("reload")) {
             PowerClans.getInstance().saveDefaultConfig();
             PowerClans.getInstance().reloadConfig();
@@ -38,11 +37,7 @@ public class ClanAdmin extends BaseCommand {
         //        e.printStackTrace();
         //    }
 
-            if (player != null) {
-                player.sendMessage("Конфигурация перезагружена.");
-            } else {
-                PowerClans.getInstance().getLogger().info("Конфигурация перезагружена.");
-            }
+            sender.sendMessage("Конфигурация перезагружена.");
         } else if (arg1.equalsIgnoreCase("chest")) {
             boolean constant = false;
 
@@ -55,9 +50,16 @@ public class ClanAdmin extends BaseCommand {
 
             if (constant) {
                 Inventory inventory = PowerClans.getInstance().getDatabase().getClanChest(arg2);
+
+                Player player = Bukkit.getPlayer(sender.getName());
+
+                if (player == null) {
+                    return;
+                }
+
                 player.openInventory(inventory);
             } else {
-                player.sendMessage(StringUtility.getMessage("&cКлан не найден."));
+                sender.sendMessage(StringUtility.getMessage("&cКлан не найден."));
             }
         } else if (arg1.equalsIgnoreCase("delete")) {
             boolean constant = false;
@@ -71,9 +73,9 @@ public class ClanAdmin extends BaseCommand {
 
             if (constant) {
                 PowerClans.getInstance().getDatabase().deleteClan(arg2);
-                player.sendMessage("Клан успешно удалён");
+                sender.sendMessage("Клан успешно удалён");
             } else {
-                player.sendMessage(StringUtility.getMessage("&cКлан не найден."));
+                sender.sendMessage(StringUtility.getMessage("&cКлан не найден."));
             }
         } else if (arg1.equalsIgnoreCase("balance")) {
             boolean constant = false;
@@ -88,9 +90,9 @@ public class ClanAdmin extends BaseCommand {
             if (constant) {
                 int balance = PowerClans.getInstance().getDatabase().getClanBalance(arg2);
 
-                player.sendMessage("Баланс клана " + arg2 + ": " + balance);
+                sender.sendMessage("Баланс клана " + arg2 + ": " + balance);
             } else {
-                player.sendMessage(StringUtility.getMessage("&cКлан не найден."));
+                sender.sendMessage(StringUtility.getMessage("&cКлан не найден."));
             }
         } else if (arg1.equalsIgnoreCase("base")) {
             boolean constant = false;
@@ -105,10 +107,16 @@ public class ClanAdmin extends BaseCommand {
             if (constant) {
                 Location location = PowerClans.getInstance().getDatabase().getClanBase(arg2);
 
+                Player player = Bukkit.getPlayer(sender.getName());
+
+                if (player == null) {
+                    return;
+                }
+
                 player.teleport(location);
-                player.sendMessage("Вы телепортированы на базу клана " + arg2);
+                sender.sendMessage("Вы телепортированы на базу клана " + arg2);
             } else {
-                player.sendMessage(StringUtility.getMessage("&cКлан не найден."));
+                sender.sendMessage(StringUtility.getMessage("&cКлан не найден."));
             }
         } else if (arg1.equalsIgnoreCase("withdraw")) {
             boolean constant = false;
@@ -125,9 +133,9 @@ public class ClanAdmin extends BaseCommand {
                 // PowerClans.getInstance().getEconomy().depositPlayer(player,
                 // Double.parseDouble(arg3));
 
-                player.sendMessage("Вы успешно сняли " + arg3 + " с баланса клана " + arg2);
+                sender.sendMessage("Вы успешно сняли " + arg3 + " с баланса клана " + arg2);
             } else {
-                player.sendMessage(StringUtility.getMessage("&cКлан не найден."));
+                sender.sendMessage(StringUtility.getMessage("&cКлан не найден."));
             }
         } else if (arg1.equalsIgnoreCase("deposit")) {
             boolean constant = false;
@@ -144,9 +152,9 @@ public class ClanAdmin extends BaseCommand {
                 // PowerClans.getInstance().getEconomy().withdrawPlayer(player,
                 // Double.parseDouble(arg3));
 
-                player.sendMessage("Вы успешно положили " + arg3 + " на баланса клана " + arg2);
+                sender.sendMessage("Вы успешно положили " + arg3 + " на баланса клана " + arg2);
             } else {
-                player.sendMessage(StringUtility.getMessage("&cКлан не найден."));
+                sender.sendMessage(StringUtility.getMessage("&cКлан не найден."));
             }
         }
     }

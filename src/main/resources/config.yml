@@ -13,6 +13,10 @@ settings:
   broadcast:
     create: true
     delete: true
+  # Настройка команды /clan base
+  base:
+    # Задержка в секундах
+    cooldown: 5
   # Стандартные значения при создании клана
   default:
     pvp: false
@@ -77,6 +81,12 @@ settings:
       # Доступный цвет брони для тиммейтов
       # Используйте - BLUE, GREEN, PINK, PURPLE, RED, YELLOW
       glow-color: "BLUE"
+      # Команды которые выполняться когда клан достингет уровня (выполняется от консоли)
+      # Плаесхолдеры: {owner} - создатель клана, {clan} - имя клана, {level} - новый уровень
+      rewards:
+        #- "eco give {owner} 1000"
+        #- "clan admin deposit 5000"
+        - ""
     level-5:
       max-members: 6
       multiplying-percent: 0.2
@@ -84,6 +94,8 @@ settings:
       chest-rows: 2
       prefix-color: "&a"
       glow-color: "GREEN"
+      rewards:
+        - ""
     level-10:
       max-members: 8
       multiplying-percent: 0.2
@@ -91,6 +103,8 @@ settings:
       chest-rows: 3
       prefix-color: "&b"
       glow-color: "PINK"
+      rewards:
+        - ""
     level-15:
       max-members: 10
       multiplying-percent: 0.2
@@ -98,6 +112,8 @@ settings:
       chest-rows: 4
       prefix-color: "&9"
       glow-color: "PURPLE"
+      rewards:
+        - ""
     level-20:
       max-members: 12
       multiplying-percent: 0.2
@@ -105,6 +121,8 @@ settings:
       chest-rows: 5
       prefix-color: "&c"
       glow-color: "YELLOW"
+      rewards:
+        - ""
     level-25:
       max-members: 14
       multiplying-percent: 0.2
@@ -112,6 +130,8 @@ settings:
       chest-rows: 6
       prefix-color: "&6"
       glow-color: "RED"
+      rewards:
+        - ""
   # Плаесхолдеры плагина
   placeholders:
     # Если клан не будет найден, будет возвращего данное значение
@@ -408,6 +428,7 @@ messages:
   # /clan base
   base-not-found: "&cБаза клана не найдена."
   base-teleport: "&aВы успешно телепортировались на базу клана."
+  base-cooldown: "&fПодождите &a{time} &fсекунд для телепортации"
 
   # /clan setbase
   setbase-well: "&aВы успешно установили базу клана!"

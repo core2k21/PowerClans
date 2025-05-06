@@ -8,6 +8,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -251,6 +252,19 @@ public class LevelManager {
         } else {
             return level1;
         }
+    }
+
+    public List<String> getLevelRewards(String clanName) {
+        int clanLevel = getClanLevel(clanName);
+        FileConfiguration config = PowerClans.getInstance().getConfig();
+
+        for (int i = 25; i >= 1; i -= 1) {
+            if (clanLevel >= i && config.contains("settings.levels.level-" + i + ".rewards")) {
+                return config.getStringList("settings.levels.level-" + i + ".rewards");
+            }
+        }
+
+        return new ArrayList<>();
     }
 
     public int getMaxMembers(int clanLevel) {
