@@ -2,11 +2,15 @@ package me.katze.powerclans;
 
 import co.aikar.commands.PaperCommandManager;
 import com.github.retrooper.packetevents.PacketEvents;
-import me.katze.powerclans.command.*;
 import me.katze.powerclans.command.admin.ClanAdmin;
+import me.katze.powerclans.command.balance.ClanBalance;
+import me.katze.powerclans.command.balance.ClanDeposit;
+import me.katze.powerclans.command.balance.ClanWithdraw;
 import me.katze.powerclans.command.base.ClanBase;
 import me.katze.powerclans.command.base.ClanDelBase;
 import me.katze.powerclans.command.base.ClanSetBase;
+import me.katze.powerclans.command.leader.*;
+import me.katze.powerclans.command.user.*;
 import me.katze.powerclans.listeners.*;
 import me.katze.powerclans.manager.DatabaseManager;
 import me.katze.powerclans.manager.InventoryManager;

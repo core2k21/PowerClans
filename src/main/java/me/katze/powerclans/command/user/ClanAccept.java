@@ -1,8 +1,9 @@
-package me.katze.powerclans.command;
+package me.katze.powerclans.command.user;
 
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import me.katze.powerclans.PowerClans;
+import me.katze.powerclans.command.leader.ClanInvite;
 import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;

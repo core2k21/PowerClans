@@ -1,7 +1,7 @@
 package me.katze.powerclans.listeners;
 
 import me.katze.powerclans.PowerClans;
-import me.katze.powerclans.command.ClanChat;
+import me.katze.powerclans.command.user.ClanChat;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
