@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public class LevelListener implements Listener {
-    private Map<UUID, ProtectionKillHolder> protectionKillMap = new HashMap<>();
+    public Map<UUID, ProtectionKillHolder> protectionKillMap = new HashMap<>();
 
     @EventHandler
     public void on(PlayerDeathEvent event) {

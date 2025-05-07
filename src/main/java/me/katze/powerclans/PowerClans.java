@@ -178,6 +178,7 @@ public final class PowerClans extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new ChestListener(), this);
         getServer().getPluginManager().registerEvents(new InventoryListener(), this);
         getServer().getPluginManager().registerEvents(new ChatListener(), this);
+        getServer().getPluginManager().registerEvents(new QuitListener(), this);
     }
 
     public void loadConfig() {

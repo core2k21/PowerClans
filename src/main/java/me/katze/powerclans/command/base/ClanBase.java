@@ -14,7 +14,7 @@ import java.util.UUID;
 @CommandAlias("clan|clans|powerclans")
 public class ClanBase extends BaseCommand {
 
-    private static final Map<UUID, Long> cooldownMap = new HashMap<>();
+    public static final Map<UUID, Long> cooldownMap = new HashMap<>();
 
     @Subcommand("base|home")
     @CommandPermission("powerclans.base")
