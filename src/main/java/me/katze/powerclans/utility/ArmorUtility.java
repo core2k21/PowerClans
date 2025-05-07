@@ -20,6 +20,24 @@ public class ArmorUtility {
         }
     }
 
+    public static String getHexColorByName(String name) {
+        switch (name.toUpperCase()) {
+            case "RED": return "#ff0000";
+            case "BLUE": return "#0000ff";
+            case "GREEN": return "#00ff00";
+            case "YELLOW": return "#ffff00";
+            case "PURPLE": return "#800080";
+            case "PINK": return "#ffc0cb";
+            case "BLACK": return "#000000";
+            case "WHITE": return "#ffffff";
+            case "GRAY": return "#808080";
+            case "ORANGE": return "#ffa500";
+            case "BROWN": return "#8b4513";
+            case "AQUA": return "#00ffff";
+            default: return null;
+        }
+    }
+
     public static ItemStack createColoredLeatherArmor(EquipmentSlot slot, Color color) {
         ItemStack itemStack = null;
 

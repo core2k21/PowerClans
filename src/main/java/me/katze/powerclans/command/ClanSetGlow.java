@@ -62,7 +62,7 @@ public class ClanSetGlow extends BaseCommand {
 
                 player.sendMessage(StringUtility.getMessage(
                         PowerClans.getInstance().getConfig().getString("messages.set-glow-well")
-                                .replace("{color}", ArmorUtility.getColorByName(color) + color)
+                                .replace("{color}", ArmorUtility.getHexColorByName(color) + color)
                 ));
             } else {
                 player.sendMessage(StringUtility.getMessage(
