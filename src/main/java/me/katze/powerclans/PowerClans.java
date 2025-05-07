@@ -13,6 +13,7 @@ import me.katze.powerclans.command.base.ClanSetBase;
 import me.katze.powerclans.command.leader.*;
 import me.katze.powerclans.command.user.*;
 import me.katze.powerclans.listeners.*;
+import me.katze.powerclans.listeners.cache.ClanCacheListener;
 import me.katze.powerclans.manager.DatabaseManager;
 import me.katze.powerclans.manager.InventoryManager;
 import me.katze.powerclans.manager.LevelManager;
@@ -179,6 +180,7 @@ public final class PowerClans extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new InventoryListener(), this);
         getServer().getPluginManager().registerEvents(new ChatListener(), this);
         getServer().getPluginManager().registerEvents(new QuitListener(), this);
+        getServer().getPluginManager().registerEvents(new ClanCacheListener(), this);
     }
 
     public void loadConfig() {
