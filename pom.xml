@@ -6,7 +6,7 @@
 
     <groupId>me.katze</groupId>
     <artifactId>PowerClans</artifactId>
-    <version>1.0.1</version>
+    <version>1.1</version>
     <packaging>jar</packaging>
 
     <name>PowerClans</name>
@@ -140,6 +140,11 @@
             <artifactId>packetevents-spigot</artifactId>
             <version>2.7.0</version>
             <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.10.1</version>
         </dependency>
     </dependencies>
 </project>

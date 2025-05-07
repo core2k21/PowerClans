@@ -2,6 +2,7 @@ package me.katze.powerclans;
 
 import co.aikar.commands.PaperCommandManager;
 import com.github.retrooper.packetevents.PacketEvents;
+import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import me.katze.powerclans.command.admin.ClanAdmin;
 import me.katze.powerclans.command.balance.ClanBalance;
 import me.katze.powerclans.command.balance.ClanDeposit;
@@ -73,6 +74,12 @@ public final class PowerClans extends JavaPlugin {
     public void onLoad() {
         LOGGER.info("Hooking PacketEvents...");
 
+        PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
+        PacketEvents.getAPI().load();
+
+        ENABLED_CLAN_GLOW = true;
+
+        // загрузка обработчиков пакетов
         PacketEvents.getAPI().getEventManager().registerListener(new EntityEquipmentPacket());
     }
 
