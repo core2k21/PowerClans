@@ -20,7 +20,6 @@ import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.InvalidConfigurationException;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -62,17 +61,9 @@ public final class PowerClans extends JavaPlugin {
 
     @Override
     public void onLoad() {
-        if (getServer().getPluginManager().getPlugin("packetevents") == null) {
-            getLogger().severe("Для поддержки подсветки тиммейтов клана установите плагин PacketEvents!");
+        LOGGER.info("Hooking PacketEvents...");
 
-            ENABLED_CLAN_GLOW = false;
-        } else {
-            LOGGER.info("Hooking PacketEvents...");
-
-            ENABLED_CLAN_GLOW = true;
-
-            PacketEvents.getAPI().getEventManager().registerListener(new EntityEquipmentPacket());
-        }
+        PacketEvents.getAPI().getEventManager().registerListener(new EntityEquipmentPacket());
     }
 
     @Override
@@ -208,10 +199,7 @@ public final class PowerClans extends JavaPlugin {
             }
         }
 
-        if (ENABLED_CLAN_GLOW) {
-            ENABLED_CLAN_GLOW = getConfig().getBoolean("settings.glow-teammates.enabled");
-        }
-
+        ENABLED_CLAN_GLOW = getConfig().getBoolean("settings.glow-teammates.enabled");
         DISABLED_WORLDS = getConfig().getStringList("settings.disabled-worlds");
     }
 

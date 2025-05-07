@@ -4,7 +4,7 @@ main: me.katze.powerclans.PowerClans
 api-version: '1.16'
 authors: [katze225 (tg @core2k21)]
 depend: [Vault]
-softdepend: [PlaceholderAPI, packetevents]
+softdepend: [PlaceholderAPI]
 commands:
   clan:
     description: PowerClans command
