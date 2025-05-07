@@ -1,6 +1,7 @@
 package me.katze.powerclans.listeners;
 
 import me.katze.powerclans.PowerClans;
+import me.katze.powerclans.holder.ProtectionKillHolder;
 import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -13,9 +14,14 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 
+import java.time.LocalTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 public class LevelListener implements Listener {
+    private Map<UUID, ProtectionKillHolder> protectionKillMap = new HashMap<>();
 
     @EventHandler
     public void on(PlayerDeathEvent event) {
@@ -28,10 +34,25 @@ public class LevelListener implements Listener {
             }
 
             Bukkit.getScheduler().runTaskAsynchronously(PowerClans.getInstance(), () -> {
-                if (PowerClans.getInstance().getDatabase().getUserClan(target.getName()) != null) {
+                String targetClan = PowerClans.getInstance().getDatabase().getUserClan(target.getName());
+                if (targetClan != null) {
                     PowerClans.getInstance().getDatabase().addUserDeath(target.getName());
                 }
-                if (PowerClans.getInstance().getDatabase().getUserClan(killer.getName()) != null) {
+
+                String killerClan = PowerClans.getInstance().getDatabase().getUserClan(killer.getName());
+                if (killerClan != null) {
+                    int cooldown = PowerClans.getInstance().PROTECTION_KILL_COOLDOWN;
+                    boolean enabled = PowerClans.getInstance().PROTECTION_KILL_ENABLED;
+                    LocalTime now = LocalTime.now();
+
+                    ProtectionKillHolder holder = protectionKillMap.computeIfAbsent(target.getUniqueId(), k -> new ProtectionKillHolder(new HashMap<>()));
+                    LocalTime lastKillTime = holder.map.get(killerClan);
+
+                    if (enabled && lastKillTime != null && lastKillTime.plusSeconds(cooldown).isAfter(now)) {
+                        return;
+                    }
+
+                    holder.map.put(killerClan, now);
                     handleLevelUP(killer, event);
                 }
             });

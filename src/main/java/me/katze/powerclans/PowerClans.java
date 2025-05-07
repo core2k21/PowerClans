@@ -3,6 +3,10 @@ package me.katze.powerclans;
 import co.aikar.commands.PaperCommandManager;
 import com.github.retrooper.packetevents.PacketEvents;
 import me.katze.powerclans.command.*;
+import me.katze.powerclans.command.admin.ClanAdmin;
+import me.katze.powerclans.command.base.ClanBase;
+import me.katze.powerclans.command.base.ClanDelBase;
+import me.katze.powerclans.command.base.ClanSetBase;
 import me.katze.powerclans.listeners.*;
 import me.katze.powerclans.manager.DatabaseManager;
 import me.katze.powerclans.manager.InventoryManager;
@@ -56,6 +60,8 @@ public final class PowerClans extends JavaPlugin {
     public List<String> CHAT_BAD_WORDS = new ArrayList<>();
     public List<Material> BLOCKED_ITEMS = new ArrayList<>();
     public List<String> DISABLED_WORLDS = new ArrayList<>();
+    public int PROTECTION_KILL_COOLDOWN;
+    public boolean PROTECTION_KILL_ENABLED;
 
     public boolean ENABLED_CLAN_GLOW;
 
@@ -201,6 +207,8 @@ public final class PowerClans extends JavaPlugin {
 
         ENABLED_CLAN_GLOW = getConfig().getBoolean("settings.glow-teammates.enabled");
         DISABLED_WORLDS = getConfig().getStringList("settings.disabled-worlds");
+        PROTECTION_KILL_COOLDOWN = getConfig().getInt("settings.levels.protection-kill.cooldown", 60);
+        PROTECTION_KILL_ENABLED = getConfig().getBoolean("settings.levels.protection-kill.enabled", true);
     }
 
     public void loadTasks() {

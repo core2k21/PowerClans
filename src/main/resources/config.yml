@@ -66,6 +66,12 @@ settings:
     add-block-break: 1
     add-block-place: 1
 
+    # Защита от накрутки уровня убивая одного и того самого игрока
+    # Если был убит игрок и в течение protection-kill.cooldown его убьют ещё раз - убийство не засчитается
+    protection-kill:
+      enabled: true
+      cooldown: 60
+
     # настройка уровней
     level-1:
       # Максимальное количество участников в клане
