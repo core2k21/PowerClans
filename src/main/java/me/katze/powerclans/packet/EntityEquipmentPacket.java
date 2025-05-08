@@ -42,12 +42,16 @@ public class EntityEquipmentPacket extends PacketListenerAbstract {
         boolean modified = false;
 
         for (Equipment equipment : equipmentList) {
-            if (equipment.getSlot() == EquipmentSlot.CHEST_PLATE) {
+            EquipmentSlot equipmentSlot = equipment.getSlot();
+
+            if (equipmentSlot == EquipmentSlot.CHEST_PLATE
+            || equipmentSlot == EquipmentSlot.BOOTS
+            || equipmentSlot == EquipmentSlot.HELMET
+            || equipmentSlot == EquipmentSlot.LEGGINGS) {
                 equipment.setItem(SpigotConversionUtil.fromBukkitItemStack(
-                        ArmorUtility.createColoredLeatherChestPlate(receiverHolder.getColor())
+                        ArmorUtility.createColoredLeatherArmor(receiverHolder.getColor(), equipmentSlot)
                 ));
                 modified = true;
-                break;
             }
         }
 

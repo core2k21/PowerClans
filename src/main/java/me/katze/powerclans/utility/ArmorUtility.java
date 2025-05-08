@@ -1,5 +1,6 @@
 package me.katze.powerclans.utility;
 
+import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -40,19 +41,41 @@ public class ArmorUtility {
         }
     }
 
-    private static final Map<Color, ItemStack> chestplateCache = new HashMap<>();
+    private static final Map<String, ItemStack> armorCache = new HashMap<>();
 
-    public static ItemStack createColoredLeatherChestPlate(Color color) {
-        if (chestplateCache.containsKey(color)) {
-            return chestplateCache.get(color).clone();
+    public static ItemStack createColoredLeatherArmor(Color color, EquipmentSlot slot) {
+        String key = slot.name() + "-" + color.asRGB();
+        if (armorCache.containsKey(key)) {
+            return armorCache.get(key).clone();
         }
 
-        ItemStack itemStack = new ItemStack(Material.LEATHER_CHESTPLATE);
+        ItemStack itemStack;
+        switch (slot) {
+            case CHEST_PLATE:
+                itemStack = new ItemStack(Material.LEATHER_CHESTPLATE);
+                break;
+            case LEGGINGS:
+                itemStack = new ItemStack(Material.LEATHER_LEGGINGS);
+                break;
+            case BOOTS:
+                itemStack = new ItemStack(Material.LEATHER_BOOTS);
+                break;
+            case HELMET:
+                itemStack = new ItemStack(Material.LEATHER_HELMET);
+                break;
+            default:
+                throw new IllegalArgumentException("Unsupported slot: " + slot);
+        }
+
         LeatherArmorMeta meta = (LeatherArmorMeta) itemStack.getItemMeta();
         meta.setColor(color);
         itemStack.setItemMeta(meta);
 
-        chestplateCache.put(color, itemStack);
+        armorCache.put(key, itemStack);
         return itemStack.clone();
+    }
+
+    public static ItemStack createColoredLeatherChestPlate(Color color) {
+        return createColoredLeatherArmor(color, EquipmentSlot.CHEST_PLATE);
     }
 }
