@@ -1,10 +1,12 @@
 package me.katze.powerclans.utility;
 
-import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class ArmorUtility {
 
@@ -38,25 +40,19 @@ public class ArmorUtility {
         }
     }
 
-    public static ItemStack createColoredLeatherArmor(EquipmentSlot slot, Color color) {
-        ItemStack itemStack = null;
+    private static final Map<Color, ItemStack> chestplateCache = new HashMap<>();
 
-        if (slot == EquipmentSlot.BOOTS) {
-            itemStack = new ItemStack(Material.LEATHER_BOOTS);
-        } else if (slot == EquipmentSlot.CHEST_PLATE) {
-            itemStack = new ItemStack(Material.LEATHER_CHESTPLATE);
-        } else if (slot == EquipmentSlot.HELMET) {
-            itemStack = new ItemStack(Material.LEATHER_HELMET);
-        } else if (slot == EquipmentSlot.LEGGINGS) {
-            itemStack = new ItemStack(Material.LEATHER_LEGGINGS);
-        } else {
-            itemStack = new ItemStack(Material.LEATHER_CHESTPLATE);
+    public static ItemStack createColoredLeatherChestPlate(Color color) {
+        if (chestplateCache.containsKey(color)) {
+            return chestplateCache.get(color).clone();
         }
 
+        ItemStack itemStack = new ItemStack(Material.LEATHER_CHESTPLATE);
         LeatherArmorMeta meta = (LeatherArmorMeta) itemStack.getItemMeta();
         meta.setColor(color);
         itemStack.setItemMeta(meta);
 
-        return itemStack;
+        chestplateCache.put(color, itemStack);
+        return itemStack.clone();
     }
 }

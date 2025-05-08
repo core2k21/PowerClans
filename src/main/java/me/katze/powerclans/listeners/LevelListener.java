@@ -19,9 +19,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class LevelListener implements Listener {
-    public Map<UUID, ProtectionKillHolder> protectionKillMap = new HashMap<>();
+    public Map<UUID, ProtectionKillHolder> protectionKillMap = new ConcurrentHashMap<>();
 
     @EventHandler
     public void on(PlayerDeathEvent event) {

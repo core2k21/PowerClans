@@ -3,7 +3,6 @@ package me.katze.powerclans.packet;
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.Equipment;
 import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
@@ -37,26 +36,21 @@ public class EntityEquipmentPacket extends PacketListenerAbstract {
         if (targetName == null) return;
 
         EquipmentPacketHolder targetHolder = ClanCacheListener.CACHE.get(targetName);
-        if (targetHolder == null) return;
-
-        if (!receiverHolder.getClan().equals(targetHolder.getClan())) return;
+        if (targetHolder == null || !receiverHolder.getClan().equals(targetHolder.getClan())) return;
 
         List<Equipment> equipmentList = wrapper.getEquipment();
+        boolean modified = false;
 
         for (Equipment equipment : equipmentList) {
-            EquipmentSlot slot = equipment.getSlot();
-
-            if (slot == EquipmentSlot.HELMET || slot == EquipmentSlot.CHEST_PLATE ||
-                    slot == EquipmentSlot.LEGGINGS || slot == EquipmentSlot.BOOTS) {
-
-                ItemStack item = SpigotConversionUtil.fromBukkitItemStack(
-                        ArmorUtility.createColoredLeatherArmor(slot, receiverHolder.getColor())
-                );
-
-                equipment.setItem(item);
+            if (equipment.getSlot() == EquipmentSlot.CHEST_PLATE) {
+                equipment.setItem(SpigotConversionUtil.fromBukkitItemStack(
+                        ArmorUtility.createColoredLeatherChestPlate(receiverHolder.getColor())
+                ));
+                modified = true;
+                break;
             }
         }
 
-        wrapper.setEquipment(equipmentList);
+        if (modified) wrapper.setEquipment(equipmentList);
     }
 }
