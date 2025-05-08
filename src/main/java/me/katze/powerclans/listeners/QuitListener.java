@@ -2,6 +2,7 @@ package me.katze.powerclans.listeners;
 
 import me.katze.powerclans.command.base.ClanBase;
 import me.katze.powerclans.command.user.ClanChat;
+import me.katze.powerclans.packet.EntityEquipmentPacket;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -16,6 +17,7 @@ public class QuitListener implements Listener {
 
         ClanBase.cooldownMap.remove(player.getUniqueId());
         ClanChat.cooldownMap.remove(player.getName());
+        EntityEquipmentPacket.entityIDCache.remove(player.getEntityId());
     }
 
     @EventHandler
@@ -24,5 +26,6 @@ public class QuitListener implements Listener {
 
         ClanBase.cooldownMap.remove(player.getUniqueId());
         ClanChat.cooldownMap.remove(player.getName());
+        EntityEquipmentPacket.entityIDCache.remove(player.getEntityId());
     }
 }

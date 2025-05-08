@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class ArmorUtility {
+    private static final Map<String, ItemStack> armorCache = new HashMap<>();
 
     public static Color getColorByName(String name) {
         switch (name.toUpperCase()) {
@@ -66,8 +67,6 @@ public class ArmorUtility {
             default: return null;
         }
     }
-
-    private static final Map<String, ItemStack> armorCache = new HashMap<>();
 
     public static ItemStack createColoredLeatherArmor(Color color, EquipmentSlot slot) {
         String key = slot.name() + "-" + color.asRGB();

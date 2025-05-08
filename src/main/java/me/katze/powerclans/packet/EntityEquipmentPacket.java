@@ -1,6 +1,5 @@
 package me.katze.powerclans.packet;
 
-import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
@@ -16,9 +15,12 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.entity.Player;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class EntityEquipmentPacket extends PacketListenerAbstract {
+    public static Map<Integer, String> entityIDCache = new HashMap<>();
 
     public EntityEquipmentPacket() {
         super(PacketListenerPriority.LOW);
@@ -33,12 +35,15 @@ public class EntityEquipmentPacket extends PacketListenerAbstract {
 
         String receiverName = event.getUser().getName();
         int entityId = entityEquipment.getEntityId();
-        String targetName = null;
+        String targetName = entityIDCache.get(entityId);
 
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            if (online.getEntityId() == entityId) {
-                targetName = online.getName();
-                break;
+        if (targetName == null) {
+            for (Player online : Bukkit.getOnlinePlayers()) {
+                if (online.getEntityId() == entityId) {
+                    targetName = online.getName();
+                    entityIDCache.put(entityId, targetName);
+                    break;
+                }
             }
         }
 
@@ -48,20 +53,17 @@ public class EntityEquipmentPacket extends PacketListenerAbstract {
         String targetClan = PowerClans.getInstance().getDatabase().getForceUserClan(targetName);
 
         if (receiverClan == null || targetClan == null || !receiverClan.equals(targetClan)) {
-            System.out.println(200001);
             return;
         }
 
         String receiverGlowColor = PowerClans.getInstance().getDatabase().getGlowColor(receiverName);
         if (receiverGlowColor == null) {
-            System.out.println(10000001);
             return;
         }
 
         Color receiverGlowColorBukkit = ArmorUtility.getColorByName(receiverGlowColor);
 
         if (receiverGlowColorBukkit == null) {
-            System.out.println(10000002);
             return;
         }
 
