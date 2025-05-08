@@ -125,11 +125,18 @@ public class LevelListener implements Listener {
                 }
 
                 List<String> commands = PowerClans.getInstance().getLevelManager().getLevelRewards(clanName);
-                for (String command : commands) {
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command
-                            .replace("{owner}", PowerClans.getInstance().getDatabaseManager().getClanOwner(clanName))
-                            .replace("{clan}", clanName)
-                            .replace("{level}", String.valueOf(after_level)));
+
+                if (!commands.isEmpty()) {
+                    for (String command : commands) {
+                        String parsedCommand = command
+                                .replace("{owner}", PowerClans.getInstance().getDatabaseManager().getClanOwner(clanName))
+                                .replace("{clan}", clanName)
+                                .replace("{level}", String.valueOf(after_level));
+
+                        if (!parsedCommand.trim().isEmpty()) {
+                            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), parsedCommand);
+                        }
+                    }
                 }
             });
         }
