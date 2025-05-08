@@ -58,9 +58,6 @@ settings:
     blocked-items:
       - "BARRIER"
   levels:
-    # Сколько нужно очков до одного уровня
-    level-points: 20
-
     # Количество очков которые дает за какое-то действие
     # Если вы хотите чтобы за что-то не давали уровень - установите 0
     add-kill: 4
@@ -76,6 +73,8 @@ settings:
 
     # настройка уровней
     level-1:
+      # Сколько нужно поинтов для уровня
+      need-points: 20
       # Максимальное количество участников в клане
       max-members: 4
       # Процент умножения кланового баланса (настроить - settings.bank.multiplying)
@@ -96,6 +95,7 @@ settings:
         #- "clan admin deposit 5000"
         - ""
     level-5:
+      need-points: 60
       max-members: 6
       multiplying-percent: 0.2
       max-balance: 2000
@@ -105,6 +105,7 @@ settings:
       rewards:
         - ""
     level-10:
+      need-points: 100
       max-members: 8
       multiplying-percent: 0.2
       max-balance: 2000
@@ -114,6 +115,7 @@ settings:
       rewards:
         - ""
     level-15:
+      need-points: 140
       max-members: 10
       multiplying-percent: 0.2
       max-balance: 2000
@@ -123,6 +125,7 @@ settings:
       rewards:
         - ""
     level-20:
+      need-points: 200
       max-members: 12
       multiplying-percent: 0.2
       max-balance: 2000
@@ -132,6 +135,7 @@ settings:
       rewards:
         - ""
     level-25:
+      need-points: 300
       max-members: 14
       multiplying-percent: 0.2
       max-balance: 2000

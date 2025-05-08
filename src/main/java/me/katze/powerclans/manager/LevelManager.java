@@ -30,23 +30,22 @@ public class LevelManager {
         int addMobKill = config.getInt("settings.levels.add-mob-kill");
         int addBreak = config.getInt("settings.levels.add-block-break");
         int addPlace = config.getInt("settings.levels.add-block-place");
-        int levelPoints = config.getInt("settings.levels.level-points");
-        int maxLevel = 25;
 
         int totalPoints = (kills * addKill) +
                 (mobKills * addMobKill) +
                 (blockBreaks * addBreak) +
                 (blockPlaced * addPlace);
 
-        int level = (totalPoints / levelPoints) + 1;
-
-        int result = Math.min(level, maxLevel);
-
-        if (result == 0) {
-            return 1;
-        } else {
-            return result;
+        int level = 1;
+        for (int i = 1; i <= 25; i++) {
+            int neededPoints = config.getInt("settings.levels.level-" + i + ".need-points", -1);
+            if (neededPoints == -1 || totalPoints < neededPoints) {
+                break;
+            }
+            level = i;
         }
+
+        return level;
     }
 
     public List<String> getClansLevel() {
