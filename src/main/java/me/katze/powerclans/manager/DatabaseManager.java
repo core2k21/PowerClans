@@ -66,16 +66,15 @@ public class DatabaseManager {
                     int kills = rs.getInt("kills");
                     int deaths = rs.getInt("deaths");
                     boolean pvp = rs.getBoolean("pvp");
-                    String glowColor = rs.getString("glow_color");
                     int balance = rs.getInt("balance");
 
-                    ClanHolder holder = new ClanHolder(owner, zam, base, chest, kills, deaths, pvp, glowColor, balance);
+                    ClanHolder holder = new ClanHolder(owner, zam, base, chest, kills, deaths, pvp, balance);
                     clanList.put(name, holder);
                 }
             }
             LOGGER.info("Successfully loaded clans data");
 
-            String sqlPlayers = "SELECT players.name AS player_name, clans.name AS clan_name, players.kills, players.deaths, players.mob_kills, players.block_breaks, players.block_placed " +
+            String sqlPlayers = "SELECT players.name AS player_name, clans.name AS clan_name, players.kills, players.deaths, players.mob_kills, players.block_breaks, players.block_placed, players.glow_color " +
                     "FROM players LEFT JOIN clans ON players.clan_id = clans.id;";
             try (PreparedStatement stmt = connection.prepareStatement(sqlPlayers)) {
                 ResultSet rs = stmt.executeQuery();
@@ -87,8 +86,9 @@ public class DatabaseManager {
                     int mobKills = rs.getInt("mob_kills");
                     int blockBreaks = rs.getInt("block_breaks");
                     int blockPlaced = rs.getInt("block_placed");
+                    String glowColor = rs.getString("glow_color");
 
-                    PlayerHolder holder = new PlayerHolder(clan, kills, deaths, mobKills, blockBreaks, blockPlaced);
+                    PlayerHolder holder = new PlayerHolder(clan, kills, deaths, mobKills, blockBreaks, blockPlaced, glowColor);
                     playerList.put(name, holder);
                 }
             }
@@ -106,7 +106,7 @@ public class DatabaseManager {
             stmt.executeUpdate("DELETE FROM clans;");
 
             for (Map.Entry<String, ClanHolder> entry : clanList.entrySet()) {
-                String sql = "INSERT INTO clans (name, owner, zam, base, chest, kills, deaths, pvp, glow_color, balance) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
+                String sql = "INSERT INTO clans (name, owner, zam, base, chest, kills, deaths, pvp, balance) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);";
                 try (PreparedStatement ps = connection.prepareStatement(sql)) {
                     ClanHolder h = entry.getValue();
                     ps.setString(1, entry.getKey());
@@ -117,8 +117,7 @@ public class DatabaseManager {
                     ps.setInt(6, h.getKills());
                     ps.setInt(7, h.getDeaths());
                     ps.setBoolean(8, h.isPvp());
-                    ps.setString(9, h.getGlowColor());
-                    ps.setInt(10, h.getBalance());
+                    ps.setInt(9, h.getBalance());
                     ps.executeUpdate();
                 }
             }
@@ -134,7 +133,7 @@ public class DatabaseManager {
                 Integer clanId = clanIds.get(h.getClan());
                 if (clanId == null) continue;
 
-                String sql = "INSERT INTO players (name, kills, deaths, mob_kills, block_breaks, block_placed, clan_id) VALUES (?, ?, ?, ?, ?, ?, ?);";
+                String sql = "INSERT INTO players (name, kills, deaths, mob_kills, block_breaks, block_placed, clan_id, glow_color) VALUES (?, ?, ?, ?, ?, ?, ?, ?);";
                 try (PreparedStatement ps = connection.prepareStatement(sql)) {
                     ps.setString(1, entry.getKey());
                     ps.setInt(2, h.getKills());
@@ -143,6 +142,7 @@ public class DatabaseManager {
                     ps.setInt(5, h.getBlockBreaks());
                     ps.setInt(6, h.getBlockPlaced());
                     ps.setInt(7, clanId);
+                    ps.setString(8, h.getGlowColor());
                     ps.executeUpdate();
                 }
             }
@@ -154,19 +154,21 @@ public class DatabaseManager {
     }
 
     public void createClan(String owner, String clanName) {
-        ClanHolder clanHolder = new ClanHolder
-                (owner,
-                        null,
-                        null,
-                        null,
-                        0,
-                        0, PowerClans.getInstance().getConfig().getBoolean(
-                    "settings.default.pvp", false),
-                        "none",
-                        0);
-
+        ClanHolder clanHolder = new ClanHolder(
+                owner,
+                null,
+                null,
+                null,
+                0,
+                0,
+                PowerClans.getInstance().getConfig().getBoolean("settings.default.pvp", false),
+                0
+        );
         clanList.put(clanName, clanHolder);
+
+        playerList.put(owner, new PlayerHolder(clanName, 0, 0, 0, 0, 0, "none"));
     }
+
 
     public void createTable() {
         String sqlClans = "CREATE TABLE IF NOT EXISTS clans ("
@@ -179,7 +181,6 @@ public class DatabaseManager {
                 + "kills INTEGER NOT NULL DEFAULT 0, "
                 + "deaths INTEGER NOT NULL DEFAULT 0, "
                 + "pvp BOOLEAN NOT NULL DEFAULT 1, "
-                + "glow_color TEXT, "
                 + "balance INTEGER NOT NULL DEFAULT 0"
                 + ");";
 
@@ -191,6 +192,7 @@ public class DatabaseManager {
                 + "mob_kills INTEGER NOT NULL DEFAULT 0, "
                 + "block_breaks INTEGER NOT NULL DEFAULT 0, "
                 + "block_placed INTEGER NOT NULL DEFAULT 0, "
+                + "glow_color TEXT, "
                 + "clan_id INTEGER, "
                 + "FOREIGN KEY (clan_id) REFERENCES clans(id)"
                 + ");";
@@ -230,7 +232,7 @@ public class DatabaseManager {
 
     public void updateColumns() {
         try (Statement stmt = connection.createStatement()) {
-            // Проверка таблицы players
+            // 0.8.3 -> 0.9
             ResultSet rsPlayers = stmt.executeQuery("PRAGMA table_info(players);");
             Set<String> existingPlayerColumns = new HashSet<>();
             while (rsPlayers.next()) {
@@ -249,15 +251,9 @@ public class DatabaseManager {
                 stmt.executeUpdate("ALTER TABLE players ADD COLUMN block_placed INTEGER NOT NULL DEFAULT 0;");
             }
 
-            // Проверка таблицы clans
-            ResultSet rsClans = stmt.executeQuery("PRAGMA table_info(clans);");
-            Set<String> existingClanColumns = new HashSet<>();
-            while (rsClans.next()) {
-                existingClanColumns.add(rsClans.getString("name"));
-            }
-
-            if (!existingClanColumns.contains("glow_color")) {
-                stmt.executeUpdate("ALTER TABLE clans ADD COLUMN glow_color TEXT;");
+            // 1.0.2 -> 1.1
+            if (!existingPlayerColumns.contains("glow_color")) {
+                stmt.executeUpdate("ALTER TABLE players ADD COLUMN glow_color TEXT DEFAULT 'none';");
             }
 
         } catch (SQLException e) {
@@ -405,7 +401,8 @@ public class DatabaseManager {
 
     @Deprecated
     public String getUserClan(String playerName) {
-        return getUserPlayerHolder(playerName).getClan();
+        PlayerHolder holder = getUserPlayerHolder(playerName);
+        return holder != null ? holder.getClan() : null;
     }
 
     @Deprecated
@@ -426,7 +423,7 @@ public class DatabaseManager {
 
     public void inviteUser(String playerName, String clanName) {
         playerList.put(
-                playerName, new PlayerHolder(clanName, 0, 0, 0,0,0)
+                playerName, new PlayerHolder(clanName, 0, 0, 0,0,0, "none")
         );
     }
 
@@ -507,22 +504,22 @@ public class DatabaseManager {
         return clanList.get(clanName) != null;
     }
 
-    public void setGlowColor(String clanName, String color) {
-        ClanHolder clanHolder = clanList.get(clanName);
+    public void setGlowColor(String playerName, String color) {
+        PlayerHolder playerHolder = playerList.get(playerName);
 
-        clanHolder.setGlowColor(color);
+        playerHolder.setGlowColor(color);
     }
 
-    public String getGlowColor(String clanName) {
-        ClanHolder clanHolder = clanList.get(clanName);
+    public String getGlowColor(String playerName) {
+        PlayerHolder playerHolder = playerList.get(playerName);
 
-        String color = clanHolder.getGlowColor();
+        String color = playerHolder.getGlowColor();
         return "none".equalsIgnoreCase(color) ? null : color;
     }
 
     @Deprecated
-    public String getForceGlowColor(String clanName) {
-        return getGlowColor(clanName);
+    public String getForceGlowColor(String playerName) {
+        return getGlowColor(playerName);
     }
 
     public int getUserBlockBreaks(String playerName) {
@@ -671,6 +668,10 @@ public class DatabaseManager {
 
     public String getClanZam(String clanName) {
         ClanHolder clanHolder = clanList.get(clanName);
+
+        if (clanHolder.getZam() == null) {
+            return "-";
+        }
 
         return clanHolder.getZam();
     }

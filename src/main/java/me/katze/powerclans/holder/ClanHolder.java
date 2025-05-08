@@ -8,10 +8,9 @@ public class ClanHolder {
     private int kills;
     private int deaths;
     private boolean pvp;
-    private String glow_color;
     private int balance;
 
-    public ClanHolder(String owner, String zam, String base, String chest, int kills, int deaths, boolean pvp, String glow_color, int balance) {
+    public ClanHolder(String owner, String zam, String base, String chest, int kills, int deaths, boolean pvp, int balance) {
         this.owner = owner;
         this.zam = zam;
         this.base = base;
@@ -19,7 +18,6 @@ public class ClanHolder {
         this.kills = kills;
         this.deaths = deaths;
         this.pvp = pvp;
-        this.glow_color = glow_color;
         this.balance = balance;
     }
 
@@ -49,10 +47,6 @@ public class ClanHolder {
 
     public void setPvp(boolean pvp) {
         this.pvp = pvp;
-    }
-
-    public void setGlowColor(String glow_color) {
-        this.glow_color = glow_color;
     }
 
     public void setBalance(int balance) {
@@ -85,10 +79,6 @@ public class ClanHolder {
 
     public boolean isPvp() {
         return pvp;
-    }
-
-    public String getGlowColor() {
-        return glow_color;
     }
 
     public int getBalance() {

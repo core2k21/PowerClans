@@ -13,7 +13,6 @@ import me.katze.powerclans.command.base.ClanSetBase;
 import me.katze.powerclans.command.leader.*;
 import me.katze.powerclans.command.user.*;
 import me.katze.powerclans.listeners.*;
-import me.katze.powerclans.listeners.cache.ClanCacheListener;
 import me.katze.powerclans.manager.DatabaseManager;
 import me.katze.powerclans.manager.InventoryManager;
 import me.katze.powerclans.manager.LevelManager;
@@ -67,16 +66,12 @@ public final class PowerClans extends JavaPlugin {
     public int PROTECTION_KILL_COOLDOWN;
     public boolean PROTECTION_KILL_ENABLED;
 
-    public boolean ENABLED_CLAN_GLOW;
-
     @Override
     public void onLoad() {
         LOGGER.info("Hooking PacketEvents...");
 
         PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
         PacketEvents.getAPI().load();
-
-        ENABLED_CLAN_GLOW = true;
 
         // загрузка обработчиков пакетов
         PacketEvents.getAPI().getEventManager().registerListener(new EntityEquipmentPacket());
@@ -89,12 +84,12 @@ public final class PowerClans extends JavaPlugin {
         LOGGER.info("|_) _     _  __/   |  _ __  _ ");
         LOGGER.info("|  (_)\\^/(/_ | \\__ | (_|| |_> ");
         LOGGER.info("*");
-        LOGGER.info("Мой тг: https://t.me/core2k21");
-        LOGGER.info("Telegram канал: https://t.me/tik_boost");
-        LOGGER.info("Discord сервер: https://discord.gg/34jJwefxzq");
+        LOGGER.info("My tg: https://t.me/core2k21");
+        LOGGER.info("Telegram channel: https://t.me/tik_boost");
+        LOGGER.info("Discord server: https://discord.gg/34jJwefxzq");
         LOGGER.info("*");
         if (!setupEconomy()) {
-            getLogger().severe("Установте плагин EssentialsX, CMI, или PlayerPoints. Чтобы плагин мог взаемодействовать с экономикой.");
+            getLogger().severe("Install plugin EssentialsX, CMI, or PlayerPoints with Vault!");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -131,6 +126,7 @@ public final class PowerClans extends JavaPlugin {
             this.databaseManager.save();
             this.databaseManager.disconnect();
         }
+
         if (logManager != null) {
             this.logManager.save();
         }
@@ -180,7 +176,6 @@ public final class PowerClans extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new InventoryListener(), this);
         getServer().getPluginManager().registerEvents(new ChatListener(), this);
         getServer().getPluginManager().registerEvents(new QuitListener(), this);
-        getServer().getPluginManager().registerEvents(new ClanCacheListener(), this);
     }
 
     public void loadConfig() {
@@ -219,7 +214,6 @@ public final class PowerClans extends JavaPlugin {
             }
         }
 
-        ENABLED_CLAN_GLOW = getConfig().getBoolean("settings.glow-teammates.enabled");
         DISABLED_WORLDS = getConfig().getStringList("settings.disabled-worlds");
         PROTECTION_KILL_COOLDOWN = getConfig().getInt("settings.levels.protection-kill.cooldown", 60);
         PROTECTION_KILL_ENABLED = getConfig().getBoolean("settings.levels.protection-kill.enabled", true);

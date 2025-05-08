@@ -85,9 +85,7 @@ settings:
       chest-rows: 1
       # Доступный цвет префикса
       prefix-color: "&7"
-      # Доступный цвет брони для тиммейтов
-      # Используйте - BLUE, GREEN, PINK, PURPLE, RED, YELLOW
-      glow-color: "BLUE"
+
       # Команды которые выполняться когда клан достингет уровня (выполняется от консоли)
       # Плаесхолдеры: {owner} - создатель клана, {clan} - имя клана, {level} - новый уровень
       rewards:
@@ -101,7 +99,6 @@ settings:
       max-balance: 2000
       chest-rows: 2
       prefix-color: "&a"
-      glow-color: "GREEN"
       rewards:
         - ""
     level-10:
@@ -111,7 +108,6 @@ settings:
       max-balance: 2000
       chest-rows: 3
       prefix-color: "&b"
-      glow-color: "PINK"
       rewards:
         - ""
     level-15:
@@ -121,7 +117,6 @@ settings:
       max-balance: 2000
       chest-rows: 4
       prefix-color: "&9"
-      glow-color: "PURPLE"
       rewards:
         - ""
     level-20:
@@ -131,7 +126,6 @@ settings:
       max-balance: 2000
       chest-rows: 5
       prefix-color: "&c"
-      glow-color: "YELLOW"
       rewards:
         - ""
     level-25:
@@ -141,18 +135,12 @@ settings:
       max-balance: 2000
       chest-rows: 6
       prefix-color: "&6"
-      glow-color: "RED"
       rewards:
         - ""
   # Плаесхолдеры плагина
   placeholders:
     # Если клан не будет найден, будет возвращего данное значение
     not-found: "&7Нету"
-
-  # Подсветка своих игроков в клане (Заменяет нагрудник).
-  # Почему не заменяется вся броня? - При замене всей брони при большом онлайне могут возникнуть лаги. Пока что я не знаю как это решить :(
-  glow-teammates:
-    enabled: true
 
   # Ранги кланов
   ranks:
@@ -178,6 +166,35 @@ menus:
   # Чтобы отключить все меню установите false и заберите право на команду clan.menu, clan.members
   use-menus: true
   # Примечание, чтобы отключить какой либо предмет можно задать ему слот -1
+  glow:
+    title: "Цвет брони"
+    size: 54
+    items:
+      close:
+        title: "&cЗакрыть"
+        slot: 53
+        type: BARRIER
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы закрыть меню"
+          - "&r"
+      reset:
+        title: "&cУбрать броню"
+        slot: 40
+        type: chainmail_chestplate
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы убрать броню с себя"
+          - "&r"
+      color:
+        title: "&fЦвет: &r{color}"
+        slots:
+          - "11-15"
+          - "21-23"
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы установить"
+          - "&r"
   members:
     title: "Список участников"
     size: 54
@@ -521,7 +538,6 @@ messages:
 
   delbase-well: "&aУспешно удалена точка базы клана!"
 
-  set-glow-not-found: "&cЦвет не найден"
-  set-glow-need-level: "&cДанный цвет недоступен на вашем уровне"
-  set-glow-well: "&fЦвет {color}&f, успешно установлен!"
-  set-glow-removed: "&cУчастники клана теперь не будут подсвечиваться"
+  # /clan glow
+  glow-reset: "&fВы успешно убрали подсветку! &7(Для применения изменений рекомендуется перезайти на сервер)"
+  glow-set: "&fВы успешно установили цвет брони на: &r{color}"

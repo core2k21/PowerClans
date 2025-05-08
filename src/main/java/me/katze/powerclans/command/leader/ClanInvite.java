@@ -28,21 +28,27 @@ public class ClanInvite extends BaseCommand {
 
         Player player = (Player) sender;
 
+        if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
+            player.sendMessage(
+                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            return;
+        }
+
+        String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
+
         if ((!PowerClans.getInstance().getDatabase().isClanOwner(player.getName()))
-                && !PowerClans.getInstance().getDatabase().getClanZam(player.getName()).equals(player.getName())) {
+                && !PowerClans.getInstance().getDatabase().getClanZam(clanName).equals(player.getName())) {
             player.sendMessage(
                     StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
             return;
         }
 
-        if (PowerClans.getInstance().getDatabase().getClanZam(player.getName()).equals(player.getName())
+        if (PowerClans.getInstance().getDatabase().getClanZam(clanName).equals(player.getName())
                 && !PowerClans.getInstance().getConfig().getBoolean("settings.ranks.zam.permissions.invite")) {
             player.sendMessage(
                     StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-have-zam-perm")));
             return;
         }
-
-        String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
         Player invitedPlayer = Bukkit.getPlayer(inviteName);
 

@@ -1,0 +1,167 @@
+package me.katze.powerclans.inventory.impl;
+
+import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
+import me.katze.powerclans.PowerClans;
+import me.katze.powerclans.holder.PlayerHolder;
+import me.katze.powerclans.inventory.AbstractInventory;
+import me.katze.powerclans.utility.ArmorUtility;
+import me.katze.powerclans.utility.StringUtility;
+import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class GlowInventory extends AbstractInventory {
+    List<String> colorList = Arrays.asList("&5Фиолетовый", "&cКрасный", "&bГолубой", "&7Серый", "&dРозовый", "&aЗеленый", "&8Черный", "&eЖелтый");
+
+    public GlowInventory() {
+        super(
+                StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("menus.glow.title")),
+                PowerClans.getInstance().getConfig().getInt("menus.glow.size"),
+                InventoryType.CHEST
+        );
+    }
+
+    @Override
+    protected void setup(Player player) {
+        FileConfiguration config = PowerClans.getInstance().getConfig();
+        String userClan = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
+
+        List<String> slotsList = PowerClans.getInstance().getConfig().getStringList("menus.glow.items.color.slots");
+
+        List<Integer> parsedSlots = new ArrayList<>();
+        for (String slotStr : slotsList) {
+            slotStr = slotStr.replace(" ", "");
+            if (slotStr.contains("-")) {
+                String[] range = slotStr.split("-");
+                int start = Integer.parseInt(range[0]);
+                int end = Integer.parseInt(range[1]);
+                for (int i = start; i <= end; i++) {
+                    parsedSlots.add(i);
+                }
+            } else if (slotStr.contains(",")) {
+                String[] parts = slotStr.split(",");
+                for (String part : parts) {
+                    parsedSlots.add(Integer.parseInt(part));
+                }
+            } else {
+                parsedSlots.add(Integer.parseInt(slotStr));
+            }
+        }
+
+        int slotIndex = 0;
+        for (String color : colorList) {
+            if (slotIndex >= parsedSlots.size()) break;
+
+            ItemStack colorItemStack = new ItemStack(ArmorUtility.createColoredLeatherArmor(
+                    ArmorUtility.getColorByName(color.substring(0, 2)),
+                    EquipmentSlot.CHEST_PLATE
+            ));
+
+            ItemMeta colorItemMeta = colorItemStack.getItemMeta();
+            colorItemMeta.setDisplayName(StringUtility.getMessage(
+                    config.getString("menus.glow.items.color.title")
+                            .replace("{color}", color))
+            );
+            colorItemMeta.setLore(config.getStringList("menus.glow.items.color.lore")
+                    .stream().map(StringUtility::getMessage).collect(Collectors.toList()));
+            colorItemStack.setItemMeta(colorItemMeta);
+
+            inventory.setItem(parsedSlots.get(slotIndex), colorItemStack);
+            slotIndex++;
+        }
+
+        // close
+        ItemStack closeItemStack = new ItemStack(Material.valueOf(config.getString("menus.glow.items.close.type").toUpperCase()));
+        ItemMeta closeItemMeta = closeItemStack.getItemMeta();
+        closeItemMeta.setDisplayName(
+                StringUtility.getMessage(
+                        config.getString("menus.glow.items.close.title"))
+        );
+
+        closeItemMeta.setLore(config.getStringList("menus.glow.items.close.lore")
+                .stream()
+                .map(s -> StringUtility.getMessage(s)).collect(Collectors.toList()));
+        closeItemStack.setItemMeta(closeItemMeta);
+
+        if (config.getInt("menus.glow.items.close.slot") != -1) {
+            inventory.setItem(config.getInt("menus.glow.items.close.slot"), closeItemStack);
+        }
+
+        // reset
+        ItemStack resetItemStack = new ItemStack(Material.valueOf(config.getString("menus.glow.items.reset.type").toUpperCase()));
+        ItemMeta resetItemMeta = resetItemStack.getItemMeta();
+        resetItemMeta.setDisplayName(
+                StringUtility.getMessage(
+                        config.getString("menus.glow.items.reset.title"))
+        );
+
+        resetItemMeta.setLore(config.getStringList("menus.glow.items.reset.lore")
+                .stream()
+                .map(s -> StringUtility.getMessage(s)).collect(Collectors.toList()));
+        resetItemStack.setItemMeta(resetItemMeta);
+
+        if (config.getInt("menus.glow.items.reset.slot") != -1) {
+            inventory.setItem(config.getInt("menus.glow.items.reset.slot"), resetItemStack);
+        }
+    }
+
+    @Override
+    public void onClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player)) {
+            return;
+        }
+
+        if (!event.getView().getTitle().equals(
+                StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("menus.glow.title")))) {
+            return;
+        }
+
+        event.setCancelled(true);
+
+        Player player = (Player) event.getWhoClicked();
+        PlayerHolder playerHolder = PowerClans.getInstance().getDatabase().getUserPlayerHolder(player.getName());
+
+        if (event.getCurrentItem() == null) {
+            return;
+        }
+
+        String displayName = event.getCurrentItem().getItemMeta().getDisplayName();
+        FileConfiguration config = PowerClans.getInstance().getConfig();
+
+        if (displayName == null) {
+            return;
+        }
+
+        player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1, 1);
+
+        if (displayName.contains(StringUtility.getMessage(
+                config.getString("menus.glow.items.close.title")))) {
+
+            player.closeInventory();
+        } else if (displayName.contains(StringUtility.getMessage(
+                config.getString("menus.glow.items.reset.title")))) {
+
+            playerHolder.setGlowColor("none");
+            player.sendMessage(StringUtility.getMessage(config.getString("messages.glow-reset")));
+        } else {
+            for (String color : colorList) {
+                if (displayName.contains(color.substring(2))) {
+                    playerHolder.setGlowColor(color.substring(0, 2));
+                    player.sendMessage(StringUtility.getMessage(config.getString("messages.glow-set")
+                                    .replace("{color}", color)));
+                }
+            }
+        }
+    }
+}
+

@@ -1,10 +1,7 @@
 package me.katze.powerclans.manager;
 
 import me.katze.powerclans.inventory.AbstractInventory;
-import me.katze.powerclans.inventory.impl.ClanTopInventory;
-import me.katze.powerclans.inventory.impl.MainInventory;
-import me.katze.powerclans.inventory.impl.MembersInventory;
-import me.katze.powerclans.inventory.impl.YouClanInventory;
+import me.katze.powerclans.inventory.impl.*;
 
 import java.util.ArrayList;
 
@@ -20,6 +17,7 @@ public class InventoryManager {
         inventories.add(new YouClanInventory());
         inventories.add(new MembersInventory());
         inventories.add(new ClanTopInventory());
+        inventories.add(new GlowInventory());
     }
 
     public ArrayList<AbstractInventory> getInventories() {

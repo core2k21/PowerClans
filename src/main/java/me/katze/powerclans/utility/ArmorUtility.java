@@ -13,12 +13,38 @@ public class ArmorUtility {
 
     public static Color getColorByName(String name) {
         switch (name.toUpperCase()) {
-            case "RED": return Color.fromRGB(255, 0, 0);
-            case "BLUE": return Color.fromRGB(0, 0, 255);
-            case "GREEN": return Color.fromRGB(0, 255, 0);
-            case "YELLOW": return Color.fromRGB(255, 255, 0);
-            case "PURPLE": return Color.fromRGB(128, 0, 128);
-            case "PINK": return Color.fromRGB(255, 192, 203);
+            case "RED":
+            case "&C": return Color.fromRGB(255, 85, 85);
+            case "BLUE":
+            case "&9": return Color.fromRGB(85, 85, 255);
+            case "GREEN":
+            case "&A": return Color.fromRGB(85, 255, 85);
+            case "YELLOW":
+            case "&E": return Color.fromRGB(255, 255, 85);
+            case "PURPLE":
+            case "&5": return Color.fromRGB(170, 0, 170);
+            case "PINK":
+            case "&D": return Color.fromRGB(255, 85, 255);
+            case "GRAY":
+            case "&7": return Color.fromRGB(170, 170, 170);
+            case "DARK_GRAY":
+            case "&8": return Color.fromRGB(85, 85, 85);
+            case "BLACK":
+            case "&0": return Color.fromRGB(0, 0, 0);
+            case "WHITE":
+            case "&F": return Color.fromRGB(255, 255, 255);
+            case "AQUA":
+            case "&B": return Color.fromRGB(85, 255, 255);
+            case "DARK_RED":
+            case "&4": return Color.fromRGB(170, 0, 0);
+            case "DARK_GREEN":
+            case "&2": return Color.fromRGB(0, 170, 0);
+            case "DARK_BLUE":
+            case "&1": return Color.fromRGB(0, 0, 170);
+            case "GOLD":
+            case "&6": return Color.fromRGB(255, 170, 0);
+            case "DARK_AQUA":
+            case "&3": return Color.fromRGB(0, 170, 170);
             default: return null;
         }
     }
