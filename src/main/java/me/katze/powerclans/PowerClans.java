@@ -21,9 +21,7 @@ import me.katze.powerclans.manager.LogManager;
 import me.katze.powerclans.packet.EntityEquipmentPacket;
 import me.katze.powerclans.task.InviteClearTask;
 import me.katze.powerclans.task.MultiplyingTask;
-import me.katze.powerclans.task.cache.ClanCacheTask;
-import me.katze.powerclans.task.cache.GlowCacheTask;
-import me.katze.powerclans.task.cache.PvPCacheTask;
+import me.katze.powerclans.task.SaveDataTask;
 import me.katze.powerclans.utility.PlaceholderHook;
 import net.milkbowl.vault.economy.Economy;
 import org.bstats.bukkit.Metrics;
@@ -115,6 +113,7 @@ public final class PowerClans extends JavaPlugin {
         databaseManager.connect();
         databaseManager.createTable();
         databaseManager.updateColumns();
+        databaseManager.load();
 
         logManager = new LogManager();
 
@@ -129,6 +128,7 @@ public final class PowerClans extends JavaPlugin {
     @Override
     public void onDisable() {
         if (databaseManager != null) {
+            this.databaseManager.save();
             this.databaseManager.disconnect();
         }
         if (logManager != null) {
@@ -227,19 +227,15 @@ public final class PowerClans extends JavaPlugin {
 
     public void loadTasks() {
         new InviteClearTask().runTaskTimerAsynchronously(this, 72000, 72000);
+        new SaveDataTask().runTaskTimerAsynchronously(this,
+                getConfig().getLong("settings.save-data-delay") * 20,
+                getConfig().getLong("settings.save-data-delay") * 20);
 
         if (getConfig().getBoolean("settings.bank.multiplying.enabled")) {
             new MultiplyingTask().runTaskTimer(this,
                     getConfig().getLong("settings.bank.multiplying.delay-seconds") * 20,
                     getConfig().getLong("settings.bank.multiplying.delay-seconds") * 20);
         }
-
-        new PvPCacheTask().runTaskTimerAsynchronously(this, 0L,
-                10 * 20);
-        new ClanCacheTask().runTaskTimerAsynchronously(this, 0L,
-                10 * 20);
-        new GlowCacheTask().runTaskTimerAsynchronously(this, 0L,
-                10 * 20);
     }
 
     public static PowerClans getInstance() {

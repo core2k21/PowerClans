@@ -54,7 +54,7 @@ public class InventoryUtility {
 
             dataInput.close();
         } catch (IOException | ClassNotFoundException e) {
-            LOGGER.severe("Failed to deserialize inventory: " + e.getMessage());
+            LOGGER.severe("Error: " + e.getMessage());
         }
     }
 }

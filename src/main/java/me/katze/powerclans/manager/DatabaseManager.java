@@ -1,6 +1,8 @@
 package me.katze.powerclans.manager;
 
 import me.katze.powerclans.PowerClans;
+import me.katze.powerclans.holder.ClanHolder;
+import me.katze.powerclans.holder.PlayerHolder;
 import me.katze.powerclans.utility.StringUtility;
 import me.katze.powerclans.utility.InventoryUtility;
 import org.bukkit.Bukkit;
@@ -21,9 +23,9 @@ public class DatabaseManager {
     private static final Logger LOGGER = Logger.getLogger("PowerClans");
     private Connection connection;
 
-    public Map<String, Boolean> pvpCacheMap = new HashMap<>();
-    public Map<String, String> clanCacheMap = new HashMap<>();
-    public Map<String, String> glowColorCacheMap = new HashMap<>();
+    private Map<String, ClanHolder> clanList = new HashMap<>();
+    private Map<String, PlayerHolder> playerList = new HashMap<>();
+    private Map<String, Inventory> chestInventories = new HashMap<>();
 
     public void connect() {
         try {
@@ -32,7 +34,6 @@ public class DatabaseManager {
         } catch (SQLException | ClassNotFoundException e) {
             throw new RuntimeException(e);
         }
-
         LOGGER.info("Database connection successful!");
     }
 
@@ -48,37 +49,123 @@ public class DatabaseManager {
         }
     }
 
-    public void createClan(String owner, String clanName) {
-        String sqlClan = "INSERT INTO clans (name, owner, balance) VALUES (?, ?, 0);";
+    public void load() {
+        clanList.clear();
+        playerList.clear();
 
         try {
-            PreparedStatement stmt = null;
-            stmt = connection.prepareStatement(sqlClan, Statement.RETURN_GENERATED_KEYS);
+            String sqlClans = "SELECT * FROM clans;";
+            try (PreparedStatement stmt = connection.prepareStatement(sqlClans)) {
+                ResultSet rs = stmt.executeQuery();
+                while (rs.next()) {
+                    String name = rs.getString("name");
+                    String owner = rs.getString("owner");
+                    String zam = rs.getString("zam");
+                    String base = rs.getString("base");
+                    String chest = rs.getString("chest");
+                    int kills = rs.getInt("kills");
+                    int deaths = rs.getInt("deaths");
+                    boolean pvp = rs.getBoolean("pvp");
+                    String glowColor = rs.getString("glow_color");
+                    int balance = rs.getInt("balance");
 
-            stmt.setString(1, clanName);
-            stmt.setString(2, owner);
-            stmt.executeUpdate();
-
-            ResultSet generatedKeys = stmt.getGeneratedKeys();
-            if (generatedKeys.next()) {
-                int clanId = generatedKeys.getInt(1);
-
-                String sqlPlayer = "INSERT INTO players (name, kills, deaths, clan_id) VALUES (?, ?, ?, ?);";
-                PreparedStatement stmtPlayer = connection.prepareStatement(sqlPlayer);
-                stmtPlayer.setString(1, owner);
-                stmtPlayer.setInt(2, 0);
-                stmtPlayer.setInt(3, 0);
-                stmtPlayer.setInt(4, clanId);
-                stmtPlayer.executeUpdate();
+                    ClanHolder holder = new ClanHolder(owner, zam, base, chest, kills, deaths, pvp, glowColor, balance);
+                    clanList.put(name, holder);
+                }
             }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+            LOGGER.info("Successfully loaded clans data");
 
-        // Стандартные значения
-        setPvp(clanName, PowerClans.getInstance().getConfig().getBoolean(
-                "settings.default.pvp", false
-        ));
+            String sqlPlayers = "SELECT players.name AS player_name, clans.name AS clan_name, players.kills, players.deaths, players.mob_kills, players.block_breaks, players.block_placed " +
+                    "FROM players LEFT JOIN clans ON players.clan_id = clans.id;";
+            try (PreparedStatement stmt = connection.prepareStatement(sqlPlayers)) {
+                ResultSet rs = stmt.executeQuery();
+                while (rs.next()) {
+                    String name = rs.getString("player_name");
+                    String clan = rs.getString("clan_name");
+                    int kills = rs.getInt("kills");
+                    int deaths = rs.getInt("deaths");
+                    int mobKills = rs.getInt("mob_kills");
+                    int blockBreaks = rs.getInt("block_breaks");
+                    int blockPlaced = rs.getInt("block_placed");
+
+                    PlayerHolder holder = new PlayerHolder(clan, kills, deaths, mobKills, blockBreaks, blockPlaced);
+                    playerList.put(name, holder);
+                }
+            }
+            LOGGER.info("Successfully loaded players data");
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Error: " + e.getMessage(), e);
+        }
+    }
+
+    public void save() {
+        try {
+            Statement stmt = connection.createStatement();
+            stmt.executeUpdate("DELETE FROM players;");
+            stmt.executeUpdate("DELETE FROM clans;");
+
+            for (Map.Entry<String, ClanHolder> entry : clanList.entrySet()) {
+                String sql = "INSERT INTO clans (name, owner, zam, base, chest, kills, deaths, pvp, glow_color, balance) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
+                try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                    ClanHolder h = entry.getValue();
+                    ps.setString(1, entry.getKey());
+                    ps.setString(2, h.getOwner());
+                    ps.setString(3, h.getZam());
+                    ps.setString(4, h.getBase());
+                    ps.setString(5, h.getChest());
+                    ps.setInt(6, h.getKills());
+                    ps.setInt(7, h.getDeaths());
+                    ps.setBoolean(8, h.isPvp());
+                    ps.setString(9, h.getGlowColor());
+                    ps.setInt(10, h.getBalance());
+                    ps.executeUpdate();
+                }
+            }
+
+            Map<String, Integer> clanIds = new HashMap<>();
+            ResultSet rs = stmt.executeQuery("SELECT id, name FROM clans;");
+            while (rs.next()) {
+                clanIds.put(rs.getString("name"), rs.getInt("id"));
+            }
+
+            for (Map.Entry<String, PlayerHolder> entry : playerList.entrySet()) {
+                PlayerHolder h = entry.getValue();
+                Integer clanId = clanIds.get(h.getClan());
+                if (clanId == null) continue;
+
+                String sql = "INSERT INTO players (name, kills, deaths, mob_kills, block_breaks, block_placed, clan_id) VALUES (?, ?, ?, ?, ?, ?, ?);";
+                try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                    ps.setString(1, entry.getKey());
+                    ps.setInt(2, h.getKills());
+                    ps.setInt(3, h.getDeaths());
+                    ps.setInt(4, h.getMobKills());
+                    ps.setInt(5, h.getBlockBreaks());
+                    ps.setInt(6, h.getBlockPlaced());
+                    ps.setInt(7, clanId);
+                    ps.executeUpdate();
+                }
+            }
+            LOGGER.info("Successfully saving players and clans data!");
+        } catch (SQLException e) {
+            Bukkit.getLogger().severe("Error: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    public void createClan(String owner, String clanName) {
+        ClanHolder clanHolder = new ClanHolder
+                (owner,
+                        null,
+                        null,
+                        null,
+                        0,
+                        0, PowerClans.getInstance().getConfig().getBoolean(
+                    "settings.default.pvp", false),
+                        "none",
+                        0);
+
+        clanList.put(clanName, clanHolder);
     }
 
     public void createTable() {
@@ -174,195 +261,156 @@ public class DatabaseManager {
             }
 
         } catch (SQLException e) {
-            throw new RuntimeException("Ошибка при проверке или добавлении столбцов в таблицы: " + e.getMessage(), e);
+            throw new RuntimeException("Error: " + e.getMessage(), e);
         }
     }
 
+    public PlayerHolder getUserPlayerHolder(String playerName) {
+        for (String string : playerList.keySet()) {
+            if (string.equals(playerName)) {
+                return playerList.get(string);
+            }
+        }
+
+        return null;
+    }
+
+    public ClanHolder getUserClanHolder(String playerName) {
+        for (String string : playerList.keySet()) {
+            if (string.equals(playerName)) {
+                PlayerHolder playerHolder = playerList.get(string);
+
+                for (String clanName : clanList.keySet()) {
+                    if (clanName.equals(playerHolder.getClan())) {
+                        return clanList.get(clanName);
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
 
     // Users
     public void addUserKill(String playerName) {
-        String sql = "UPDATE players SET kills = kills + 1 WHERE name = ?;";
+        PlayerHolder playerHolder = getUserPlayerHolder(playerName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, playerName);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        playerHolder.setKills(
+                playerHolder.getKills() + 1
+        );
     }
 
     public void addUserKill(String playerName, int count) {
-        String sql = "UPDATE players SET kills = kills + " + count + " WHERE name = ?;";
+        PlayerHolder playerHolder = getUserPlayerHolder(playerName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, playerName);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        playerHolder.setKills(
+                playerHolder.getKills() + count
+        );
     }
 
     public void addUserDeath(String playerName) {
-        String sql = "UPDATE players SET deaths = deaths + 1 WHERE name = ?;";
+        PlayerHolder playerHolder = getUserPlayerHolder(playerName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, playerName);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        playerHolder.setDeaths(
+                playerHolder.getDeaths() + 1
+        );
     }
 
     public void addUserDeath(String playerName, int count) {
-        String sql = "UPDATE players SET deaths = deaths + " + count + " WHERE name = ?;";
+        PlayerHolder playerHolder = getUserPlayerHolder(playerName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, playerName);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        playerHolder.setDeaths(
+                playerHolder.getDeaths() + count
+        );
     }
 
     public void addMobKill(String playerName) {
-        String sql = "UPDATE players SET mob_kills = mob_kills + 1 WHERE name = ?;";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, playerName);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        PlayerHolder playerHolder = getUserPlayerHolder(playerName);
+
+        playerHolder.setMobKills(
+                playerHolder.getMobKills() + 1
+        );
     }
 
     public void addBlockBreak(String playerName) {
-        String sql = "UPDATE players SET block_breaks = block_breaks + 1 WHERE name = ?;";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, playerName);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        PlayerHolder playerHolder = getUserPlayerHolder(playerName);
+
+        playerHolder.setBlockBreaks(
+                playerHolder.getBlockBreaks() + 1
+        );
     }
 
     public void addBlockPlace(String playerName) {
-        String sql = "UPDATE players SET block_placed = block_placed + 1 WHERE name = ?;";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, playerName);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        PlayerHolder playerHolder = getUserPlayerHolder(playerName);
+
+        playerHolder.setBlockPlaced(
+                playerHolder.getBlockPlaced() + 1
+        );
     }
 
     public int getClanMobKills(String clanName) {
-        String sql = "SELECT SUM(mob_kills) FROM players WHERE clan_id = (SELECT id FROM clans WHERE name = ?)";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, clanName);
-            ResultSet rs = stmt.executeQuery();
-            return rs.next() ? rs.getInt(1) : 0;
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+        int count = 0;
+
+        for (String player : playerList.keySet()) {
+            PlayerHolder playerHolder = playerList.get(player);
+
+            if (playerHolder.getClan().equals(clanName)) {
+                count += playerHolder.getMobKills();
+            }
         }
+
+        return count;
     }
 
     public int getClanBlocksBroken(String clanName) {
-        String sql = "SELECT SUM(block_breaks) FROM players WHERE clan_id = (SELECT id FROM clans WHERE name = ?)";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, clanName);
-            ResultSet rs = stmt.executeQuery();
-            return rs.next() ? rs.getInt(1) : 0;
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+        int count = 0;
+
+        for (String player : playerList.keySet()) {
+            PlayerHolder playerHolder = playerList.get(player);
+
+            if (playerHolder.getClan().equals(clanName)) {
+                count += playerHolder.getBlockBreaks();
+            }
         }
+
+        return count;
     }
 
     public int getClanBlocksPlaced(String clanName) {
-        String sql = "SELECT SUM(block_placed) FROM players WHERE clan_id = (SELECT id FROM clans WHERE name = ?)";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, clanName);
-            ResultSet rs = stmt.executeQuery();
-            return rs.next() ? rs.getInt(1) : 0;
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+        int count = 0;
+
+        for (String player : playerList.keySet()) {
+            PlayerHolder playerHolder = playerList.get(player);
+
+            if (playerHolder.getClan().equals(clanName)) {
+                count += playerHolder.getBlockPlaced();
+            }
         }
+
+        return count;
     }
 
 
     public int getUserKills(String playerName) {
-        String sql = "SELECT kills FROM players WHERE name = ?;";
+        PlayerHolder playerHolder = getUserPlayerHolder(playerName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, playerName);
-            ResultSet rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return rs.getInt("kills");
-            } else {
-                return 0;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        return playerHolder.getKills();
     }
 
     public int getUserDeaths(String playerName) {
-        String sql = "SELECT deaths FROM players WHERE name = ?;";
+        PlayerHolder playerHolder = getUserPlayerHolder(playerName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, playerName);
-            ResultSet rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return rs.getInt("deaths");
-            } else {
-                return 0;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        return playerHolder.getDeaths();
     }
 
+    @Deprecated
     public String getUserClan(String playerName) {
-        String sql = "SELECT clans.name FROM clans INNER JOIN players ON clans.id = players.clan_id WHERE players.name = ?";
-
-        if (clanCacheMap.containsKey(playerName)) {
-            return clanCacheMap.get(playerName);
-        } else {
-            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-                stmt.setString(1, playerName);
-                ResultSet rs = stmt.executeQuery();
-
-                if (rs.next()) {
-                    return rs.getString("name");
-                }
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
-        }
-        return null;
+        return getUserPlayerHolder(playerName).getClan();
     }
 
+    @Deprecated
     public String getForceUserClan(String playerName) {
-        String sql = "SELECT clans.name FROM clans INNER JOIN players ON clans.id = players.clan_id WHERE players.name = ?";
-
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, playerName);
-            ResultSet rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return rs.getString("name");
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-
-        return null;
+        return getUserClan(playerName);
     }
 
     public boolean isClanOwner(String playerName) {
@@ -373,319 +421,163 @@ public class DatabaseManager {
     }
 
     public void leaveUser(String playerName) {
-        String deletePlayerSql = "DELETE FROM players WHERE name = ?;";
-
-        try {
-            PreparedStatement deletePlayerStmt = connection.prepareStatement(deletePlayerSql);
-            deletePlayerStmt.setString(1, playerName);
-            deletePlayerStmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        playerList.remove(playerName);
     }
 
     public void inviteUser(String playerName, String clanName) {
-        String getClanIdSql = "SELECT id FROM clans WHERE name = ?;";
-
-        try {
-            PreparedStatement getClanIdStmt = connection.prepareStatement(getClanIdSql);
-            getClanIdStmt.setString(1, clanName);
-            ResultSet rs = getClanIdStmt.executeQuery();
-
-            if (rs.next()) {
-                int clanId = rs.getInt("id");
-
-                String insertPlayerSql = "INSERT INTO players (name, kills, deaths, clan_id) VALUES (?, ?, ?, ?);";
-                PreparedStatement insertPlayerStmt = connection.prepareStatement(insertPlayerSql);
-                insertPlayerStmt.setString(1, playerName);
-                insertPlayerStmt.setInt(2, 0);
-                insertPlayerStmt.setInt(3, 0);
-                insertPlayerStmt.setInt(4, clanId);
-                insertPlayerStmt.executeUpdate();
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        playerList.put(
+                playerName, new PlayerHolder(clanName, 0, 0, 0,0,0)
+        );
     }
 
     // Clan
     public List<String> getClanMembers(String clanName) {
-        String sql = "SELECT name FROM players WHERE clan_id = (SELECT id FROM clans WHERE name = ?)";
-        List<String> users = new ArrayList<>();
+        List<String> memberList = new ArrayList<>();
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, clanName);
-            ResultSet rs = stmt.executeQuery();
+        for (String playerName : playerList.keySet()) {
+            PlayerHolder playerHolder = playerList.get(playerName);
 
-            while (rs.next()) {
-                users.add(rs.getString("name"));
+            if (playerHolder.getClan().equals(clanName)) {
+                memberList.add(playerName);
             }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
         }
 
-        return users;
+        if (memberList.isEmpty()) {
+            return null;
+        } else {
+            return memberList;
+        }
     }
 
     public int getClanKills(String clanName) {
-        String sql = "SELECT SUM(kills) FROM clans WHERE name = ?";
         int result = 0;
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, clanName);
-            ResultSet rs = stmt.executeQuery();
+        for (String playerName : playerList.keySet()) {
+            PlayerHolder playerHolder = playerList.get(playerName);
 
-            result = rs.next() ? rs.getInt(1) : 0;
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+            if (playerHolder.getClan().equals(clanName)) {
+                result += playerHolder.getKills();
+            }
         }
 
         return result;
     }
 
     public int getClanDeaths(String clanName) {
-        String sql = "SELECT SUM(deaths) FROM clans WHERE name = ?";
         int result = 0;
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, clanName);
-            ResultSet rs = stmt.executeQuery();
+        for (String playerName : playerList.keySet()) {
+            PlayerHolder playerHolder = playerList.get(playerName);
 
-            result = rs.next() ? rs.getInt(1) : 0;
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+            if (playerHolder.getClan().equals(clanName)) {
+                result += playerHolder.getDeaths();
+            }
         }
+
         return result;
     }
 
     public int getClanMembersCount(String clanName) {
-        String sql = "SELECT COUNT(*) FROM players WHERE clan_id = (SELECT id FROM clans WHERE name = ?)";
         int result = 0;
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, clanName);
-            ResultSet rs = stmt.executeQuery();
-            result = rs.next() ? rs.getInt(1) : 0;
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+        for (String playerName : playerList.keySet()) {
+            PlayerHolder playerHolder = playerList.get(playerName);
+
+            if (playerHolder.getClan().equals(clanName)) {
+                result++;
+            }
         }
 
         return result;
     }
 
     public void deleteClan(String clanName) {
-        String getClanIdSql = "SELECT id FROM clans WHERE name = ?;";
+        clanList.remove(clanName);
 
-        try {
-            PreparedStatement getClanIdStmt = connection.prepareStatement(getClanIdSql);
-            getClanIdStmt.setString(1, clanName);
+        for (String playerName : playerList.keySet()) {
+            PlayerHolder playerHolder = playerList.get(playerName);
 
-            ResultSet rs = getClanIdStmt.executeQuery();
-            if (rs.next()) {
-                int clanId = rs.getInt("id");
-
-                String deletePlayersSql = "DELETE FROM players WHERE clan_id = ?;";
-                PreparedStatement deletePlayersStmt = connection.prepareStatement(deletePlayersSql);
-                deletePlayersStmt.setInt(1, clanId);
-                deletePlayersStmt.executeUpdate();
-
-                String deleteClanSql = "DELETE FROM clans WHERE id = ?;";
-                PreparedStatement deleteClanStmt = connection.prepareStatement(deleteClanSql);
-                deleteClanStmt.setInt(1, clanId);
-                deleteClanStmt.executeUpdate();
+            if (playerHolder.getClan().equals(clanName)) {
+                playerList.remove(playerName);
             }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
         }
     }
 
     public boolean clanExists(String clanName) {
-        String sql = "SELECT COUNT(*) FROM clans WHERE name = ?;";
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, clanName);
-            ResultSet rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return rs.getInt(1) > 0;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-
-        return false;
-    }
-
-    public int getUserMobKills(String playerName) {
-        String sql = "SELECT mob_kills FROM players WHERE name = ?;";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, playerName);
-            ResultSet rs = stmt.executeQuery();
-            return rs.next() ? rs.getInt("mob_kills") : 0;
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        return clanList.get(clanName) != null;
     }
 
     public void setGlowColor(String clanName, String color) {
-        String sql = "UPDATE clans SET glow_color = ? WHERE name = ?;";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, color);
-            stmt.setString(2, clanName);
-            stmt.executeUpdate();
-            glowColorCacheMap.put(clanName, color);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        ClanHolder clanHolder = clanList.get(clanName);
+
+        clanHolder.setGlowColor(color);
     }
 
     public String getGlowColor(String clanName) {
-        if (glowColorCacheMap.containsKey(clanName)) {
-            return glowColorCacheMap.get(clanName);
-        }
+        ClanHolder clanHolder = clanList.get(clanName);
 
-        String sql = "SELECT glow_color FROM clans WHERE name = ?;";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, clanName);
-            ResultSet rs = stmt.executeQuery();
-            if (rs.next()) {
-                String color = rs.getString("glow_color");
-                glowColorCacheMap.put(clanName, color);
-                return color;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-        return null;
+        String color = clanHolder.getGlowColor();
+        return "none".equalsIgnoreCase(color) ? null : color;
     }
 
+    @Deprecated
     public String getForceGlowColor(String clanName) {
-        String sql = "SELECT glow_color FROM clans WHERE name = ?;";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, clanName);
-            ResultSet rs = stmt.executeQuery();
-            if (rs.next()) {
-                return rs.getString("glow_color");
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-        return null;
+        return getGlowColor(clanName);
     }
-
 
     public int getUserBlockBreaks(String playerName) {
-        String sql = "SELECT block_breaks FROM players WHERE name = ?;";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, playerName);
-            ResultSet rs = stmt.executeQuery();
-            return rs.next() ? rs.getInt("block_breaks") : 0;
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        PlayerHolder playerHolder = playerList.get(playerName);
+
+        return playerHolder.getBlockBreaks();
     }
 
     public int getUserBlockPlaced(String playerName) {
-        String sql = "SELECT block_placed FROM players WHERE name = ?;";
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, playerName);
-            ResultSet rs = stmt.executeQuery();
-            return rs.next() ? rs.getInt("block_placed") : 0;
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        PlayerHolder playerHolder = playerList.get(playerName);
+
+        return playerHolder.getBlockPlaced();
+    }
+
+    public int getUserMobKills(String playerName) {
+        PlayerHolder playerHolder = playerList.get(playerName);
+
+        return playerHolder.getMobKills();
     }
 
     public boolean getPvp(String clanName) {
-        String sql = "SELECT pvp FROM clans WHERE name = ?";
-
-        if (pvpCacheMap.containsKey(clanName)) {
-            return pvpCacheMap.get(clanName);
-        } else {
-            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-                stmt.setString(1, clanName);
-                ResultSet rs = stmt.executeQuery();
-
-                if (rs.next()) {
-                    return rs.getBoolean("pvp");
-                }
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
-        }
-
-        return false;
+        return clanList.get(clanName).isPvp();
     }
 
+    @Deprecated
     public boolean getForcePvp(String clanName) {
-        String sql = "SELECT pvp FROM clans WHERE name = ?";
-
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, clanName);
-            ResultSet rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return rs.getBoolean("pvp");
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-
-        return false;
+        return getPvp(clanName);
     }
 
     public void setPvp(String clanName, boolean status) {
-        String sql = "UPDATE clans SET pvp = ? WHERE name = ?;";
+        ClanHolder clanHolder = clanList.get(clanName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setBoolean(1, status);
-            stmt.setString(2, clanName);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        clanHolder.setPvp(status);
     }
 
     public void saveClanChest(String clanName, Inventory inventory) {
-        try {
-            String blockItemName = StringUtility.getMessage(PowerClans.getInstance().CHEST_BLOCKED_ITEM);
-            Map<Integer, ? extends ItemStack> barriers = inventory.all(Material.BARRIER);
+        String blockItemName = StringUtility.getMessage(PowerClans.getInstance().CHEST_BLOCKED_ITEM);
+        Map<Integer, ? extends ItemStack> barriers = inventory.all(Material.BARRIER);
 
-            for (Map.Entry<Integer, ? extends ItemStack> entry : barriers.entrySet()) {
-                ItemStack item = entry.getValue();
-                if (item != null && item.hasItemMeta()) {
-                    ItemMeta meta = item.getItemMeta();
-                    if (meta.hasDisplayName() && blockItemName.equals(meta.getDisplayName())) {
-                        inventory.setItem(entry.getKey(), null);
-                    }
+        for (Map.Entry<Integer, ? extends ItemStack> entry : barriers.entrySet()) {
+            ItemStack item = entry.getValue();
+            if (item != null && item.hasItemMeta()) {
+                ItemMeta meta = item.getItemMeta();
+                if (meta.hasDisplayName() && blockItemName.equals(meta.getDisplayName())) {
+                    inventory.setItem(entry.getKey(), null);
                 }
             }
-
-            String serializedInventory = InventoryUtility.serializer(inventory);
-            String sql = "UPDATE clans SET chest = ? WHERE name = ?;";
-            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-                connection.setAutoCommit(false);
-                stmt.setString(1, serializedInventory);
-                stmt.setString(2, clanName);
-                stmt.executeUpdate();
-                connection.commit();
-            } catch (SQLException e) {
-                connection.rollback();
-                throw new RuntimeException("Ошибка выполнения SQL-запроса: " + e.getMessage(), e);
-            } finally {
-                connection.setAutoCommit(true);
-            }
-        } catch (Exception e) {
-            throw new RuntimeException("Ошибка сохранения сундука клана: " + e.getMessage(), e);
         }
-    }
 
-    private Map<String, Inventory> chestInventories = new HashMap<>();
+        String serializedInventory = InventoryUtility.serializer(inventory);
+
+        ClanHolder clanHolder = clanList.get(clanName);
+
+        clanHolder.setChest(serializedInventory);
+    }
 
     public Inventory getClanChest(String clanName) {
         if (chestInventories.containsKey(clanName)) {
@@ -699,20 +591,11 @@ public class DatabaseManager {
                 PowerClans.getInstance().CHEST_SIZE,
                 StringUtility.getMessage(PowerClans.getInstance().CHEST_TITLE));
 
-        String sql = "SELECT chest FROM clans WHERE name = ?;";
+        ClanHolder clanHolder = clanList.get(clanName);
 
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, clanName);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    String string = rs.getString("chest");
-                    InventoryUtility.deserialize(inventory, string);
-                    PowerClans.getInstance().getLevelManager().handlingClanChest(inventory, clanName);
-                }
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        String string = clanHolder.getChest();
+        InventoryUtility.deserialize(inventory, string);
+        PowerClans.getInstance().getLevelManager().handlingClanChest(inventory, clanName);
 
         chestInventories.put(clanName, inventory);
 
@@ -720,227 +603,116 @@ public class DatabaseManager {
     }
 
     public void setClanBase(String clanName, Location location) {
-        String sql = "UPDATE clans SET base = ? WHERE name = ?;";
+        String locationFormatted = location.getWorld().getName() + "," + location.getX() + "," + location.getY() + ","
+                + location.getZ();
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
+        ClanHolder clanHolder = clanList.get(clanName);
 
-            String baseLocation = location.getWorld().getName() + "," + location.getX() + "," + location.getY() + ","
-                    + location.getZ();
-            stmt.setString(1, baseLocation);
-            stmt.setString(2, clanName);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        clanHolder.setBase(locationFormatted);
     }
 
     public void delClanBase(String clanName) {
-        String sql = "UPDATE clans SET base = NULL WHERE name = ?;";
+        ClanHolder clanHolder = clanList.get(clanName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, clanName);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        clanHolder.setBase(null);
     }
 
     public Location getClanBase(String clanName) {
-        String sql = "SELECT base FROM clans WHERE name = ?;";
+        ClanHolder clanHolder = clanList.get(clanName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, clanName);
-            ResultSet rs = stmt.executeQuery();
+        String baseLocation = clanHolder.getBase();
 
-            if (rs.next()) {
-                String baseLocation = rs.getString("base");
-
-                if (baseLocation == null) {
-                    return null;
-                }
-
-                String[] parts = baseLocation.split(",");
-                String worldName = parts[0];
-                double x = Double.parseDouble(parts[1]);
-                double y = Double.parseDouble(parts[2]);
-                double z = Double.parseDouble(parts[3]);
-
-                return new Location(Bukkit.getWorld(worldName), x, y, z);
-            } else {
-                return null;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+        if (baseLocation == null) {
+            return null;
         }
+
+        String[] parts = baseLocation.split(",");
+        String worldName = parts[0];
+        double x = Double.parseDouble(parts[1]);
+        double y = Double.parseDouble(parts[2]);
+        double z = Double.parseDouble(parts[3]);
+
+        return new Location(Bukkit.getWorld(worldName), x, y, z);
     }
 
     public void withdrawClan(String clanName, int amount) {
-        String sql = "UPDATE clans SET balance = balance - ? WHERE name = ? AND balance >= ?;";
+        ClanHolder clanHolder = clanList.get(clanName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setInt(1, amount);
-            stmt.setString(2, clanName);
-            stmt.setInt(3, amount);
-
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        clanHolder.setBalance(
+                clanHolder.getBalance() - amount
+        );
     }
 
-    public void setClanBalance(String clanName, int newBalance) {
-        String sql = "UPDATE clans SET balance = ? WHERE name = ?;";
+    public void setClanBalance(String clanName, int balance) {
+        ClanHolder clanHolder = clanList.get(clanName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setInt(1, newBalance);
-            stmt.setString(2, clanName);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        clanHolder.setBalance(balance);
     }
 
     public void depositClan(String clanName, int amount) {
-        String sql = "UPDATE clans SET balance = balance + ? WHERE name = ?;";
+        ClanHolder clanHolder = clanList.get(clanName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setInt(1, amount);
-            stmt.setString(2, clanName);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        clanHolder.setBalance(
+                clanHolder.getBalance() + amount
+        );
     }
 
     public int getClanBalance(String clanName) {
-        String sql = "SELECT balance FROM clans WHERE name = ?;";
+        ClanHolder clanHolder = clanList.get(clanName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, clanName);
-            ResultSet rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return rs.getInt("balance");
-            } else {
-                return 0;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        return clanHolder.getBalance();
     }
 
     public String getClanOwner(String clanName) {
-        String sql = "SELECT owner FROM clans WHERE name = ?;";
+        ClanHolder clanHolder = clanList.get(clanName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, clanName);
-            ResultSet rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return rs.getString("owner");
-            } else {
-                return null;
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        return clanHolder.getOwner();
     }
 
     public String getClanZam(String clanName) {
-        String sql = "SELECT zam FROM clans WHERE name = ?;";
+        ClanHolder clanHolder = clanList.get(clanName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, clanName);
-            ResultSet rs = stmt.executeQuery();
-
-            if (rs.next()) {
-                return rs.getString("zam");
-            } else {
-                return "-";
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        return clanHolder.getZam();
     }
 
     public void setClanZam(String clanName, String zam) {
-        String sql = "UPDATE clans SET zam = ? WHERE name = ?;";
+        ClanHolder clanHolder = clanList.get(clanName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, zam);
-            stmt.setString(2, clanName);
-
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        clanHolder.setZam(zam);
     }
 
-    public void setClanOwner(String clanName, String newOwner) {
-        String sql = "UPDATE clans SET owner = ? WHERE name = ?;";
+    public void setClanOwner(String clanName, String owner) {
         String currentOwner = getClanOwner(clanName);
         String clanZam = getClanZam(clanName);
 
-        if (clanZam != null && clanZam.equals(newOwner)) {
+        if (clanZam != null && clanZam.equals(owner)) {
             setClanZam(clanName, null);
         }
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, newOwner);
-            stmt.setString(2, clanName);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        ClanHolder clanHolder = clanList.get(clanName);
 
-        if (currentOwner != null && !currentOwner.equals(newOwner)) {
+        clanHolder.setOwner(owner);
+
+        if (currentOwner != null && !currentOwner.equals(owner)) {
             setClanZam(clanName, currentOwner);
         }
     }
 
     public void removeZam(String clanName) {
-        String sql = "UPDATE clans SET zam = NULL WHERE name = ?;";
+        ClanHolder clanHolder = clanList.get(clanName);
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.setString(1, clanName);
-            int rowsUpdated = stmt.executeUpdate();
-
-            if (rowsUpdated == 0) {
-                throw new RuntimeException("Clan not found: " + clanName);
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        clanHolder.setZam(null);
     }
 
+    @Deprecated
     public List<String> getClans() {
-        String sql = "SELECT name FROM clans;";
-        List<String> clanNames = new ArrayList<>();
+        List<String> clans = new ArrayList<>();
 
-        try {
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            ResultSet rs = stmt.executeQuery();
-
-            while (rs.next()) {
-                clanNames.add(rs.getString("name"));
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+        for (String string : clanList.keySet()) {
+            clans.add(string);
         }
 
-        return clanNames;
+        return clans;
     }
 
     public List<String> getClansKills() {
