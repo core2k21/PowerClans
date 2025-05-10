@@ -38,11 +38,15 @@ public class LevelManager {
 
         int level = 1;
         for (int i = 1; i <= 25; i++) {
-            int neededPoints = config.getInt("settings.levels.level-" + i + ".need-points", -1);
-            if (neededPoints == -1 || totalPoints < neededPoints) {
+            String levelPath = "settings.levels.level-" + i + ".need-points";
+            if (!config.contains(levelPath)) continue;
+
+            int neededPoints = config.getInt(levelPath);
+            if (totalPoints >= neededPoints) {
+                level = i;
+            } else {
                 break;
             }
-            level = i;
         }
 
         return level;

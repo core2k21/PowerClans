@@ -182,6 +182,7 @@ menus:
       close:
         title: "&cЗакрыть"
         slot: 53
+        # Для указания головы используйте - "head:ej4u27tfRFjbf2gjg14hg2hj14j"
         type: BARRIER
         lore:
           - "&r"

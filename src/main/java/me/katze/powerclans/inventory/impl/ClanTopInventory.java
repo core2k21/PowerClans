@@ -2,6 +2,7 @@ package me.katze.powerclans.inventory.impl;
 
 import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.inventory.AbstractInventory;
+import me.katze.powerclans.utility.HeadUtility;
 import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -133,16 +134,13 @@ public class ClanTopInventory extends AbstractInventory {
         new BukkitRunnable() {
             @Override
             public void run() {
-                List<String> topList = new ArrayList<>();
+                List<String> topList;
 
-                // Получаем данные о кланах асинхронно
-                if (typeMap.get(player.getName()) == null) {
-                    typeMap.put(player.getName(), "убийствам");
-                    topList = PowerClans.getInstance().getDatabase().getClansKills();
-                } else if (typeMap.get(player.getName()).equals("уровням")) {
+                String type = typeMap.getOrDefault(player.getName(), "убийствам");
+                typeMap.putIfAbsent(player.getName(), type);
+
+                if (type.equals("уровням")) {
                     topList = PowerClans.getInstance().getLevelManager().getClansLevel();
-                } else if (typeMap.get(player.getName()).equals("убийствам")) {
-                    topList = PowerClans.getInstance().getDatabase().getClansKills();
                 } else {
                     topList = PowerClans.getInstance().getDatabase().getClansKills();
                 }
@@ -151,28 +149,25 @@ public class ClanTopInventory extends AbstractInventory {
                 int endIndex = Math.min((page + 1) * maxClansPerPage, topList.size());
                 int clanIndex = 0;
 
-                // Очистить инвентарь перед заполнением
                 inventory.clear();
                 updateItems(player, page, topList.size(), maxClansPerPage);
 
                 FileConfiguration config = PowerClans.getInstance().getConfig();
+                String rawType = config.getString("menus.clan-top.items.item.type");
 
-                // Заполняем инвентарь с данными о кланах
                 for (String string : config.getStringList("menus.clan-top.items.item.slots")) {
                     String[] parts = string.split("-");
                     int num1 = Integer.parseInt(parts[0]);
                     int num2 = Integer.parseInt(parts[1]);
 
-                    if (num1 == 0 && num2 == 0) {
-                        continue;
-                    }
+                    if (num1 == 0 && num2 == 0) continue;
 
                     for (int i = num1; i <= num2; i++) {
-                        if (clanIndex >= topList.size() || startIndex + clanIndex >= endIndex) {
-                            break;
-                        }
+                        if (clanIndex >= topList.size() || startIndex + clanIndex >= endIndex) break;
+
                         String currentClan = topList.get(startIndex + clanIndex);
                         int currentTopPosition = startIndex + clanIndex + 1;
+
                         int kills = PowerClans.getInstance().getDatabase().getClanKills(currentClan);
                         int deaths = PowerClans.getInstance().getDatabase().getClanDeaths(currentClan);
                         int level = PowerClans.getInstance().getLevelManager().getClanLevel(currentClan);
@@ -183,38 +178,56 @@ public class ClanTopInventory extends AbstractInventory {
                         long mob_kills = PowerClans.getInstance().getDatabase().getClanMobKills(currentClan);
                         int chest_slots = PowerClans.getInstance().getLevelManager().getAvailableChestSlots(currentClan);
                         double balance_multiplying = PowerClans.getInstance().getLevelManager().getMultiplyingPercent(currentClan);
+                        int member_count = PowerClans.getInstance().getDatabase().getClanMembers(currentClan).toArray().length;
+                        int max_member_count = PowerClans.getInstance().getLevelManager().getMaxMembers(
+                                PowerClans.getInstance().getLevelManager().getClanLevel(currentClan)
+                        );
 
-                        // Логика создания предмета
-                        ItemStack pInfoItemStack = new ItemStack(Material.valueOf(config.getString("menus.clan-top.items.item.type").toUpperCase()));
-                        ItemMeta pInfoItemMeta = pInfoItemStack.getItemMeta();
-                        pInfoItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.clan-top.items.item.title"))
-                                .replace("{clan_top}", String.valueOf(currentTopPosition))
-                                .replace("{clan_name}", String.valueOf(currentClan))
-                                .replace("{clan_kills}", String.valueOf(kills))
-                                .replace("{clan_deaths}", String.valueOf(deaths))
-                                .replace("{clan_level}", String.valueOf(level))
-                                .replace("{breaks_blocks}", String.valueOf(block_breaks))
-                                .replace("{placed_blocks}", String.valueOf(block_placed))
-                                .replace("{mob_kills}", String.valueOf(mob_kills))
-                                .replace("{chest_slots}", String.valueOf(chest_slots))
-                                .replace("{balance_multiplying}", String.valueOf(balance_multiplying))
-                                .replace("{clan_owner}", owner));
+                        ItemStack pInfoItemStack;
+                        if (rawType.toLowerCase().startsWith("head:")) {
+                            String texture = rawType.substring("head:".length());
+                            pInfoItemStack = HeadUtility.getCustomSkull(texture);
+                        } else {
+                            Material mat = Material.matchMaterial(rawType.toUpperCase());
+                            pInfoItemStack = new ItemStack(mat != null ? mat : Material.STONE);
+                        }
 
-                        pInfoItemMeta.setLore(config.getStringList("menus.clan-top.items.item.lore")
-                                .stream()
-                                .map(s -> StringUtility.getMessage(s)
-                                        .replace("{clan_top}", String.valueOf(currentTopPosition))
-                                        .replace("{clan_name}", String.valueOf(currentClan))
-                                        .replace("{clan_kills}", String.valueOf(kills))
-                                        .replace("{clan_deaths}", String.valueOf(deaths))
-                                        .replace("{clan_level}", String.valueOf(level))
-                                        .replace("{breaks_blocks}", String.valueOf(block_breaks))
-                                        .replace("{placed_blocks}", String.valueOf(block_placed))
-                                        .replace("{mob_kills}", String.valueOf(mob_kills))
-                                        .replace("{chest_slots}", String.valueOf(chest_slots))
-                                        .replace("{balance_multiplying}", String.valueOf(balance_multiplying))
-                                        .replace("{clan_owner}", owner)).collect(Collectors.toList()));
-                        pInfoItemStack.setItemMeta(pInfoItemMeta);
+                        ItemMeta meta = pInfoItemStack.getItemMeta();
+                        if (meta != null) {
+                            meta.setDisplayName(StringUtility.getMessage(config.getString("menus.clan-top.items.item.title"))
+                                    .replace("{clan_top}", String.valueOf(currentTopPosition))
+                                    .replace("{clan_name}", currentClan)
+                                    .replace("{clan_kills}", String.valueOf(kills))
+                                    .replace("{clan_deaths}", String.valueOf(deaths))
+                                    .replace("{clan_level}", String.valueOf(level))
+                                    .replace("{breaks_blocks}", String.valueOf(block_breaks))
+                                    .replace("{placed_blocks}", String.valueOf(block_placed))
+                                    .replace("{mob_kills}", String.valueOf(mob_kills))
+                                    .replace("{member_count}", String.valueOf(member_count))
+                                    .replace("{max_member_count}", String.valueOf(max_member_count))
+                                    .replace("{chest_slots}", String.valueOf(chest_slots))
+                                    .replace("{balance_multiplying}", String.valueOf(balance_multiplying))
+                                    .replace("{clan_owner}", owner)
+                            );
+                            List<String> lore = config.getStringList("menus.clan-top.items.item.lore").stream()
+                                    .map(s -> StringUtility.getMessage(s)
+                                            .replace("{clan_top}", String.valueOf(currentTopPosition))
+                                            .replace("{clan_name}", currentClan)
+                                            .replace("{clan_kills}", String.valueOf(kills))
+                                            .replace("{clan_deaths}", String.valueOf(deaths))
+                                            .replace("{clan_level}", String.valueOf(level))
+                                            .replace("{breaks_blocks}", String.valueOf(block_breaks))
+                                            .replace("{member_count}", String.valueOf(member_count))
+                                            .replace("{max_member_count}", String.valueOf(max_member_count))
+                                            .replace("{placed_blocks}", String.valueOf(block_placed))
+                                            .replace("{mob_kills}", String.valueOf(mob_kills))
+                                            .replace("{chest_slots}", String.valueOf(chest_slots))
+                                            .replace("{balance_multiplying}", String.valueOf(balance_multiplying))
+                                            .replace("{clan_owner}", owner)
+                                    ).collect(Collectors.toList());
+                            meta.setLore(lore);
+                            pInfoItemStack.setItemMeta(meta);
+                        }
 
                         inventory.setItem(i, pInfoItemStack);
                         clanIndex++;
@@ -229,76 +242,97 @@ public class ClanTopInventory extends AbstractInventory {
     }
 
     private void updateItems(Player player, int page, int totalClans, int maxClansPerPage) {
-       FileConfiguration config = PowerClans.getInstance().getConfig();
+        FileConfiguration config = PowerClans.getInstance().getConfig();
 
-        // Стрелка влево
+        // arrow-left
         if (page > 0) {
-            ItemStack arrowLeftItemStack = new ItemStack(Material.valueOf(config.getString("menus.clan-top.items.arrow-left.type").toUpperCase()));
-            ItemMeta arrowLeftItemMeta = arrowLeftItemStack.getItemMeta();
-            arrowLeftItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.clan-top.items.arrow-left.title")));
-            arrowLeftItemMeta.setLore(config.getStringList("menus.clan-top.items.arrow-left.lore").stream().map(s -> StringUtility.getMessage(s)).collect(Collectors.toList()));
-            arrowLeftItemStack.setItemMeta(arrowLeftItemMeta);
+            String rawType = config.getString("menus.clan-top.items.arrow-left.type");
+            ItemStack arrowLeftItemStack;
+            if (rawType.toLowerCase().startsWith("head:")) {
+                arrowLeftItemStack = HeadUtility.getCustomSkull(rawType.substring(5));
+            } else {
+                arrowLeftItemStack = new ItemStack(Material.valueOf(rawType.toUpperCase()));
+            }
+            ItemMeta meta = arrowLeftItemStack.getItemMeta();
+            meta.setDisplayName(StringUtility.getMessage(config.getString("menus.clan-top.items.arrow-left.title")));
+            meta.setLore(config.getStringList("menus.clan-top.items.arrow-left.lore").stream().map(StringUtility::getMessage).collect(Collectors.toList()));
+            arrowLeftItemStack.setItemMeta(meta);
             inventory.setItem(config.getInt("menus.clan-top.items.arrow-left.slot"), arrowLeftItemStack);
         } else {
             inventory.clear(config.getInt("menus.clan-top.items.arrow-left.slot"));
         }
 
         String typeItemNewType;
+        String currentType = typeMap.get(player.getName());
 
-        if (typeMap.get(player.getName()) == null) {
+        if (currentType == null) {
             typeMap.put(player.getName(), "убийствам");
-
             typeItemNewType = "уровням";
-        } else if (typeMap.get(player.getName()).equals("уровням")) {
+        } else if (currentType.equals("уровням")) {
             typeItemNewType = "убийствам";
-        } else if (typeMap.get(player.getName()).equals("убийствам")) {
-            typeItemNewType = "уровням";
         } else {
-            typeItemNewType = "убийствам";
+            typeItemNewType = "уровням";
         }
 
         // back
-        ItemStack backItemStack = new ItemStack(Material.valueOf(config.getString("menus.clan-top.items.back.type").toUpperCase()));
+        String backType = config.getString("menus.clan-top.items.back.type");
+        ItemStack backItemStack;
+        if (backType.toLowerCase().startsWith("head:")) {
+            backItemStack = HeadUtility.getCustomSkull(backType.substring(5));
+        } else {
+            backItemStack = new ItemStack(Material.valueOf(backType.toUpperCase()));
+        }
         ItemMeta backItemMeta = backItemStack.getItemMeta();
         backItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.clan-top.items.back.title")));
-        backItemMeta.setLore(config.getStringList("menus.clan-top.items.back.lore")
-                .stream()
-                .map(s -> StringUtility.getMessage(s)).collect(Collectors.toList()));
+        backItemMeta.setLore(config.getStringList("menus.clan-top.items.back.lore").stream().map(StringUtility::getMessage).collect(Collectors.toList()));
         backItemStack.setItemMeta(backItemMeta);
-
         if (config.getInt("menus.clan-top.items.back.slot") != -1) {
             inventory.setItem(config.getInt("menus.clan-top.items.back.slot"), backItemStack);
         }
 
-        // type
-        ItemStack typeItemStack = new ItemStack(Material.valueOf(config.getString("menus.clan-top.items.change-type.type").toUpperCase()));
+        // change-type
+        String changeType = config.getString("menus.clan-top.items.change-type.type");
+        ItemStack typeItemStack;
+        if (changeType.toLowerCase().startsWith("head:")) {
+            typeItemStack = HeadUtility.getCustomSkull(changeType.substring(5));
+        } else {
+            typeItemStack = new ItemStack(Material.valueOf(changeType.toUpperCase()));
+        }
         ItemMeta typeItemMeta = typeItemStack.getItemMeta();
-        typeItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.clan-top.items.change-type.title")
-                .replace("{type}", typeItemNewType)));
-        typeItemMeta.setLore(config.getStringList("menus.clan-top.items.change-type.lore")
-                .stream()
-                .map(s -> StringUtility.getMessage(s)
-                        .replace("{type}", typeItemNewType)).collect(Collectors.toList()));
+        typeItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.clan-top.items.change-type.title").replace("{type}", typeItemNewType)));
+        typeItemMeta.setLore(config.getStringList("menus.clan-top.items.change-type.lore").stream()
+                .map(s -> StringUtility.getMessage(s.replace("{type}", typeItemNewType))).collect(Collectors.toList()));
         typeItemStack.setItemMeta(typeItemMeta);
-
         if (config.getInt("menus.clan-top.items.change-type.slot") != -1) {
             inventory.setItem(config.getInt("menus.clan-top.items.change-type.slot"), typeItemStack);
         }
 
-        // Стрелка вправо
+        // arrow-right
         if ((page + 1) * maxClansPerPage < totalClans) {
-            ItemStack arrowRightItemStack = new ItemStack(Material.valueOf(config.getString("menus.clan-top.items.arrow-right.type").toUpperCase()));
-            ItemMeta arrowRightItemMeta = arrowRightItemStack.getItemMeta();
-            arrowRightItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.clan-top.items.arrow-right.title")));
-            arrowRightItemMeta.setLore(config.getStringList("menus.clan-top.items.arrow-right.lore").stream().map(s -> StringUtility.getMessage(s)).collect(Collectors.toList()));
-            arrowRightItemStack.setItemMeta(arrowRightItemMeta);
+            String rawType = config.getString("menus.clan-top.items.arrow-right.type");
+            ItemStack arrowRightItemStack;
+            if (rawType.toLowerCase().startsWith("head:")) {
+                arrowRightItemStack = HeadUtility.getCustomSkull(rawType.substring(5));
+            } else {
+                arrowRightItemStack = new ItemStack(Material.valueOf(rawType.toUpperCase()));
+            }
+            ItemMeta meta = arrowRightItemStack.getItemMeta();
+            meta.setDisplayName(StringUtility.getMessage(config.getString("menus.clan-top.items.arrow-right.title")));
+            meta.setLore(config.getStringList("menus.clan-top.items.arrow-right.lore").stream().map(StringUtility::getMessage).collect(Collectors.toList()));
+            arrowRightItemStack.setItemMeta(meta);
             inventory.setItem(config.getInt("menus.clan-top.items.arrow-right.slot"), arrowRightItemStack);
         } else {
             inventory.clear(config.getInt("menus.clan-top.items.arrow-right.slot"));
         }
 
         // fill
-        ItemStack fillItemStack = new ItemStack(Material.valueOf(config.getString("menus.clan-top.items.fill.type").toUpperCase()));
+        String fillType = config.getString("menus.clan-top.items.fill.type");
+        ItemStack fillItemStack;
+        if (fillType.toLowerCase().startsWith("head:")) {
+            fillItemStack = HeadUtility.getCustomSkull(fillType.substring(5));
+        } else {
+            fillItemStack = new ItemStack(Material.valueOf(fillType.toUpperCase()));
+        }
         ItemMeta fillItemMeta = fillItemStack.getItemMeta();
         fillItemMeta.setDisplayName("");
         fillItemStack.setItemMeta(fillItemMeta);
@@ -307,11 +341,7 @@ public class ClanTopInventory extends AbstractInventory {
             String[] parts = string.split("-");
             int num1 = Integer.parseInt(parts[0]);
             int num2 = Integer.parseInt(parts[1]);
-
-            if (num1 == 0 && num2 == 0) {
-                continue;
-            }
-
+            if (num1 == 0 && num2 == 0) continue;
             for (int i = num1; i <= num2; i++) {
                 inventory.setItem(i, fillItemStack);
             }

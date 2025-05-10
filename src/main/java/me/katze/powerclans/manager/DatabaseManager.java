@@ -515,12 +515,15 @@ public class DatabaseManager {
     public void deleteClan(String clanName) {
         clanList.remove(clanName);
 
-        for (String playerName : playerList.keySet()) {
-            PlayerHolder playerHolder = playerList.get(playerName);
-
-            if (playerHolder.getClan().equals(clanName)) {
-                playerList.remove(playerName);
+        List<String> toRemove = new ArrayList<>();
+        for (Map.Entry<String, PlayerHolder> entry : playerList.entrySet()) {
+            if (clanName.equals(entry.getValue().getClan())) {
+                toRemove.add(entry.getKey());
             }
+        }
+
+        for (String playerName : toRemove) {
+            playerList.remove(playerName);
         }
     }
 

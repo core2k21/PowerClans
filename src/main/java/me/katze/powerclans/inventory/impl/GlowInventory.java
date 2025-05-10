@@ -12,6 +12,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -74,6 +75,11 @@ public class GlowInventory extends AbstractInventory {
             );
             colorItemMeta.setLore(config.getStringList("menus.glow.items.color.lore")
                     .stream().map(StringUtility::getMessage).collect(Collectors.toList()));
+
+            for (ItemFlag flag : ItemFlag.values()) {
+                colorItemMeta.addItemFlags(flag);
+            }
+
             colorItemStack.setItemMeta(colorItemMeta);
 
             inventory.setItem(parsedSlots.get(slotIndex), colorItemStack);

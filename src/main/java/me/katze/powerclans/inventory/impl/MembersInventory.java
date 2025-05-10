@@ -2,6 +2,7 @@ package me.katze.powerclans.inventory.impl;
 
 import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.inventory.AbstractInventory;
+import me.katze.powerclans.utility.HeadUtility;
 import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -110,55 +111,63 @@ public class MembersInventory extends AbstractInventory {
                 inventory.clear();
                 updateItems(player, page, members.size(), maxMembersPerPage);
 
-                // Заполнение слотов
                 FileConfiguration config = PowerClans.getInstance().getConfig();
+
                 for (String string : config.getStringList("menus.members.items.player.slots")) {
                     String[] parts = string.split("-");
                     int num1 = Integer.parseInt(parts[0]);
                     int num2 = Integer.parseInt(parts[1]);
 
-                    if (num1 == 0 && num2 == 0) {
-                        continue;
-                    }
+                    if (num1 == 0 && num2 == 0) continue;
 
                     for (int i = num1; i <= num2; i++) {
-                        if (playerIndex >= members.size() || startIndex + playerIndex >= endIndex) {
-                            break;
-                        }
+                        if (playerIndex >= members.size() || startIndex + playerIndex >= endIndex) break;
+
                         String currentPlayerName = members.get(startIndex + playerIndex);
 
-                        // Логика создания предмета
+                        // Ранг игрока
                         String rank = StringUtility.getMessage(PowerClans.getInstance().RANK_PLAYER_PREFIX);
                         if (PowerClans.getInstance().getDatabase().getClanOwner(userClan).equals(currentPlayerName)) {
                             rank = StringUtility.getMessage(PowerClans.getInstance().RANK_OWNER_PREFIX);
                         }
-
                         String clanZam = PowerClans.getInstance().getDatabase().getClanZam(userClan);
                         if (clanZam != null && clanZam.equals(currentPlayerName)) {
                             rank = StringUtility.getMessage(PowerClans.getInstance().RANK_ZAM_PREFIX);
                         }
 
-                        String finalRank = rank;
                         long kills = PowerClans.getInstance().getDatabase().getUserKills(currentPlayerName);
                         long deaths = PowerClans.getInstance().getDatabase().getUserDeaths(currentPlayerName);
                         long block_breaks = PowerClans.getInstance().getDatabase().getUserBlockBreaks(currentPlayerName);
                         long block_placed = PowerClans.getInstance().getDatabase().getUserBlockPlaced(currentPlayerName);
                         long mob_kills = PowerClans.getInstance().getDatabase().getUserMobKills(currentPlayerName);
 
-                        ItemStack pInfoItemStack = new ItemStack(Material.valueOf(config.getString("menus.members.items.player.type").toUpperCase()));
+                        // Создание предмета
+                        String rawType = config.getString("menus.members.items.player.type");
+                        ItemStack pInfoItemStack;
+                        if (rawType.toLowerCase().startsWith("head:")) {
+                            String texture = rawType.substring(5);
+                            pInfoItemStack = HeadUtility.getCustomSkull(texture);
+                        } else {
+                            Material mat = Material.matchMaterial(rawType.toUpperCase());
+                            pInfoItemStack = new ItemStack(mat != null ? mat : Material.STONE);
+                        }
+
                         ItemMeta pInfoItemMeta = pInfoItemStack.getItemMeta();
-                        pInfoItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.members.items.player.title")).replace("{player_name}", currentPlayerName));
-                        pInfoItemMeta.setLore(config.getStringList("menus.members.items.player.lore")
-                                .stream()
-                                .map(s -> StringUtility.getMessage(s)
-                                        .replace("{rank}", finalRank)
-                                        .replace("{kills}", String.valueOf(kills))
-                                        .replace("{breaks_blocks}", String.valueOf(block_breaks))
-                                        .replace("{placed_blocks}", String.valueOf(block_placed))
-                                        .replace("{mob_kills}", String.valueOf(mob_kills))
-                                        .replace("{death}", String.valueOf(deaths)))
-                                .collect(Collectors.toList()));
-                        pInfoItemStack.setItemMeta(pInfoItemMeta);
+                        if (pInfoItemMeta != null) {
+                            pInfoItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.members.items.player.title"))
+                                    .replace("{player_name}", currentPlayerName));
+                            String finalRank = rank;
+                            pInfoItemMeta.setLore(config.getStringList("menus.members.items.player.lore").stream()
+                                    .map(s -> StringUtility.getMessage(s)
+                                            .replace("{rank}", finalRank)
+                                            .replace("{kills}", String.valueOf(kills))
+                                            .replace("{death}", String.valueOf(deaths))
+                                            .replace("{breaks_blocks}", String.valueOf(block_breaks))
+                                            .replace("{placed_blocks}", String.valueOf(block_placed))
+                                            .replace("{mob_kills}", String.valueOf(mob_kills)))
+                                    .collect(Collectors.toList()));
+                            pInfoItemStack.setItemMeta(pInfoItemMeta);
+                        }
 
                         inventory.setItem(i, pInfoItemStack);
                         playerIndex++;
@@ -170,51 +179,64 @@ public class MembersInventory extends AbstractInventory {
         }.runTaskAsynchronously(PowerClans.getInstance());
     }
 
+
     private void updateItems(Player player, int page, int totalMembers, int maxMembersPerPage) {
         new BukkitRunnable() {
             @Override
             public void run() {
                 FileConfiguration config = PowerClans.getInstance().getConfig();
 
-                // Стрелка влево
+                // arrow-left
                 if (page > 0) {
-                    ItemStack arrowLeftItemStack = new ItemStack(Material.valueOf(config.getString("menus.members.items.arrow-left.type").toUpperCase()));
-                    ItemMeta arrowLeftItemMeta = arrowLeftItemStack.getItemMeta();
-                    arrowLeftItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.members.items.arrow-left.title")));
-                    arrowLeftItemMeta.setLore(config.getStringList("menus.members.items.arrow-left.lore").stream().map(s -> StringUtility.getMessage(s)).collect(Collectors.toList()));
-                    arrowLeftItemStack.setItemMeta(arrowLeftItemMeta);
+                    String rawType = config.getString("menus.members.items.arrow-left.type");
+                    ItemStack arrowLeftItemStack = rawType.toLowerCase().startsWith("head:")
+                            ? HeadUtility.getCustomSkull(rawType.substring(5))
+                            : new ItemStack(Material.valueOf(rawType.toUpperCase()));
+                    ItemMeta meta = arrowLeftItemStack.getItemMeta();
+                    meta.setDisplayName(StringUtility.getMessage(config.getString("menus.members.items.arrow-left.title")));
+                    meta.setLore(config.getStringList("menus.members.items.arrow-left.lore").stream()
+                            .map(StringUtility::getMessage).collect(Collectors.toList()));
+                    arrowLeftItemStack.setItemMeta(meta);
                     inventory.setItem(config.getInt("menus.members.items.arrow-left.slot"), arrowLeftItemStack);
                 } else {
                     inventory.clear(config.getInt("menus.members.items.arrow-left.slot"));
                 }
 
-                // Стрелка вправо
+                // arrow-right
                 if ((page + 1) * maxMembersPerPage < totalMembers) {
-                    ItemStack arrowRightItemStack = new ItemStack(Material.valueOf(config.getString("menus.members.items.arrow-right.type").toUpperCase()));
-                    ItemMeta arrowRightItemMeta = arrowRightItemStack.getItemMeta();
-                    arrowRightItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.members.items.arrow-right.title")));
-                    arrowRightItemMeta.setLore(config.getStringList("menus.members.items.arrow-right.lore").stream().map(s -> StringUtility.getMessage(s)).collect(Collectors.toList()));
-                    arrowRightItemStack.setItemMeta(arrowRightItemMeta);
+                    String rawType = config.getString("menus.members.items.arrow-right.type");
+                    ItemStack arrowRightItemStack = rawType.toLowerCase().startsWith("head:")
+                            ? HeadUtility.getCustomSkull(rawType.substring(5))
+                            : new ItemStack(Material.valueOf(rawType.toUpperCase()));
+                    ItemMeta meta = arrowRightItemStack.getItemMeta();
+                    meta.setDisplayName(StringUtility.getMessage(config.getString("menus.members.items.arrow-right.title")));
+                    meta.setLore(config.getStringList("menus.members.items.arrow-right.lore").stream()
+                            .map(StringUtility::getMessage).collect(Collectors.toList()));
+                    arrowRightItemStack.setItemMeta(meta);
                     inventory.setItem(config.getInt("menus.members.items.arrow-right.slot"), arrowRightItemStack);
                 } else {
                     inventory.clear(config.getInt("menus.members.items.arrow-right.slot"));
                 }
 
                 // back
-                ItemStack backItemStack = new ItemStack(Material.valueOf(config.getString("menus.members.items.back.type").toUpperCase()));
+                String backType = config.getString("menus.members.items.back.type");
+                ItemStack backItemStack = backType.toLowerCase().startsWith("head:")
+                        ? HeadUtility.getCustomSkull(backType.substring(5))
+                        : new ItemStack(Material.valueOf(backType.toUpperCase()));
                 ItemMeta backItemMeta = backItemStack.getItemMeta();
                 backItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.members.items.back.title")));
-                backItemMeta.setLore(config.getStringList("menus.members.items.back.lore")
-                        .stream()
-                        .map(s -> StringUtility.getMessage(s)).collect(Collectors.toList()));
+                backItemMeta.setLore(config.getStringList("menus.members.items.back.lore").stream()
+                        .map(StringUtility::getMessage).collect(Collectors.toList()));
                 backItemStack.setItemMeta(backItemMeta);
-
                 if (config.getInt("menus.members.items.back.slot") != -1) {
                     inventory.setItem(config.getInt("menus.members.items.back.slot"), backItemStack);
                 }
 
-                // Заполнители
-                ItemStack fillItemStack = new ItemStack(Material.valueOf(config.getString("menus.members.items.fill.type").toUpperCase()));
+                // fill
+                String fillType = config.getString("menus.members.items.fill.type");
+                ItemStack fillItemStack = fillType.toLowerCase().startsWith("head:")
+                        ? HeadUtility.getCustomSkull(fillType.substring(5))
+                        : new ItemStack(Material.valueOf(fillType.toUpperCase()));
                 ItemMeta fillItemMeta = fillItemStack.getItemMeta();
                 fillItemMeta.setDisplayName("");
                 fillItemStack.setItemMeta(fillItemMeta);
@@ -224,9 +246,7 @@ public class MembersInventory extends AbstractInventory {
                     int num1 = Integer.parseInt(parts[0]);
                     int num2 = Integer.parseInt(parts[1]);
 
-                    if (num1 == 0 && num2 == 0) {
-                        continue;
-                    }
+                    if (num1 == 0 && num2 == 0) continue;
 
                     for (int i = num1; i <= num2; i++) {
                         inventory.setItem(i, fillItemStack);
@@ -235,6 +255,7 @@ public class MembersInventory extends AbstractInventory {
             }
         }.runTaskAsynchronously(PowerClans.getInstance());
     }
+
 
     private int getClanSlots() {
         FileConfiguration config = PowerClans.getInstance().getConfig();

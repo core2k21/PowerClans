@@ -36,7 +36,9 @@ public class ClanInfo extends BaseCommand {
             return;
         }
 
-        if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()).equals(clanName)
+        String playerClan = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
+
+        if (playerClan != null && playerClan.equals(clanName)
         && PowerClans.getInstance().getConfig().getBoolean("menus.use-menus")) {
             YouClanInventory youClanInventory = new YouClanInventory();
 
