@@ -8,6 +8,7 @@ import me.katze.powerclans.utility.InventoryUtility;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -28,13 +29,36 @@ public class DatabaseManager {
     private Map<String, Inventory> chestInventories = new HashMap<>();
 
     public void connect() {
+        FileConfiguration config = PowerClans.getInstance().getConfig();
+        String type = config.getString("settings.database.type", "SQLite");
+
         try {
-            Class.forName("org.sqlite.JDBC");
-            this.connection = DriverManager.getConnection("jdbc:sqlite:plugins/PowerClans/database.db");
-        } catch (SQLException | ClassNotFoundException e) {
-            throw new RuntimeException(e);
+            if (type.equalsIgnoreCase("SQLite")) {
+                Class.forName("org.sqlite.JDBC");
+                String path = "jdbc:sqlite:plugins/PowerClans/database.db";
+                this.connection = DriverManager.getConnection(path);
+            } else if (type.equalsIgnoreCase("MySQL")) {
+                Class.forName("com.mysql.cj.jdbc.Driver");
+
+                String address = config.getString("settings.database.address", "localhost");
+                String database = config.getString("settings.database.database", "my_database");
+                String user = config.getString("settings.database.user", "root");
+                String password = config.getString("settings.database.password", "");
+
+                String[] hostParts = address.split(":");
+                String host = hostParts[0];
+                String port = hostParts.length > 1 ? hostParts[1] : "3306";
+
+                String url = "jdbc:mysql://" + host + ":" + port + "/" + database + "?useSSL=false&autoReconnect=true";
+                this.connection = DriverManager.getConnection(url, user, password);
+            } else {
+                throw new IllegalArgumentException("Unknown database type: " + type);
+            }
+
+            LOGGER.info("Database connection successful!");
+        } catch (Exception e) {
+            throw new RuntimeException("Database connection failed: " + e.getMessage(), e);
         }
-        LOGGER.info("Database connection successful!");
     }
 
     public void disconnect() {

@@ -141,7 +141,16 @@ settings:
   placeholders:
     # Если клан не будет найден, будет возвращего данное значение
     not-found: "&7Нету"
-
+  # База-данных
+  database:
+    # MySQL / SQLite
+    type: SQLite
+    # Можно указать порт используя "0.0.0.0:3001"
+    address: 0.0.0.0
+    # имя базы данных
+    database: "my_database"
+    user: "root"
+    password: "123qwerty"
   # Ранги кланов
   ranks:
     player:
