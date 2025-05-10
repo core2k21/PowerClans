@@ -25,7 +25,7 @@ public class LevelListener implements Listener {
     public Map<UUID, ProtectionKillHolder> protectionKillMap = new ConcurrentHashMap<>();
 
     @EventHandler
-    public void on(PlayerDeathEvent event) {
+    public void onPlayerDeath(PlayerDeathEvent event) {
         Player target = event.getEntity();
         Player killer = event.getEntity().getKiller();
 
@@ -54,7 +54,7 @@ public class LevelListener implements Listener {
                     }
 
                     holder.map.put(killerClan, now);
-                    handleLevelUP(killer, event);
+                    handleLevelUP(killer, ActionType.PLAYER_KILL);
                 }
             });
         }
@@ -67,7 +67,7 @@ public class LevelListener implements Listener {
 
         Bukkit.getScheduler().runTaskAsynchronously(PowerClans.getInstance(), () -> {
             if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) != null) {
-                handleLevelUP(player, event);
+                handleLevelUP(player, ActionType.BLOCK_BREAK);
             }
         });
     }
@@ -79,7 +79,7 @@ public class LevelListener implements Listener {
 
         Bukkit.getScheduler().runTaskAsynchronously(PowerClans.getInstance(), () -> {
             if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) != null) {
-                handleLevelUP(player, event);
+                handleLevelUP(player, ActionType.BLOCK_PLACE);
             }
         });
     }
@@ -91,23 +91,28 @@ public class LevelListener implements Listener {
 
         Bukkit.getScheduler().runTaskAsynchronously(PowerClans.getInstance(), () -> {
             if (PowerClans.getInstance().getDatabase().getUserClan(player.getName()) != null) {
-                handleLevelUP(player, event);
+                handleLevelUP(player, ActionType.MOB_KILL);
             }
         });
     }
 
-    private void handleLevelUP(Player player, Event event) {
+    private void handleLevelUP(Player player, ActionType type) {
         String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
         int before_level = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
 
-        if (event instanceof EntityDeathEvent) {
-            PowerClans.getInstance().getDatabase().addMobKill(player.getName());
-        } else if (event instanceof BlockPlaceEvent) {
-            PowerClans.getInstance().getDatabase().addBlockPlace(player.getName());
-        } else if (event instanceof BlockBreakEvent) {
-            PowerClans.getInstance().getDatabase().addBlockBreak(player.getName());
-        } else if (event instanceof PlayerDeathEvent) {
-            PowerClans.getInstance().getDatabase().addUserKill(player.getName());
+        switch (type) {
+            case PLAYER_KILL:
+                PowerClans.getInstance().getDatabase().addUserKill(player.getName());
+                break;
+            case MOB_KILL:
+                PowerClans.getInstance().getDatabase().addMobKill(player.getName());
+                break;
+            case BLOCK_PLACE:
+                PowerClans.getInstance().getDatabase().addBlockPlace(player.getName());
+                break;
+            case BLOCK_BREAK:
+                PowerClans.getInstance().getDatabase().addBlockBreak(player.getName());
+                break;
         }
 
         int after_level = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
@@ -140,5 +145,12 @@ public class LevelListener implements Listener {
                 }
             });
         }
+    }
+
+    enum ActionType {
+        PLAYER_KILL,
+        MOB_KILL,
+        BLOCK_PLACE,
+        BLOCK_BREAK
     }
 }
