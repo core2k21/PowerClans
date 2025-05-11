@@ -70,21 +70,21 @@ public class ClanChat extends BaseCommand {
 
         List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
 
+        String rank = StringUtility
+                .getMessage(PowerClans.getInstance().RANK_PLAYER_PREFIX);
+
+        if (PowerClans.getInstance().getDatabase().getClanOwner(clanName).equals(player.getName())) {
+            rank = StringUtility
+                    .getMessage(PowerClans.getInstance().RANK_OWNER_PREFIX);
+        }
+
+        String clanZam = PowerClans.getInstance().getDatabase().getClanZam(clanName);
+        if (clanZam != null && clanZam.equals(player.getName())) {
+            rank = StringUtility
+                    .getMessage(PowerClans.getInstance().RANK_ZAM_PREFIX);
+        }
+
         for (String member : clanMembers) {
-            String rank = StringUtility
-                    .getMessage(PowerClans.getInstance().RANK_PLAYER_PREFIX);
-
-            if (PowerClans.getInstance().getDatabase().getClanOwner(clanName).equals(member)) {
-                rank = StringUtility
-                        .getMessage(PowerClans.getInstance().RANK_OWNER_PREFIX);
-            }
-
-            String clanZam = PowerClans.getInstance().getDatabase().getClanZam(clanName);
-            if (clanZam != null && clanZam.equals(member)) {
-                rank = StringUtility
-                        .getMessage(PowerClans.getInstance().RANK_ZAM_PREFIX);
-            }
-
             Player clanMember = Bukkit.getPlayer(member);
             if (clanMember != null) {
                 clanMember.sendMessage(

@@ -49,6 +49,7 @@ public class ClanAccept extends BaseCommand {
                 Bukkit.getPlayer(owner).sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.invite-accepted"))
                         .replace("{player}", player.getName()));
             }
+            ClanInvite.inviteMap.remove(player.getName());
 
             PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " принял приглашение в клан " + clanName);
         } else {
