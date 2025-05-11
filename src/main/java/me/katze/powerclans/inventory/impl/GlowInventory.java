@@ -142,6 +142,7 @@ public class GlowInventory extends AbstractInventory {
         }
 
         String displayName = event.getCurrentItem().getItemMeta().getDisplayName();
+        int slot = event.getSlot();
         FileConfiguration config = PowerClans.getInstance().getConfig();
 
         if (displayName == null) {
@@ -150,12 +151,10 @@ public class GlowInventory extends AbstractInventory {
 
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1, 1);
 
-        if (displayName.contains(StringUtility.getMessage(
-                config.getString("menus.glow.items.close.title")))) {
+        if (slot == config.getInt("menus.glow.items.close.slot")) {
 
             player.closeInventory();
-        } else if (displayName.contains(StringUtility.getMessage(
-                config.getString("menus.glow.items.reset.title")))) {
+        } else if (slot == config.getInt("menus.glow.items.reset.slot")) {
 
             playerHolder.setGlowColor("none");
             player.sendMessage(StringUtility.getMessage(config.getString("messages.glow-reset")));

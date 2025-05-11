@@ -61,6 +61,7 @@ public class ClanTopInventory extends AbstractInventory {
         }
 
         String displayName = event.getCurrentItem().getItemMeta().getDisplayName();
+        int slot = event.getSlot();
         FileConfiguration config = PowerClans.getInstance().getConfig();
 
         if (displayName == null) {
@@ -92,19 +93,19 @@ public class ClanTopInventory extends AbstractInventory {
 
                 List<String> finalTopList = topList;
                 Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
-                    if (displayName.contains(StringUtility.getMessage(config.getString("menus.clan-top.items.back.title")))) {
+                    if (slot == config.getInt("menus.clan-top.items.back.slot")) {
                         MainInventory mainInventory = new MainInventory();
                         mainInventory.open(player);
                         return;
                     }
 
-                    if (displayName.contains(StringUtility.getMessage(config.getString("menus.clan-top.items.change-type.title")))) {
+                    if (slot == config.getInt("menus.clan-top.items.change-type.slot")) {
                         changeType(player);
                         new ClanTopInventory().open(player);
                         return;
                     }
 
-                    if (displayName.contains(StringUtility.getMessage(config.getString("menus.clan-top.items.arrow-left.title")))) {
+                    if (slot == config.getInt("menus.clan-top.items.arrow-left.slot")) {
                         int currentPage = pageMap.getOrDefault(player.getName(), 0);
                         if (currentPage > 0) {
                             pageMap.put(player.getName(), currentPage - 1);
@@ -115,7 +116,7 @@ public class ClanTopInventory extends AbstractInventory {
                         return;
                     }
 
-                    if (displayName.contains(StringUtility.getMessage(config.getString("menus.clan-top.items.arrow-right.title")))) {
+                    if (slot == config.getInt("menus.clan-top.items.arrow-right.slot")) {
                         int currentPage = pageMap.getOrDefault(player.getName(), 0);
                         if ((currentPage + 1) * maxClansPerPage < finalTopList.size()) {
                             pageMap.put(player.getName(), currentPage + 1);
@@ -185,11 +186,15 @@ public class ClanTopInventory extends AbstractInventory {
 
                         ItemStack pInfoItemStack;
                         if (rawType.toLowerCase().startsWith("head:")) {
-                            String texture = rawType.substring("head:".length());
+                            String texture = rawType.substring(5);
                             pInfoItemStack = HeadUtility.getCustomSkull(texture);
                         } else {
-                            Material mat = Material.matchMaterial(rawType.toUpperCase());
-                            pInfoItemStack = new ItemStack(mat != null ? mat : Material.STONE);
+                            if (rawType.equalsIgnoreCase("player_head")) {
+                                pInfoItemStack = HeadUtility.getPlayerHead(owner);
+                            } else {
+                                Material mat = Material.matchMaterial(rawType.toUpperCase());
+                                pInfoItemStack = new ItemStack(mat != null ? mat : Material.STONE);
+                            }
                         }
 
                         ItemMeta meta = pInfoItemStack.getItemMeta();

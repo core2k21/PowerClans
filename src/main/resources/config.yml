@@ -238,6 +238,7 @@ menus:
         title: "&e{player_name}"
         slots:
           - "0-45"
+        # Если тип player_head, голова автоматически заменится на голову главы клана
         type: player_head
         # Также доступно: {breaks_blocks} {placed_blocks} {mob_kills}
         lore:

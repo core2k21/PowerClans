@@ -154,6 +154,7 @@ public class YouClanInventory extends AbstractInventory {
         }
 
         String displayName = event.getCurrentItem().getItemMeta().getDisplayName();
+        int slot = event.getSlot();
         FileConfiguration config = PowerClans.getInstance().getConfig();
 
         if (displayName == null) {
@@ -162,17 +163,14 @@ public class YouClanInventory extends AbstractInventory {
 
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1, 1);
 
-        if (displayName.contains(StringUtility.getMessage(
-                config.getString("menus.you-clan.items.back.title")))) {
+        if (slot == config.getInt("menus.you-clan.items.back.slot")) {
             MainInventory inventory1 = new MainInventory();
 
             inventory1.open(player);
-        } else if (displayName.contains(StringUtility.getMessage(
-                config.getString("menus.you-clan.items.members.title")))) {
+        } else if (slot == config.getInt("menus.you-clan.items.members.slot")) {
             MembersInventory membersInventory = new MembersInventory();
             membersInventory.open(player);
-        } else if (displayName.contains(StringUtility.getMessage(
-                config.getString("menus.you-clan.items.chest.title")))) {
+        } else if (slot == config.getInt("menus.you-clan.items.chest.slot")) {
             String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
             Inventory inventory = PowerClans.getInstance().getDatabase().getClanChest(clanName);

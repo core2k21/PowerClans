@@ -136,41 +136,37 @@ public class LevelManager {
     }
 
     public String getClanColor(String clanName) {
-        if (PowerClans.getInstance().getConfig().getBoolean("settings.bank.multiplying.enabled")) {
-            int clanLevel = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
+        int clanLevel = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
 
-            String level1 = PowerClans.getInstance().getConfig()
-                    .getString("settings.levels.level-1.prefix-color");
-            String level5 = PowerClans.getInstance().getConfig()
-                    .getString("settings.levels.level-5.prefix-color");
-            String level10 = PowerClans.getInstance().getConfig()
-                    .getString("settings.levels.level-10.prefix-color");
-            String level15 = PowerClans.getInstance().getConfig()
-                    .getString("settings.levels.level-15.prefix-color");
-            String level20 = PowerClans.getInstance().getConfig()
-                    .getString("settings.levels.level-20.prefix-color");
-            String level25 = PowerClans.getInstance().getConfig()
-                    .getString("settings.levels.level-25.prefix-color");
+        String level1 = PowerClans.getInstance().getConfig()
+                .getString("settings.levels.level-1.prefix-color");
+        String level5 = PowerClans.getInstance().getConfig()
+                .getString("settings.levels.level-5.prefix-color");
+        String level10 = PowerClans.getInstance().getConfig()
+                .getString("settings.levels.level-10.prefix-color");
+        String level15 = PowerClans.getInstance().getConfig()
+                .getString("settings.levels.level-15.prefix-color");
+        String level20 = PowerClans.getInstance().getConfig()
+                .getString("settings.levels.level-20.prefix-color");
+        String level25 = PowerClans.getInstance().getConfig()
+                .getString("settings.levels.level-25.prefix-color");
 
-            String percent = "&7";
-            if (clanLevel >= 25) {
-                percent = level25;
-            } else if (clanLevel >= 20) {
-                percent = level20;
-            } else if (clanLevel >= 15) {
-                percent = level15;
-            } else if (clanLevel >= 10) {
-                percent = level10;
-            } else if (clanLevel >= 5) {
-                percent = level5;
-            } else {
-                percent = level1;
-            }
-
-            return percent;
+        String percent = "&7";
+        if (clanLevel >= 25) {
+            percent = level25;
+        } else if (clanLevel >= 20) {
+            percent = level20;
+        } else if (clanLevel >= 15) {
+            percent = level15;
+        } else if (clanLevel >= 10) {
+            percent = level10;
+        } else if (clanLevel >= 5) {
+            percent = level5;
+        } else {
+            percent = level1;
         }
 
-        return "&r";
+        return percent;
     }
 
     public double getMultiplyingPercent(String clanName) {

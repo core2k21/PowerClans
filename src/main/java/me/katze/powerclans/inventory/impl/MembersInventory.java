@@ -1,5 +1,6 @@
 package me.katze.powerclans.inventory.impl;
 
+import jdk.javadoc.internal.doclets.formats.html.markup.Head;
 import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.inventory.AbstractInventory;
 import me.katze.powerclans.utility.HeadUtility;
@@ -58,6 +59,7 @@ public class MembersInventory extends AbstractInventory {
         }
 
         String displayName = event.getCurrentItem().getItemMeta().getDisplayName();
+        int slot = event.getRawSlot();
         FileConfiguration config = PowerClans.getInstance().getConfig();
 
         if (displayName == null) {
@@ -70,13 +72,13 @@ public class MembersInventory extends AbstractInventory {
         List<String> members = PowerClans.getInstance().getDatabase().getClanMembers(userClan);
         int maxMembersPerPage = getClanSlots();
 
-        if (displayName.contains(StringUtility.getMessage(config.getString("menus.members.items.back.title")))) {
+        if (slot == config.getInt("menus.members.items.back.slot")) {
             YouClanInventory youClanInventory = new YouClanInventory();
             youClanInventory.open(player);
             return;
         }
 
-        if (displayName.contains(StringUtility.getMessage(config.getString("menus.members.items.arrow-left.title")))) {
+        if (slot == config.getInt("menus.members.items.arrow-left.slot")) {
             int currentPage = pageMap.getOrDefault(player.getName(), 0);
             if (currentPage > 0) {
                 pageMap.put(player.getName(), currentPage - 1);
@@ -87,7 +89,7 @@ public class MembersInventory extends AbstractInventory {
             return;
         }
 
-        if (displayName.contains(StringUtility.getMessage(config.getString("menus.members.items.arrow-right.title")))) {
+        if (slot == config.getInt("menus.members.items.arrow-right.slot")) {
             int currentPage = pageMap.getOrDefault(player.getName(), 0);
             if ((currentPage + 1) * maxMembersPerPage < members.size()) {
                 pageMap.put(player.getName(), currentPage + 1);
@@ -143,13 +145,18 @@ public class MembersInventory extends AbstractInventory {
 
                         // Создание предмета
                         String rawType = config.getString("menus.members.items.player.type");
-                        ItemStack pInfoItemStack;
+                        ItemStack pInfoItemStack = null;
+
                         if (rawType.toLowerCase().startsWith("head:")) {
                             String texture = rawType.substring(5);
                             pInfoItemStack = HeadUtility.getCustomSkull(texture);
                         } else {
-                            Material mat = Material.matchMaterial(rawType.toUpperCase());
-                            pInfoItemStack = new ItemStack(mat != null ? mat : Material.STONE);
+                            if (rawType.equalsIgnoreCase("player_head")) {
+                                pInfoItemStack = HeadUtility.getPlayerHead(currentPlayerName);
+                            } else {
+                                Material mat = Material.matchMaterial(rawType.toUpperCase());
+                                pInfoItemStack = new ItemStack(mat != null ? mat : Material.STONE);
+                            }
                         }
 
                         ItemMeta pInfoItemMeta = pInfoItemStack.getItemMeta();
