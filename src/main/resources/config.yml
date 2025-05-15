@@ -91,6 +91,7 @@ settings:
       rewards:
         #- "eco give {owner} 1000"
         #- "clan admin deposit 5000"
+        #- "[CUSTOM_ITEM] my_sword" # Выдает кастомный предмет из базы-данных в клановый сундук (/clan admin addCustomItem)
         - ""
     level-5:
       need-points: 60

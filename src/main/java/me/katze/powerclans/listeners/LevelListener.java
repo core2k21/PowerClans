@@ -8,11 +8,13 @@ import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.inventory.ItemStack;
 
 import java.time.LocalTime;
 import java.util.HashMap;
@@ -60,8 +62,12 @@ public class LevelListener implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.LOW)
     public void onBlockBreak(BlockBreakEvent event) {
+        if (event.isCancelled()) {
+            return;
+        }
+
         Player player = event.getPlayer();
         if (player.getGameMode() != GameMode.SURVIVAL) return;
 
@@ -72,8 +78,12 @@ public class LevelListener implements Listener {
         });
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.LOW)
     public void onBlockPlace(BlockPlaceEvent event) {
+        if (event.isCancelled()) {
+            return;
+        }
+
         Player player = event.getPlayer();
         if (player.getGameMode() != GameMode.SURVIVAL) return;
 
@@ -96,7 +106,7 @@ public class LevelListener implements Listener {
         });
     }
 
-    private void handleLevelUP(Player player, ActionType type) {
+    public static void handleLevelUP(Player player, ActionType type) {
         String clanName = PowerClans.getInstance().getDatabase().getUserClan(player.getName());
         int before_level = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
 
@@ -112,6 +122,10 @@ public class LevelListener implements Listener {
                 break;
             case BLOCK_BREAK:
                 PowerClans.getInstance().getDatabase().addBlockBreak(player.getName());
+                break;
+            case ADDITIONAL_POINTS:
+                PowerClans.getInstance().getDatabase().setClanAdditionalPoints(clanName,
+                        PowerClans.getInstance().getDatabase().getClanAdditionalPoints(clanName) + 1L);
                 break;
         }
 
@@ -133,6 +147,15 @@ public class LevelListener implements Listener {
 
                 if (!commands.isEmpty()) {
                     for (String command : commands) {
+                        if (command.startsWith("[CUSTOM_ITEM]")) {
+                            ItemStack itemStack = PowerClans.getInstance().getDatabase().getCustomItem(command.replace("[CUSTOM_ITEM] ", ""));
+
+                            if (itemStack != null) {
+                                PowerClans.getInstance().getDatabaseManager().addItemToClanChest(clanName, itemStack);
+                            }
+                            continue;
+                        }
+
                         String parsedCommand = command
                                 .replace("{owner}", PowerClans.getInstance().getDatabaseManager().getClanOwner(clanName))
                                 .replace("{clan}", clanName)
@@ -147,10 +170,74 @@ public class LevelListener implements Listener {
         }
     }
 
-    enum ActionType {
+    public static void handleLevelUP(String clanName, ActionType type, long count) {
+        int before_level = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
+
+        switch (type) {
+            /*case PLAYER_KILL:
+                PowerClans.getInstance().getDatabase().addUserKill(player.getName());
+                break;
+            case MOB_KILL:
+                PowerClans.getInstance().getDatabase().addMobKill(player.getName());
+                break;
+            case BLOCK_PLACE:
+                PowerClans.getInstance().getDatabase().addBlockPlace(player.getName());
+                break;
+            case BLOCK_BREAK:
+                PowerClans.getInstance().getDatabase().addBlockBreak(player.getName());
+                break;*/
+            case ADDITIONAL_POINTS:
+                PowerClans.getInstance().getDatabase().setClanAdditionalPoints(clanName,
+                        PowerClans.getInstance().getDatabase().getClanAdditionalPoints(clanName) + count);
+                break;
+        }
+
+        int after_level = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
+
+        if (after_level > before_level) {
+            Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
+                String path = after_level == 25 ? "messages.level-up-max" : "messages.level-up";
+                String message = StringUtility.getMessage(PowerClans.getInstance().getConfig().getString(path))
+                        .replace("{level}", String.valueOf(after_level));
+
+                List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
+                for (String member : clanMembers) {
+                    Player online = Bukkit.getPlayer(member);
+                    if (online != null) online.sendMessage(message);
+                }
+
+                List<String> commands = PowerClans.getInstance().getLevelManager().getLevelRewards(clanName);
+
+                if (!commands.isEmpty()) {
+                    for (String command : commands) {
+                        if (command.startsWith("[CUSTOM_ITEM]")) {
+                            ItemStack itemStack = PowerClans.getInstance().getDatabase().getCustomItem(command.replace("[CUSTOM_ITEM] ", ""));
+
+                            if (itemStack != null) {
+                                PowerClans.getInstance().getDatabaseManager().addItemToClanChest(clanName, itemStack);
+                            }
+                            continue;
+                        }
+
+                        String parsedCommand = command
+                                .replace("{owner}", PowerClans.getInstance().getDatabaseManager().getClanOwner(clanName))
+                                .replace("{clan}", clanName)
+                                .replace("{level}", String.valueOf(after_level));
+
+                        if (!parsedCommand.trim().isEmpty()) {
+                            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), parsedCommand);
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    public enum ActionType {
         PLAYER_KILL,
         MOB_KILL,
         BLOCK_PLACE,
-        BLOCK_BREAK
+        BLOCK_BREAK,
+        ADDITIONAL_POINTS
     }
 }

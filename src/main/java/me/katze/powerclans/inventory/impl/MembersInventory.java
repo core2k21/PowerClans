@@ -161,12 +161,13 @@ public class MembersInventory extends AbstractInventory {
 
                         ItemMeta pInfoItemMeta = pInfoItemStack.getItemMeta();
                         if (pInfoItemMeta != null) {
-                            pInfoItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.members.items.player.title"))
-                                    .replace("{player_name}", currentPlayerName));
+                            pInfoItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.members.items.player.title")
+                                    .replace("{player_name}", currentPlayerName)));
                             String finalRank = rank;
                             pInfoItemMeta.setLore(config.getStringList("menus.members.items.player.lore").stream()
                                     .map(s -> StringUtility.getMessage(s)
                                             .replace("{rank}", finalRank)
+                                            .replace("{player_name}", currentPlayerName)
                                             .replace("{kills}", String.valueOf(kills))
                                             .replace("{death}", String.valueOf(deaths))
                                             .replace("{breaks_blocks}", String.valueOf(block_breaks))

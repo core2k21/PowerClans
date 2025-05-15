@@ -204,7 +204,7 @@ public final class PowerClans extends JavaPlugin {
         CHEST_TITLE = getConfig().getString("settings.chest.title");
         CHEST_SIZE = getConfig().getInt("settings.chest.size");
 
-        for (String material : getConfig().getStringList("settings.chest.blocked-items")) {
+        for (String material : getConfig().getStringList("settings.chest.blocked-items.yml")) {
             Material bukkitMaterial = Material.valueOf(material);
 
             if (bukkitMaterial != null) {

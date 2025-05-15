@@ -25,16 +25,18 @@ public class LevelManager {
         int mobKills = db.getClanMobKills(clan);
         int blockBreaks = db.getClanBlocksBroken(clan);
         int blockPlaced = db.getClanBlocksPlaced(clan);
+        long additionalPoints = db.getClanAdditionalPoints(clan);
 
         int addKill = config.getInt("settings.levels.add-kill");
         int addMobKill = config.getInt("settings.levels.add-mob-kill");
         int addBreak = config.getInt("settings.levels.add-block-break");
         int addPlace = config.getInt("settings.levels.add-block-place");
 
-        int totalPoints = (kills * addKill) +
+        long totalPoints = (kills * addKill) +
                 (mobKills * addMobKill) +
                 (blockBreaks * addBreak) +
-                (blockPlaced * addPlace);
+                (blockPlaced * addPlace) +
+                (additionalPoints);
 
         int level = 1;
         for (int i = 1; i <= 25; i++) {
@@ -51,6 +53,32 @@ public class LevelManager {
 
         return level;
     }
+
+    public long getClanPoints(String clan) {
+        if (clan == null) return 0;
+
+        PowerClans plugin = PowerClans.getInstance();
+        DatabaseManager db = plugin.getDatabase();
+        FileConfiguration config = plugin.getConfig();
+
+        int kills = db.getClanKills(clan);
+        int mobKills = db.getClanMobKills(clan);
+        int blockBreaks = db.getClanBlocksBroken(clan);
+        int blockPlaced = db.getClanBlocksPlaced(clan);
+        long additionalPoints = db.getClanAdditionalPoints(clan);
+
+        int addKill = config.getInt("settings.levels.add-kill");
+        int addMobKill = config.getInt("settings.levels.add-mob-kill");
+        int addBreak = config.getInt("settings.levels.add-block-break");
+        int addPlace = config.getInt("settings.levels.add-block-place");
+
+        return (kills * addKill) +
+                (mobKills * addMobKill) +
+                (blockBreaks * addBreak) +
+                (blockPlaced * addPlace) +
+                (additionalPoints);
+    }
+
 
     public List<String> getClansLevel() {
         List<String> clans = PowerClans.getInstance().getDatabaseManager().getClans();

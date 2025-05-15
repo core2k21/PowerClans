@@ -12,6 +12,46 @@ import java.util.logging.Logger;
 public class InventoryUtility {
     private static final Logger LOGGER = Logger.getLogger("PowerClans");
 
+    public static ItemStack deserializeItemStack(String data) {
+        if (data == null || data.isEmpty()) {
+            return null;
+        }
+
+        try {
+            ByteArrayInputStream inputStream = new ByteArrayInputStream(Base64.getDecoder().decode(data));
+            BukkitObjectInputStream dataInput = new BukkitObjectInputStream(inputStream);
+
+            ItemStack itemStack = (ItemStack) dataInput.readObject();
+
+            dataInput.close();
+            return itemStack;
+        } catch (IOException | ClassNotFoundException e) {
+            LOGGER.severe("Error: " + e.getMessage());
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public static String serializerItemStack(ItemStack itemStack) {
+        if (itemStack == null) {
+            return null;
+        }
+
+        try {
+            ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+            BukkitObjectOutputStream dataOutput = new BukkitObjectOutputStream(outputStream);
+
+            dataOutput.writeObject(itemStack);
+
+            dataOutput.close();
+            return Base64.getEncoder().encodeToString(outputStream.toByteArray());
+        } catch (IOException e) {
+            LOGGER.severe("Error: " + e.getMessage());
+            e.printStackTrace();
+            return null;
+        }
+    }
+
     public static String serializer(Inventory inventory) {
         try {
             ByteArrayOutputStream outputStream = new ByteArrayOutputStream();

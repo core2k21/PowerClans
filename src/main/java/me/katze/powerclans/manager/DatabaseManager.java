@@ -27,6 +27,7 @@ public class DatabaseManager {
     private Map<String, ClanHolder> clanList = new HashMap<>();
     private Map<String, PlayerHolder> playerList = new HashMap<>();
     private Map<String, Inventory> chestInventories = new HashMap<>();
+    private Map<String, ItemStack> customItems = new HashMap<>();
 
     public void connect() {
         FileConfiguration config = PowerClans.getInstance().getConfig();
@@ -76,6 +77,7 @@ public class DatabaseManager {
     public void load() {
         clanList.clear();
         playerList.clear();
+        customItems.clear();
 
         try {
             String sqlClans = "SELECT * FROM clans;";
@@ -91,8 +93,9 @@ public class DatabaseManager {
                     int deaths = rs.getInt("deaths");
                     boolean pvp = rs.getBoolean("pvp");
                     int balance = rs.getInt("balance");
+                    long additionalPoints = rs.getLong("additional_points");
 
-                    ClanHolder holder = new ClanHolder(owner, zam, base, chest, kills, deaths, pvp, balance);
+                    ClanHolder holder = new ClanHolder(owner, zam, base, chest, kills, deaths, pvp, balance, additionalPoints);
                     clanList.put(name, holder);
                 }
             }
@@ -118,6 +121,22 @@ public class DatabaseManager {
             }
             LOGGER.info("Successfully loaded players data");
 
+            String sqlItems = "SELECT name, item FROM items;";
+            try (PreparedStatement stmt = connection.prepareStatement(sqlItems)) {
+                ResultSet rs = stmt.executeQuery();
+                while (rs.next()) {
+                    String name = rs.getString("name");
+                    String serializedItem = rs.getString("item");
+                    ItemStack itemStack = InventoryUtility.deserializeItemStack(serializedItem);
+                    if (itemStack != null) {
+                        customItems.put(name, itemStack);
+                    } else {
+                        LOGGER.warning("Could not deserialize item: " + name);
+                    }
+                }
+            }
+            LOGGER.info("Successfully loaded custom items data");
+
         } catch (SQLException e) {
             throw new RuntimeException("Error: " + e.getMessage(), e);
         }
@@ -128,9 +147,10 @@ public class DatabaseManager {
             Statement stmt = connection.createStatement();
             stmt.executeUpdate("DELETE FROM players;");
             stmt.executeUpdate("DELETE FROM clans;");
+            stmt.executeUpdate("DELETE FROM items;");
 
             for (Map.Entry<String, ClanHolder> entry : clanList.entrySet()) {
-                String sql = "INSERT INTO clans (name, owner, zam, base, chest, kills, deaths, pvp, balance) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);";
+                String sql = "INSERT INTO clans (name, owner, zam, base, chest, kills, deaths, pvp, balance, additional_points) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
                 try (PreparedStatement ps = connection.prepareStatement(sql)) {
                     ClanHolder h = entry.getValue();
                     ps.setString(1, entry.getKey());
@@ -142,6 +162,7 @@ public class DatabaseManager {
                     ps.setInt(7, h.getDeaths());
                     ps.setBoolean(8, h.isPvp());
                     ps.setInt(9, h.getBalance());
+                    ps.setLong(10, h.getAdditionalPoints());
                     ps.executeUpdate();
                 }
             }
@@ -170,7 +191,22 @@ public class DatabaseManager {
                     ps.executeUpdate();
                 }
             }
-            LOGGER.info("Successfully saving players and clans data!");
+
+            for (Map.Entry<String, ItemStack> entry : customItems.entrySet()) {
+                String sql = "INSERT INTO items (name, item) VALUES (?, ?);";
+                try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                    String serializedItem = InventoryUtility.serializerItemStack(entry.getValue());
+                    if (serializedItem != null && !serializedItem.isEmpty()) {
+                        ps.setString(1, entry.getKey());
+                        ps.setString(2, serializedItem);
+                        ps.executeUpdate();
+                    } else {
+                        LOGGER.warning("Could not serialize item for saving: " + entry.getKey());
+                    }
+                }
+            }
+
+            LOGGER.info("Successfully saving players, clans, items data!");
         } catch (SQLException e) {
             Bukkit.getLogger().severe("Error: " + e.getMessage());
             e.printStackTrace();
@@ -186,13 +222,13 @@ public class DatabaseManager {
                 0,
                 0,
                 PowerClans.getInstance().getConfig().getBoolean("settings.default.pvp", false),
-                0
+                0,
+                0L
         );
-        clanList.put(clanName, clanHolder);
 
+        clanList.put(clanName, clanHolder);
         playerList.put(owner, new PlayerHolder(clanName, 0, 0, 0, 0, 0, "none"));
     }
-
 
     public void createTable() {
         String sqlClans = "CREATE TABLE IF NOT EXISTS clans ("
@@ -205,7 +241,8 @@ public class DatabaseManager {
                 + "kills INTEGER NOT NULL DEFAULT 0, "
                 + "deaths INTEGER NOT NULL DEFAULT 0, "
                 + "pvp BOOLEAN NOT NULL DEFAULT 1, "
-                + "balance INTEGER NOT NULL DEFAULT 0"
+                + "balance INTEGER NOT NULL DEFAULT 0, "
+                + "additional_points INTEGER NOT NULL DEFAULT 0"
                 + ");";
 
         String sqlPlayers = "CREATE TABLE IF NOT EXISTS players ("
@@ -221,6 +258,10 @@ public class DatabaseManager {
                 + "FOREIGN KEY (clan_id) REFERENCES clans(id)"
                 + ");";
 
+        String sqlCustomItems = "CREATE TABLE IF NOT EXISTS items ("
+                + "name TEXT PRIMARY KEY NOT NULL, "
+                + "item TEXT NOT NULL"
+                + ");";
 
         String sqlTriggerUpdateKillsInsert = "CREATE TRIGGER IF NOT EXISTS update_kills_insert AFTER INSERT ON players "
                 + "BEGIN "
@@ -249,6 +290,7 @@ public class DatabaseManager {
             stmt.execute(sqlTriggerUpdateDeathsInsert);
             stmt.execute(sqlTriggerUpdateKillsUpdate);
             stmt.execute(sqlTriggerUpdateDeathsUpdate);
+            stmt.execute(sqlCustomItems);
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
@@ -256,7 +298,17 @@ public class DatabaseManager {
 
     public void updateColumns() {
         try (Statement stmt = connection.createStatement()) {
-            // 0.8.3 -> 0.9
+            ResultSet rsClans = stmt.executeQuery("PRAGMA table_info(clans);");
+            Set<String> existingClanColumns = new HashSet<>();
+            while (rsClans.next()) {
+                existingClanColumns.add(rsClans.getString("name"));
+            }
+
+            // 1.1.3 -> 1.1.4
+            if (!existingClanColumns.contains("additional_points")) {
+                stmt.executeUpdate("ALTER TABLE clans ADD COLUMN additional_points INTEGER NOT NULL DEFAULT 0;");
+            }
+
             ResultSet rsPlayers = stmt.executeQuery("PRAGMA table_info(players);");
             Set<String> existingPlayerColumns = new HashSet<>();
             while (rsPlayers.next()) {
@@ -275,13 +327,58 @@ public class DatabaseManager {
                 stmt.executeUpdate("ALTER TABLE players ADD COLUMN block_placed INTEGER NOT NULL DEFAULT 0;");
             }
 
-            // 1.0.2 -> 1.1
             if (!existingPlayerColumns.contains("glow_color")) {
                 stmt.executeUpdate("ALTER TABLE players ADD COLUMN glow_color TEXT DEFAULT 'none';");
             }
 
         } catch (SQLException e) {
             throw new RuntimeException("Error: " + e.getMessage(), e);
+        }
+    }
+
+    public void addCustomItem(String name, ItemStack itemStack) {
+        if (name == null || name.trim().isEmpty() || itemStack == null) {
+            return;
+        }
+        customItems.put(name, itemStack);
+    }
+
+    public ItemStack getCustomItem(String name) {
+        return customItems.get(name);
+    }
+
+    public void deleteCustomItem(String name) {
+        if (customItems.containsKey(name)) {
+            customItems.remove(name);
+        }
+    }
+
+    public Map<String, ItemStack> getCustomItems() {
+        return customItems;
+    }
+
+    public boolean addItemToClanChest(String clanName, ItemStack itemToAdd) {
+        if (itemToAdd == null || itemToAdd.getType() == Material.AIR) {
+            return false;
+        }
+
+        if (!clanExists(clanName)) {
+            return false;
+        }
+
+        Inventory clanChest = getClanChest(clanName);
+        if (clanChest == null) {
+            return false;
+        }
+
+        ItemStack itemToAddClone = itemToAdd.clone();
+        HashMap<Integer, ItemStack> remainingItems = clanChest.addItem(itemToAddClone);
+
+        if (remainingItems.isEmpty()) {
+            saveClanChest(clanName, clanChest);
+            return true;
+        } else {
+            return false;
         }
     }
 
@@ -482,6 +579,14 @@ public class DatabaseManager {
         }
 
         return result;
+    }
+
+    public long getClanAdditionalPoints(String clanName) {
+        return clanList.get(clanName).getAdditionalPoints();
+    }
+
+    public void setClanAdditionalPoints(String clanName, long count) {
+        clanList.get(clanName).setAdditionalPoints(count);
     }
 
     public int getClanDeaths(String clanName) {

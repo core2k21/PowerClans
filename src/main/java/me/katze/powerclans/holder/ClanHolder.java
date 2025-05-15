@@ -9,8 +9,9 @@ public class ClanHolder {
     private int deaths;
     private boolean pvp;
     private int balance;
+    private long additionalPoints;
 
-    public ClanHolder(String owner, String zam, String base, String chest, int kills, int deaths, boolean pvp, int balance) {
+    public ClanHolder(String owner, String zam, String base, String chest, int kills, int deaths, boolean pvp, int balance, long additionalPoints) {
         this.owner = owner;
         this.zam = zam;
         this.base = base;
@@ -19,6 +20,7 @@ public class ClanHolder {
         this.deaths = deaths;
         this.pvp = pvp;
         this.balance = balance;
+        this.additionalPoints = additionalPoints;
     }
 
     public void setOwner(String owner) {
@@ -83,5 +85,13 @@ public class ClanHolder {
 
     public int getBalance() {
         return balance;
+    }
+
+    public void setAdditionalPoints(long additionalPoints) {
+        this.additionalPoints = additionalPoints;
+    }
+
+    public long getAdditionalPoints() {
+        return additionalPoints;
     }
 }
