@@ -68,6 +68,12 @@ public class LevelListener implements Listener {
             return;
         }
 
+        if (PowerClans.getInstance().BLACK_LIST_BLOCKS.contains(
+                event.getBlock().getType().name().toUpperCase()
+        )) {
+            return;
+        }
+
         Player player = event.getPlayer();
         if (player.getGameMode() != GameMode.SURVIVAL) return;
 
@@ -81,6 +87,12 @@ public class LevelListener implements Listener {
     @EventHandler(priority = EventPriority.LOW)
     public void onBlockPlace(BlockPlaceEvent event) {
         if (event.isCancelled()) {
+            return;
+        }
+
+        if (PowerClans.getInstance().BLACK_LIST_BLOCKS.contains(
+                event.getBlock().getType().name().toUpperCase()
+        )) {
             return;
         }
 

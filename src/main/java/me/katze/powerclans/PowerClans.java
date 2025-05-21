@@ -65,6 +65,7 @@ public final class PowerClans extends JavaPlugin {
     public List<String> DISABLED_WORLDS = new ArrayList<>();
     public int PROTECTION_KILL_COOLDOWN;
     public boolean PROTECTION_KILL_ENABLED;
+    public List<String> BLACK_LIST_BLOCKS = new ArrayList<>();
 
     @Override
     public void onLoad() {
@@ -200,6 +201,10 @@ public final class PowerClans extends JavaPlugin {
         RANK_OWNER_PREFIX = getConfig().getString("settings.ranks.owner.prefix");
         NAME_BAD_WORDS = getConfig().getStringList("settings.clan-name.bad-words");
         CHAT_BAD_WORDS = getConfig().getStringList("settings.clan-chat.bad-words");
+        BLACK_LIST_BLOCKS = getConfig().getStringList("settings.levels.block-black-list");
+
+        BLACK_LIST_BLOCKS.forEach(item -> item.toUpperCase());
+
         CHEST_BLOCKED_ITEM = getConfig().getString("settings.chest.block-item");
         CHEST_TITLE = getConfig().getString("settings.chest.title");
         CHEST_SIZE = getConfig().getInt("settings.chest.size");
