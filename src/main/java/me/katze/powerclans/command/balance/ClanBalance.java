@@ -10,7 +10,7 @@ import org.bukkit.entity.Player;
 @CommandAlias("clan|clans|powerclans")
 public class ClanBalance extends BaseCommand {
 
-    @Subcommand("balance")
+    @Subcommand("balance|money")
     @CommandPermission("powerclans.balance")
     public void onBalance(CommandSender sender) {
         Player player = (Player) sender;
