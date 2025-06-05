@@ -5,6 +5,7 @@ import me.katze.powerclans.PowerClans;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.file.FileConfiguration;
 
+import java.util.List;
 import java.util.logging.Logger;
 
 public class PlaceholderHook extends PlaceholderExpansion {
@@ -82,6 +83,48 @@ public class PlaceholderHook extends PlaceholderExpansion {
 
         if (params.equalsIgnoreCase("clan_balance") || params.equalsIgnoreCase("clan_money")) {
             return String.valueOf(PowerClans.getInstance().getDatabase().getClanBalance(clanName));
+        }
+
+        if (params.startsWith("top_kills_")) {
+            try {
+                int top = Integer.parseInt(params
+                        .replace("top_kills_", "")
+                        .replace("_name", "")
+                        .replace("_count", ""));
+
+                List<String> killsList = PowerClans.getInstance().getDatabase().getClansKills();
+
+                String clan = killsList.get(top);
+
+                if (params.endsWith("_name")) {
+                    return clan;
+                } else {
+                    return String.valueOf(PowerClans.getInstance().getDatabase().getClanKills(clan));
+                }
+            } catch (Exception exception) {
+                return String.valueOf(0);
+            }
+        }
+
+        if (params.startsWith("top_levels_")) {
+            try {
+                int top = Integer.parseInt(params
+                        .replace("top_levels_", "")
+                        .replace("_name", "")
+                        .replace("_count", ""));
+
+                List<String> clansLevel = PowerClans.getInstance().getLevelManager().getClansLevel();
+
+                String clan = clansLevel.get(top);
+
+                if (params.endsWith("_name")) {
+                    return clan;
+                } else {
+                    return String.valueOf(PowerClans.getInstance().getLevelManager().getClanLevel(clan));
+                }
+            } catch (Exception exception) {
+                return String.valueOf(0);
+            }
         }
 
         return null;

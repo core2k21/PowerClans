@@ -206,7 +206,7 @@ public class DatabaseManager {
                 }
             }
 
-            LOGGER.info("Successfully saving players, clans, items data!");
+            //LOGGER.info("Successfully saving players, clans, items data!");
         } catch (SQLException e) {
             Bukkit.getLogger().severe("Error: " + e.getMessage());
             e.printStackTrace();
