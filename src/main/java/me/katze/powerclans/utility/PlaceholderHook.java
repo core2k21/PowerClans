@@ -92,6 +92,8 @@ public class PlaceholderHook extends PlaceholderExpansion {
                         .replace("_name", "")
                         .replace("_count", ""));
 
+                top++;
+
                 List<String> killsList = PowerClans.getInstance().getDatabase().getClansKills();
 
                 String clan = killsList.get(top);
@@ -102,7 +104,7 @@ public class PlaceholderHook extends PlaceholderExpansion {
                     return String.valueOf(PowerClans.getInstance().getDatabase().getClanKills(clan));
                 }
             } catch (Exception exception) {
-                return String.valueOf(0);
+                return "-";
             }
         }
 
@@ -112,6 +114,7 @@ public class PlaceholderHook extends PlaceholderExpansion {
                         .replace("top_levels_", "")
                         .replace("_name", "")
                         .replace("_count", ""));
+                top++;
 
                 List<String> clansLevel = PowerClans.getInstance().getLevelManager().getClansLevel();
 
@@ -123,7 +126,7 @@ public class PlaceholderHook extends PlaceholderExpansion {
                     return String.valueOf(PowerClans.getInstance().getLevelManager().getClanLevel(clan));
                 }
             } catch (Exception exception) {
-                return String.valueOf(0);
+                return "-";
             }
         }
 

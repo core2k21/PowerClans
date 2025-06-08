@@ -3,6 +3,7 @@ package me.katze.powerclans.manager;
 import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -17,7 +18,9 @@ public class LevelManager {
     public LevelManager() {}
 
     public int getClanLevel(String clan) {
-        if (clan == null) return 1;
+        if (clan == null) {
+            return 1;
+        }
 
         DatabaseManager db = PowerClans.getInstance().getDatabase();
         int kills = db.getClanKills(clan);
@@ -26,11 +29,13 @@ public class LevelManager {
         int blockPlaced = db.getClanBlocksPlaced(clan);
         long additionalPoints = db.getClanAdditionalPoints(clan);
 
+        // Получаем коэффициенты из конфига
         int addKill = PowerClans.getInstance().getConfig().getInt("settings.levels.add-kill");
         int addMobKill = PowerClans.getInstance().getConfig().getInt("settings.levels.add-mob-kill");
         int addBreak = PowerClans.getInstance().getConfig().getInt("settings.levels.add-block-break");
         int addPlace = PowerClans.getInstance().getConfig().getInt("settings.levels.add-block-place");
 
+        // Рассчитываем общие поинты
         long totalPoints = (kills * addKill) +
                 (mobKills * addMobKill) +
                 (blockBreaks * addBreak) +
@@ -38,17 +43,22 @@ public class LevelManager {
                 additionalPoints;
 
         int maxLevel = findMaxLevel();
+
         int level = 1;
 
+        // Проверяем каждый уровень
         for (int i = 1; i <= maxLevel; i++) {
             String levelPath = "settings.levels.level-" + i + ".need-points";
-            if (!PowerClans.getInstance().getConfig().contains(levelPath)) continue;
+
+            if (!PowerClans.getInstance().getConfig().contains(levelPath)) {
+                continue;
+            }
 
             int neededPoints = PowerClans.getInstance().getConfig().getInt(levelPath);
+
             if (totalPoints >= neededPoints) {
                 level = i;
             } else {
-                break;
             }
         }
 
@@ -207,11 +217,19 @@ public class LevelManager {
     }
 
     private int findMaxLevel() {
-        for (int i = 1; ; i++) {
-            if (!PowerClans.getInstance().getConfig().contains("settings.levels.level-" + i + ".need-points")) {
-                return i - 1;
+        ConfigurationSection levelsSection = PowerClans.getInstance().getConfig().getConfigurationSection("settings.levels");
+        if (levelsSection == null) return 1;
+
+        int maxLevel = 1;
+        for (String key : levelsSection.getKeys(false)) {
+            if (key.startsWith("level-")) {
+                try {
+                    int lvl = Integer.parseInt(key.substring(6));
+                    if (lvl > maxLevel) maxLevel = lvl;
+                } catch (NumberFormatException ignored) {}
             }
         }
+        return maxLevel;
     }
 
     private int getChestRowsForLevel(int clanLevel) {

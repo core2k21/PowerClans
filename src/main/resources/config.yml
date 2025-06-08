@@ -72,7 +72,7 @@ settings:
     # Защита от накрутки уровня убивая одного и того самого игрока
     # Если был убит игрок и в течение protection-kill.cooldown его убьют ещё раз - убийство не засчитается
     protection-kill:
-      enabled: true
+      enabled: false
       cooldown: 60
 
     # настройка уровней
@@ -543,7 +543,6 @@ messages:
   top-level-not-found: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§BНе найден &f| §x§D§5§F§2§7§Anull &f| §x§D§5§F§2§7§A1 lvl &f| &a0🗡 &f| &c0☠"
 
   level-up: "&fУровень клана повышен до §x§D§5§F§2§7§A{level}&f, поздравляем! Теперь у вас открыты новые уникальные возможности."
-  level-up-max: "&fУровень клана повышен до §x§D§5§F§2§7§A{level}&f, поздравляем! Вы достигли максимального уровня!"
 
   multiplying-max-balance-error: "&cУровень клана слишком высокий, баланс не был увеличен."
   multiplying-well: "&aБаланс клана был увеличен на {count}$"

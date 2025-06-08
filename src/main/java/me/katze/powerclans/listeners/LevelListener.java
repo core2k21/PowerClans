@@ -31,7 +31,7 @@ public class LevelListener implements Listener {
         Player target = event.getEntity();
         Player killer = event.getEntity().getKiller();
 
-        if (target != null && killer != null) {
+        if (killer != null) {
             for (String worldName : PowerClans.getInstance().DISABLED_WORLDS) {
                 if (target.getWorld().getName().equalsIgnoreCase(worldName)) return;
             }
@@ -145,8 +145,7 @@ public class LevelListener implements Listener {
 
         if (after_level > before_level) {
             Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
-                String path = after_level == 25 ? "messages.level-up-max" : "messages.level-up";
-                String message = StringUtility.getMessage(PowerClans.getInstance().getConfig().getString(path))
+                String message = StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.level-up"))
                         .replace("{level}", String.valueOf(after_level));
 
                 List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
@@ -208,8 +207,7 @@ public class LevelListener implements Listener {
 
         if (after_level > before_level) {
             Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
-                String path = after_level == 25 ? "messages.level-up-max" : "messages.level-up";
-                String message = StringUtility.getMessage(PowerClans.getInstance().getConfig().getString(path))
+                String message = StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.level-up"))
                         .replace("{level}", String.valueOf(after_level));
 
                 List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
