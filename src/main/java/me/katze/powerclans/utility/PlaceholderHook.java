@@ -43,6 +43,18 @@ public class PlaceholderHook extends PlaceholderExpansion {
 
         String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(playerName);
 
+        if (params.equalsIgnoreCase("clan_chat_name_colored")) {
+            if (clanName == null) {
+                return StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("settings.placeholders.clan-chat-name.not-found"));
+            } else {
+                return StringUtility.getMessage(
+                        PowerClans.getInstance().getConfig().getString("settings.placeholders.clan-chat-name.found")
+                                .replace("{name}",PowerClans.getInstance().getDatabase().getClanFormattedColorPrefix(clanName)
+                                        + clanName)
+                );
+            }
+        }
+
         if (clanName == null) {
             return StringUtility.getMessage(PowerClans.getInstance().PLACEHOLDER_CLAN_NOT_FOUND);
         }
@@ -56,7 +68,7 @@ public class PlaceholderHook extends PlaceholderExpansion {
         }
 
         if (params.equalsIgnoreCase("clan_name_colored")) {
-            return String.valueOf(StringUtility.getMessage(PowerClans.getInstance().getLevelManager().getClanColor(clanName))
+            return String.valueOf(StringUtility.getMessage(PowerClans.getInstance().getDatabase().getClanFormattedColorPrefix(clanName))
                     + clanName);
         }
 
@@ -66,7 +78,7 @@ public class PlaceholderHook extends PlaceholderExpansion {
 
         if (params.equalsIgnoreCase("clan_color")) {
             return String
-                    .valueOf(StringUtility.getMessage(PowerClans.getInstance().getLevelManager().getClanColor(clanName)));
+                    .valueOf(StringUtility.getMessage(PowerClans.getInstance().getDatabase().getClanFormattedColorPrefix(clanName)));
         }
 
         if (params.equalsIgnoreCase("clan_deaths")) {

@@ -1,6 +1,8 @@
 package me.katze.powerclans.inventory;
 
+import me.katze.powerclans.PowerClans;
 import org.bukkit.Bukkit;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
@@ -30,5 +32,9 @@ public abstract class AbstractInventory implements InventoryHolder, IAbstractInv
     @Override
     public Inventory getInventory() {
         return inventory;
+    }
+
+    public FileConfiguration getConfig() {
+        return PowerClans.getInstance().getInventoryManager().getConfig();
     }
 }

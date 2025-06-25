@@ -114,6 +114,8 @@ public final class PowerClans extends JavaPlugin {
         logManager = new LogManager();
 
         inventoryManager = new InventoryManager();
+        inventoryManager.loadConfig();
+        inventoryManager.loadInventories();
 
         loadPlaceholderAPI();
         loadTasks();
@@ -162,6 +164,7 @@ public final class PowerClans extends JavaPlugin {
         commandManager.registerCommand(new ClanMenu());
         commandManager.registerCommand(new ClanDelBase());
         commandManager.registerCommand(new ClanSetGlow());
+        commandManager.registerCommand(new ClanPrefixColor());
 
         try {
             commandManager.getLocales().loadYamlLanguageFile("command_lang.yml", Locale.ENGLISH);

@@ -26,8 +26,8 @@ public class MembersInventory extends AbstractInventory {
 
     public MembersInventory() {
         super(
-                StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("menus.members.title")),
-                PowerClans.getInstance().getConfig().getInt("menus.members.size"),
+                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("menus.members.title")),
+                PowerClans.getInstance().getInventoryManager().getConfig().getInt("menus.members.size"),
                 InventoryType.CHEST
         );
     }
@@ -46,7 +46,7 @@ public class MembersInventory extends AbstractInventory {
         }
 
         if (!event.getView().getTitle().equals(
-                StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("menus.members.title")))) {
+                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("menus.members.title")))) {
             return;
         }
 
@@ -60,7 +60,8 @@ public class MembersInventory extends AbstractInventory {
 
         String displayName = event.getCurrentItem().getItemMeta().getDisplayName();
         int slot = event.getRawSlot();
-        FileConfiguration config = PowerClans.getInstance().getConfig();
+        FileConfiguration mainConfig = PowerClans.getInstance().getConfig();
+        FileConfiguration menusConfig = PowerClans.getInstance().getInventoryManager().getConfig();
 
         if (displayName == null) {
             return;
@@ -72,13 +73,13 @@ public class MembersInventory extends AbstractInventory {
         List<String> members = PowerClans.getInstance().getDatabase().getClanMembers(userClan);
         int maxMembersPerPage = getClanSlots();
 
-        if (slot == config.getInt("menus.members.items.back.slot")) {
+        if (slot == menusConfig.getInt("menus.members.items.back.slot")) {
             YouClanInventory youClanInventory = new YouClanInventory();
             youClanInventory.open(player);
             return;
         }
 
-        if (slot == config.getInt("menus.members.items.arrow-left.slot")) {
+        if (slot == menusConfig.getInt("menus.members.items.arrow-left.slot")) {
             int currentPage = pageMap.getOrDefault(player.getName(), 0);
             if (currentPage > 0) {
                 pageMap.put(player.getName(), currentPage - 1);
@@ -89,7 +90,7 @@ public class MembersInventory extends AbstractInventory {
             return;
         }
 
-        if (slot == config.getInt("menus.members.items.arrow-right.slot")) {
+        if (slot == menusConfig.getInt("menus.members.items.arrow-right.slot")) {
             int currentPage = pageMap.getOrDefault(player.getName(), 0);
             if ((currentPage + 1) * maxMembersPerPage < members.size()) {
                 pageMap.put(player.getName(), currentPage + 1);
@@ -113,9 +114,10 @@ public class MembersInventory extends AbstractInventory {
                 inventory.clear();
                 updateItems(player, page, members.size(), maxMembersPerPage);
 
-                FileConfiguration config = PowerClans.getInstance().getConfig();
+                FileConfiguration mainConfig = PowerClans.getInstance().getConfig();
+                FileConfiguration menusConfig = PowerClans.getInstance().getInventoryManager().getConfig();
 
-                for (String string : config.getStringList("menus.members.items.player.slots")) {
+                for (String string : menusConfig.getStringList("menus.members.items.player.slots")) {
                     String[] parts = string.split("-");
                     int num1 = Integer.parseInt(parts[0]);
                     int num2 = Integer.parseInt(parts[1]);
@@ -144,7 +146,7 @@ public class MembersInventory extends AbstractInventory {
                         long mob_kills = PowerClans.getInstance().getDatabase().getUserMobKills(currentPlayerName);
 
                         // Создание предмета
-                        String rawType = config.getString("menus.members.items.player.type");
+                        String rawType = menusConfig.getString("menus.members.items.player.type");
                         ItemStack pInfoItemStack = null;
 
                         if (rawType.toLowerCase().startsWith("head:")) {
@@ -161,10 +163,10 @@ public class MembersInventory extends AbstractInventory {
 
                         ItemMeta pInfoItemMeta = pInfoItemStack.getItemMeta();
                         if (pInfoItemMeta != null) {
-                            pInfoItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.members.items.player.title")
+                            pInfoItemMeta.setDisplayName(StringUtility.getMessage(menusConfig.getString("menus.members.items.player.title")
                                     .replace("{player_name}", currentPlayerName)));
                             String finalRank = rank;
-                            pInfoItemMeta.setLore(config.getStringList("menus.members.items.player.lore").stream()
+                            pInfoItemMeta.setLore(menusConfig.getStringList("menus.members.items.player.lore").stream()
                                     .map(s -> StringUtility.getMessage(s)
                                             .replace("{rank}", finalRank)
                                             .replace("{player_name}", currentPlayerName)
@@ -192,56 +194,57 @@ public class MembersInventory extends AbstractInventory {
         new BukkitRunnable() {
             @Override
             public void run() {
-                FileConfiguration config = PowerClans.getInstance().getConfig();
+                FileConfiguration mainConfig = PowerClans.getInstance().getConfig();
+                FileConfiguration menusConfig = PowerClans.getInstance().getInventoryManager().getConfig();
 
                 // arrow-left
                 if (page > 0) {
-                    String rawType = config.getString("menus.members.items.arrow-left.type");
+                    String rawType = menusConfig.getString("menus.members.items.arrow-left.type");
                     ItemStack arrowLeftItemStack = rawType.toLowerCase().startsWith("head:")
                             ? HeadUtility.getCustomSkull(rawType.substring(5))
                             : new ItemStack(Material.valueOf(rawType.toUpperCase()));
                     ItemMeta meta = arrowLeftItemStack.getItemMeta();
-                    meta.setDisplayName(StringUtility.getMessage(config.getString("menus.members.items.arrow-left.title")));
-                    meta.setLore(config.getStringList("menus.members.items.arrow-left.lore").stream()
+                    meta.setDisplayName(StringUtility.getMessage(menusConfig.getString("menus.members.items.arrow-left.title")));
+                    meta.setLore(menusConfig.getStringList("menus.members.items.arrow-left.lore").stream()
                             .map(StringUtility::getMessage).collect(Collectors.toList()));
                     arrowLeftItemStack.setItemMeta(meta);
-                    inventory.setItem(config.getInt("menus.members.items.arrow-left.slot"), arrowLeftItemStack);
+                    inventory.setItem(menusConfig.getInt("menus.members.items.arrow-left.slot"), arrowLeftItemStack);
                 } else {
-                    inventory.clear(config.getInt("menus.members.items.arrow-left.slot"));
+                    inventory.clear(menusConfig.getInt("menus.members.items.arrow-left.slot"));
                 }
 
                 // arrow-right
                 if ((page + 1) * maxMembersPerPage < totalMembers) {
-                    String rawType = config.getString("menus.members.items.arrow-right.type");
+                    String rawType = menusConfig.getString("menus.members.items.arrow-right.type");
                     ItemStack arrowRightItemStack = rawType.toLowerCase().startsWith("head:")
                             ? HeadUtility.getCustomSkull(rawType.substring(5))
                             : new ItemStack(Material.valueOf(rawType.toUpperCase()));
                     ItemMeta meta = arrowRightItemStack.getItemMeta();
-                    meta.setDisplayName(StringUtility.getMessage(config.getString("menus.members.items.arrow-right.title")));
-                    meta.setLore(config.getStringList("menus.members.items.arrow-right.lore").stream()
+                    meta.setDisplayName(StringUtility.getMessage(menusConfig.getString("menus.members.items.arrow-right.title")));
+                    meta.setLore(menusConfig.getStringList("menus.members.items.arrow-right.lore").stream()
                             .map(StringUtility::getMessage).collect(Collectors.toList()));
                     arrowRightItemStack.setItemMeta(meta);
-                    inventory.setItem(config.getInt("menus.members.items.arrow-right.slot"), arrowRightItemStack);
+                    inventory.setItem(menusConfig.getInt("menus.members.items.arrow-right.slot"), arrowRightItemStack);
                 } else {
-                    inventory.clear(config.getInt("menus.members.items.arrow-right.slot"));
+                    inventory.clear(menusConfig.getInt("menus.members.items.arrow-right.slot"));
                 }
 
                 // back
-                String backType = config.getString("menus.members.items.back.type");
+                String backType = menusConfig.getString("menus.members.items.back.type");
                 ItemStack backItemStack = backType.toLowerCase().startsWith("head:")
                         ? HeadUtility.getCustomSkull(backType.substring(5))
                         : new ItemStack(Material.valueOf(backType.toUpperCase()));
                 ItemMeta backItemMeta = backItemStack.getItemMeta();
-                backItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.members.items.back.title")));
-                backItemMeta.setLore(config.getStringList("menus.members.items.back.lore").stream()
+                backItemMeta.setDisplayName(StringUtility.getMessage(menusConfig.getString("menus.members.items.back.title")));
+                backItemMeta.setLore(menusConfig.getStringList("menus.members.items.back.lore").stream()
                         .map(StringUtility::getMessage).collect(Collectors.toList()));
                 backItemStack.setItemMeta(backItemMeta);
-                if (config.getInt("menus.members.items.back.slot") != -1) {
-                    inventory.setItem(config.getInt("menus.members.items.back.slot"), backItemStack);
+                if (menusConfig.getInt("menus.members.items.back.slot") != -1) {
+                    inventory.setItem(menusConfig.getInt("menus.members.items.back.slot"), backItemStack);
                 }
 
                 // fill
-                String fillType = config.getString("menus.members.items.fill.type");
+                String fillType = menusConfig.getString("menus.members.items.fill.type");
                 ItemStack fillItemStack = fillType.toLowerCase().startsWith("head:")
                         ? HeadUtility.getCustomSkull(fillType.substring(5))
                         : new ItemStack(Material.valueOf(fillType.toUpperCase()));
@@ -249,7 +252,7 @@ public class MembersInventory extends AbstractInventory {
                 fillItemMeta.setDisplayName("");
                 fillItemStack.setItemMeta(fillItemMeta);
 
-                for (String string : config.getStringList("menus.members.items.fill.slots")) {
+                for (String string : menusConfig.getStringList("menus.members.items.fill.slots")) {
                     String[] parts = string.split("-");
                     int num1 = Integer.parseInt(parts[0]);
                     int num2 = Integer.parseInt(parts[1]);
@@ -266,9 +269,9 @@ public class MembersInventory extends AbstractInventory {
 
 
     private int getClanSlots() {
-        FileConfiguration config = PowerClans.getInstance().getConfig();
+        FileConfiguration menusConfig = PowerClans.getInstance().getInventoryManager().getConfig();
         int count = 0;
-        for (String string : config.getStringList("menus.members.items.player.slots")) {
+        for (String string : menusConfig.getStringList("menus.members.items.player.slots")) {
             String[] parts = string.split("-");
             int start = Integer.parseInt(parts[0]);
             int end = Integer.parseInt(parts[1]);

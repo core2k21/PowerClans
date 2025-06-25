@@ -45,15 +45,14 @@ public class ClanSetLeader extends BaseCommand {
             return;
         }
 
+        String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
         String argClan = PowerClans.getInstance().getDatabase().getForceUserClan(nOwner);
 
-        if (argClan != null) {
+        if (argClan == null || !argClan.equalsIgnoreCase(clanName)) {
             player.sendMessage(
                     StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.set-leader-in-clan")));
             return;
         }
-
-        String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
         PowerClans.getInstance().getDatabase().setClanOwner(clanName, nOwner);
 

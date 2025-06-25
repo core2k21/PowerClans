@@ -29,6 +29,10 @@ public class ClanAdmin extends BaseCommand {
             PowerClans.getInstance().setupConfig();
             PowerClans.getInstance().getConfig().setDefaults(YamlConfiguration.loadConfiguration(
                     new InputStreamReader(PowerClans.getInstance().getResource("config.yml"), StandardCharsets.UTF_8)));
+            PowerClans.getInstance().getLevelManager().load();
+
+            PowerClans.getInstance().getInventoryManager().loadConfig();
+            PowerClans.getInstance().getInventoryManager().loadInventories();
 
             sender.sendMessage(StringUtility.getMessage("&aКонфигурация успешно перезагружена! Все настройки обновлены."));
         }

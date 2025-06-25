@@ -19,15 +19,15 @@ public class MainInventory extends AbstractInventory {
 
     public MainInventory() {
         super(
-                StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("menus.main.title")),
-                PowerClans.getInstance().getConfig().getInt("menus.main.size"),
+                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("menus.main.title")),
+                PowerClans.getInstance().getInventoryManager().getConfig().getInt("menus.main.size"),
                 InventoryType.CHEST
         );
     }
 
     @Override
     protected void setup(Player player) {
-        FileConfiguration config = PowerClans.getInstance().getConfig();
+        FileConfiguration config = PowerClans.getInstance().getInventoryManager().getConfig();
 
         // fill
         String fillType = config.getString("menus.main.items.fill.type");
@@ -104,7 +104,7 @@ public class MainInventory extends AbstractInventory {
         }
 
         if (!event.getView().getTitle().equals(
-                StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("menus.main.title")))) {
+                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("menus.main.title")))) {
             return;
         }
 
@@ -117,7 +117,8 @@ public class MainInventory extends AbstractInventory {
         }
 
         String displayName = event.getCurrentItem().getItemMeta().getDisplayName();
-        FileConfiguration config = PowerClans.getInstance().getConfig();
+        FileConfiguration mainConfig = PowerClans.getInstance().getConfig();
+        FileConfiguration menusConfig = PowerClans.getInstance().getInventoryManager().getConfig();
         int slot = event.getSlot();
 
         if (displayName == null) {
@@ -126,11 +127,11 @@ public class MainInventory extends AbstractInventory {
 
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1, 1);
 
-        if (slot == config.getInt("menus.main.items.clan-top.slot")) {
+        if (slot == menusConfig.getInt("menus.main.items.clan-top.slot")) {
             ClanTopInventory clanTopInventory = new ClanTopInventory();
 
             clanTopInventory.open(player);
-        } else if (slot == config.getInt("menus.main.items.you-clan.slot")) {
+        } else if (slot == menusConfig.getInt("menus.main.items.you-clan.slot")) {
             if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) != null) {
                 YouClanInventory youClanInventory = new YouClanInventory();
                 youClanInventory.open(player);
@@ -138,7 +139,7 @@ public class MainInventory extends AbstractInventory {
                 player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
                 player.closeInventory();
             }
-        } else if (slot == config.getInt("menus.main.items.close.slot")) {
+        } else if (slot == menusConfig.getInt("menus.main.items.close.slot")) {
             player.closeInventory();
         }
     }

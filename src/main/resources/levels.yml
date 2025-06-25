@@ -1,0 +1,141 @@
+levels:
+  # настройка уровней
+  level-1:
+    # Сколько нужно поинтов для уровня
+    need-points: 20
+    # Максимальное количество участников в клане
+    max-members: 4
+    # Процент умножения кланового баланса (настроить - settings.bank.multiplying)
+    multiplying-percent: 0.2
+    # Максимальный баланс клана
+    max-balance: 2000
+    # Количество доступных рядов кланового сундука
+    chest-rows: 1
+    # Цвет который разблокируется на этом уровне.
+    # Доступно - WHITE, LIGHT_GRAY, GRAY, BLACK, RED, DARK_RED, ORANGE, YELLOW, LIME, DARK_GREEN, CYAN, BLUE, DARK_BLUE, PURPLE
+    prefix-color: "GRAY"
+
+    # Команды которые выполняться когда клан достингет уровня (выполняется от консоли)
+    # Плаесхолдеры: {owner} - создатель клана, {clan} - имя клана, {level} - новый уровень
+    rewards:
+      #- "eco give {owner} 1000"
+      #- "clan admin deposit 5000"
+      #- "[CUSTOM_ITEM] my_sword" # Выдает кастомный предмет из базы-данных в клановый сундук (/clan admin addCustomItem)
+      - ""
+  level-5:
+    need-points: 60
+    max-members: 6
+    multiplying-percent: 0.2
+    max-balance: 2000
+    chest-rows: 2
+    prefix-color: "YELLOW"
+    rewards:
+      - ""
+  level-10:
+    need-points: 100
+    max-members: 8
+    multiplying-percent: 0.2
+    max-balance: 2000
+    chest-rows: 3
+    prefix-color: "ORANGE"
+    rewards:
+      - ""
+  level-15:
+    need-points: 140
+    max-members: 10
+    multiplying-percent: 0.2
+    max-balance: 2000
+    chest-rows: 4
+    prefix-color: "LIME"
+    rewards:
+      - ""
+  level-20:
+    need-points: 200
+    max-members: 12
+    multiplying-percent: 0.2
+    max-balance: 2000
+    chest-rows: 5
+    prefix-color: "DARK_GREEN"
+    rewards:
+      - ""
+  level-25:
+    need-points: 300
+    max-members: 14
+    multiplying-percent: 0.2
+    max-balance: 2000
+    chest-rows: 6
+    prefix-color: "CYAN"
+    rewards:
+      - ""
+  level-30:
+    need-points: 400
+    max-members: 16
+    multiplying-percent: 0.2
+    max-balance: 2000
+    chest-rows: 6
+    prefix-color: "BLUE"
+    rewards:
+      - ""
+  level-35:
+    need-points: 520
+    max-members: 18
+    multiplying-percent: 0.2
+    max-balance: 2000
+    chest-rows: 6
+    prefix-color: "DARK_BLUE"
+    rewards:
+      - ""
+  level-40:
+    need-points: 660
+    max-members: 20
+    multiplying-percent: 0.2
+    max-balance: 2000
+    chest-rows: 6
+    prefix-color: "PURPLE"
+    rewards:
+      - ""
+  level-45:
+    need-points: 820
+    max-members: 22
+    multiplying-percent: 0.2
+    max-balance: 2000
+    chest-rows: 6
+    prefix-color: "WHITE"
+    rewards:
+      - ""
+  level-50:
+    need-points: 1000
+    max-members: 24
+    multiplying-percent: 0.2
+    max-balance: 2000
+    chest-rows: 6
+    prefix-color: "LIGHT_GRAY"
+    rewards:
+      - ""
+  level-55:
+    need-points: 1200
+    max-members: 26
+    multiplying-percent: 0.2
+    max-balance: 2000
+    chest-rows: 6
+    prefix-color: "BLACK"
+    rewards:
+      - ""
+  level-60:
+    need-points: 1400
+    max-members: 28
+    multiplying-percent: 0.2
+    max-balance: 2000
+    chest-rows: 6
+    prefix-color: "RED"
+    rewards:
+      - ""
+  level-65:
+    need-points: 1600
+    max-members: 30
+    multiplying-percent: 0.2
+    max-balance: 2000
+    chest-rows: 6
+    prefix-color: "DARK_RED"
+    rewards:
+      - ""

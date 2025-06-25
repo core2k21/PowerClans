@@ -28,8 +28,8 @@ public class ClanCreate extends BaseCommand {
             return;
         }
 
-        for (String string : PowerClans.getInstance().CHAT_BAD_WORDS) {
-            if (clanName == string) {
+        for (String string : PowerClans.getInstance().NAME_BAD_WORDS) {
+            if (clanName.equalsIgnoreCase(string)) {
                 player.sendMessage(StringUtility
                         .getMessage(PowerClans.getInstance().getConfig().getString("messages.create-name-bad-words"))
                         .replace("{word}", string));

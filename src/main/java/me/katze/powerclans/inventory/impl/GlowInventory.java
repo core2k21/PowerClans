@@ -26,15 +26,16 @@ public class GlowInventory extends AbstractInventory {
 
     public GlowInventory() {
         super(
-                StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("menus.glow.title")),
-                PowerClans.getInstance().getConfig().getInt("menus.glow.size"),
+                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("menus.glow.title")),
+                PowerClans.getInstance().getInventoryManager().getConfig().getInt("menus.glow.size"),
                 InventoryType.CHEST
         );
     }
 
     @Override
     protected void setup(Player player) {
-        FileConfiguration config = PowerClans.getInstance().getConfig();
+        FileConfiguration mainConfig = PowerClans.getInstance().getConfig();
+        FileConfiguration menusConfig = PowerClans.getInstance().getInventoryManager().getConfig();
         String userClan = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
         List<String> slotsList = PowerClans.getInstance().getConfig().getStringList("menus.glow.items.color.slots");
@@ -70,10 +71,10 @@ public class GlowInventory extends AbstractInventory {
 
             ItemMeta colorItemMeta = colorItemStack.getItemMeta();
             colorItemMeta.setDisplayName(StringUtility.getMessage(
-                    config.getString("menus.glow.items.color.title")
+                    menusConfig.getString("menus.glow.items.color.title")
                             .replace("{color}", color))
             );
-            colorItemMeta.setLore(config.getStringList("menus.glow.items.color.lore")
+            colorItemMeta.setLore(menusConfig.getStringList("menus.glow.items.color.lore")
                     .stream().map(StringUtility::getMessage).collect(Collectors.toList()));
 
             for (ItemFlag flag : ItemFlag.values()) {
@@ -87,37 +88,37 @@ public class GlowInventory extends AbstractInventory {
         }
 
         // close
-        ItemStack closeItemStack = new ItemStack(Material.valueOf(config.getString("menus.glow.items.close.type").toUpperCase()));
+        ItemStack closeItemStack = new ItemStack(Material.valueOf(menusConfig.getString("menus.glow.items.close.type").toUpperCase()));
         ItemMeta closeItemMeta = closeItemStack.getItemMeta();
         closeItemMeta.setDisplayName(
                 StringUtility.getMessage(
-                        config.getString("menus.glow.items.close.title"))
+                        menusConfig.getString("menus.glow.items.close.title"))
         );
 
-        closeItemMeta.setLore(config.getStringList("menus.glow.items.close.lore")
+        closeItemMeta.setLore(menusConfig.getStringList("menus.glow.items.close.lore")
                 .stream()
                 .map(s -> StringUtility.getMessage(s)).collect(Collectors.toList()));
         closeItemStack.setItemMeta(closeItemMeta);
 
-        if (config.getInt("menus.glow.items.close.slot") != -1) {
-            inventory.setItem(config.getInt("menus.glow.items.close.slot"), closeItemStack);
+        if (menusConfig.getInt("menus.glow.items.close.slot") != -1) {
+            inventory.setItem(menusConfig.getInt("menus.glow.items.close.slot"), closeItemStack);
         }
 
         // reset
-        ItemStack resetItemStack = new ItemStack(Material.valueOf(config.getString("menus.glow.items.reset.type").toUpperCase()));
+        ItemStack resetItemStack = new ItemStack(Material.valueOf(menusConfig.getString("menus.glow.items.reset.type").toUpperCase()));
         ItemMeta resetItemMeta = resetItemStack.getItemMeta();
         resetItemMeta.setDisplayName(
                 StringUtility.getMessage(
-                        config.getString("menus.glow.items.reset.title"))
+                        menusConfig.getString("menus.glow.items.reset.title"))
         );
 
-        resetItemMeta.setLore(config.getStringList("menus.glow.items.reset.lore")
+        resetItemMeta.setLore(menusConfig.getStringList("menus.glow.items.reset.lore")
                 .stream()
                 .map(s -> StringUtility.getMessage(s)).collect(Collectors.toList()));
         resetItemStack.setItemMeta(resetItemMeta);
 
-        if (config.getInt("menus.glow.items.reset.slot") != -1) {
-            inventory.setItem(config.getInt("menus.glow.items.reset.slot"), resetItemStack);
+        if (menusConfig.getInt("menus.glow.items.reset.slot") != -1) {
+            inventory.setItem(menusConfig.getInt("menus.glow.items.reset.slot"), resetItemStack);
         }
     }
 
@@ -128,7 +129,7 @@ public class GlowInventory extends AbstractInventory {
         }
 
         if (!event.getView().getTitle().equals(
-                StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("menus.glow.title")))) {
+                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("menus.glow.title")))) {
             return;
         }
 
@@ -143,7 +144,8 @@ public class GlowInventory extends AbstractInventory {
 
         String displayName = event.getCurrentItem().getItemMeta().getDisplayName();
         int slot = event.getSlot();
-        FileConfiguration config = PowerClans.getInstance().getConfig();
+        FileConfiguration mainConfig = PowerClans.getInstance().getConfig();
+        FileConfiguration menusConfig = PowerClans.getInstance().getInventoryManager().getConfig();
 
         if (displayName == null) {
             return;
@@ -151,18 +153,18 @@ public class GlowInventory extends AbstractInventory {
 
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1, 1);
 
-        if (slot == config.getInt("menus.glow.items.close.slot")) {
+        if (slot == menusConfig.getInt("menus.glow.items.close.slot")) {
 
             player.closeInventory();
-        } else if (slot == config.getInt("menus.glow.items.reset.slot")) {
+        } else if (slot == menusConfig.getInt("menus.glow.items.reset.slot")) {
 
             playerHolder.setGlowColor("none");
-            player.sendMessage(StringUtility.getMessage(config.getString("messages.glow-reset")));
+            player.sendMessage(StringUtility.getMessage(mainConfig.getString("messages.glow-reset")));
         } else {
             for (String color : colorList) {
                 if (displayName.contains(color.substring(2))) {
                     playerHolder.setGlowColor(color.substring(0, 2));
-                    player.sendMessage(StringUtility.getMessage(config.getString("messages.glow-set")
+                    player.sendMessage(StringUtility.getMessage(mainConfig.getString("messages.glow-set")
                                     .replace("{color}", color)));
                 }
             }

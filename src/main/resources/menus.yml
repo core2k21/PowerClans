@@ -1,0 +1,233 @@
+#
+# МЕНЮ
+#
+menus:
+  # Примечание, чтобы отключить какой либо предмет можно задать ему слот -1
+  prefix:
+    title: "Цвет префикса"
+    size: 36
+    items:
+      close:
+        title: "&cЗакрыть"
+        slot: 31
+        # Для указания головы используйте - "head:ej4u27tfRFjbf2gjg14hg2hj14j"
+        type: BARRIER
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы закрыть меню"
+          - "&r"
+      color:
+        slots:
+          - "10-16"
+          - "19-25"
+        available:
+          title: "&fЦвет: &r{color} &8(&aДоступно&8)"
+          lore:
+            - "&r"
+            - "&7Нажмите, чтобы установить"
+            - "&r"
+        unavailable:
+          title: "&fЦвет: &r{color} &8(&cНедоступно&8)"
+          lore:
+            - "&r"
+            - "&fНеобходим &c{level} &fуровень"
+            - "&r"
+  glow:
+    title: "Цвет брони"
+    size: 54
+    items:
+      close:
+        title: "&cЗакрыть"
+        slot: 53
+        type: BARRIER
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы закрыть меню"
+          - "&r"
+      reset:
+        title: "&cУбрать броню"
+        slot: 40
+        type: chainmail_chestplate
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы убрать броню с себя"
+          - "&r"
+      color:
+        title: "&fЦвет: &r{color}"
+        slots:
+          - "11-15"
+          - "21-23"
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы установить"
+          - "&r"
+  members:
+    title: "Список участников"
+    size: 54
+    items:
+      arrow-left:
+        title: "&eНазад"
+        slot: 48
+        type: ARROW
+        lore:
+          - ""
+      arrow-right:
+        title: "&eВперед"
+        slot: 50
+        type: ARROW
+        lore:
+          - ""
+      back:
+        title: "&cНазад"
+        slot: 53
+        type: BARRIER
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы вернуться назад"
+          - "&r"
+      fill:
+        type: LIME_STAINED_GLASS_PANE
+        # Можно указать сразу несколько диапазонов, чтобы отключить: 0-0
+        slots:
+          - "0-0"
+      player:
+        title: "&e{player_name}"
+        slots:
+          - "0-45"
+        # Если тип player_head, голова автоматически заменится на голову главы клана
+        type: player_head
+        # Также доступно: {breaks_blocks} {placed_blocks} {mob_kills}
+        lore:
+          - "&r"
+          - "&fРоль: {rank}"
+          - "&fУбийств: &a{kills}"
+          - "&fСмертей: &c{death}"
+          - "&r"
+  main:
+    title: "Меню кланов"
+    size: 27
+    items:
+      close:
+        title: "&cЗакрыть меню"
+        slot: 26
+        type: BARRIER
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы закрыть меню"
+          - "&r"
+      fill:
+        type: LIME_STAINED_GLASS_PANE
+        # Можно указать сразу несколько диапазонов, чтобы отключить: 0-0
+        slots:
+          - "0-0"
+      you-clan:
+        title: "&eВаш клан"
+        slot: 14
+        type: golden_chestplate
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы открыть ваш клан"
+          - "&r"
+      clan-top:
+        title: "&eТоп кланов"
+        slot: 12
+        type: DIAMOND
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы открыть топ кланов"
+          - "&r"
+  you-clan:
+    title: "Твой клан"
+    size: 27
+    items:
+      fill:
+        type: LIME_STAINED_GLASS_PANE
+        # Можно указать сразу несколько диапазонов, чтобы отключить: 0-0
+        slots:
+          - "0-0"
+      info:
+        title: "&eКлан {clan_name}"
+        slot: 13
+        type: diamond_chestplate
+        lore:
+          - "&r"
+          - "&fСоздатель: &e{clan_owner}"
+          - "&fУчастники: &e{clan_members}"
+          - "&fУбийств: &a{clan_kills}🗡"
+          - "&fСмертей: &c{clan_deaths}☠"
+          - "&fУровень: &d{clan_level}☠"
+          - "&fБаланс: &a{clan_balance}&7/&a{clan_balance_max}$"
+          - "&r"
+      chest:
+        title: "&eКлановый сундук"
+        slot: 15
+        type: chest
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы открыть клановый сундук"
+          - "&r"
+      members:
+        title: "&eВсе участики клана"
+        slot: 11
+        type: bell
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы открыть список участников клана"
+          - "&r"
+      back:
+        title: "&cВернуться назад"
+        slot: 26
+        type: BARRIER
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы вернуться назад"
+          - "&r"
+  clan-top:
+    title: "Топ кланов"
+    size: 54
+    items:
+      fill:
+        type: LIME_STAINED_GLASS_PANE
+        # Можно указать сразу несколько диапазонов, чтобы отключить: 0-0
+        slots:
+          - "0-0"
+      arrow-left:
+        title: "&eНазад"
+        slot: 48
+        type: ARROW
+        lore:
+          - ""
+      arrow-right:
+        title: "&eВперед"
+        slot: 50
+        type: ARROW
+        lore:
+          - ""
+      change-type:
+        title: "&eИзменить тип сортировки"
+        slot: 49
+        type: firework_star
+        lore:
+          - "&r"
+          - "&fНажмите, чтобы установить топ по &e{type}"
+          - "&r"
+      item:
+        title: "&7#{clan_top} &e{clan_name}"
+        type: player_head
+        slots:
+          - "0-45"
+        lore:
+          - "&r"
+          - "&fУбийств: &a{clan_kills}🗡"
+          - "&fСмертей: &c{clan_deaths}☠"
+          - "&fУровень: &d{clan_level}☠"
+          - "&fСоздатель: &e{clan_owner}"
+          - "&r"
+      back:
+        title: "&cВернуться назад"
+        slot: 53
+        type: BARRIER
+        lore:
+          - "&r"
+          - "&7Нажмите, чтобы вернуться назад"
+          - "&r"

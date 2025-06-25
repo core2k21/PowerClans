@@ -27,8 +27,8 @@ public class ClanTopInventory extends AbstractInventory {
 
     public ClanTopInventory() {
         super(
-                StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("menus.clan-top.title")),
-                PowerClans.getInstance().getConfig().getInt("menus.clan-top.size"),
+                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("menus.clan-top.title")),
+                PowerClans.getInstance().getInventoryManager().getConfig().getInt("menus.clan-top.size"),
                 InventoryType.CHEST
         );
     }
@@ -48,7 +48,7 @@ public class ClanTopInventory extends AbstractInventory {
         }
 
         if (!event.getView().getTitle().equals(
-                StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("menus.clan-top.title")))) {
+                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("menus.clan-top.title")))) {
             return;
         }
 
@@ -62,7 +62,7 @@ public class ClanTopInventory extends AbstractInventory {
 
         String displayName = event.getCurrentItem().getItemMeta().getDisplayName();
         int slot = event.getSlot();
-        FileConfiguration config = PowerClans.getInstance().getConfig();
+        FileConfiguration config = PowerClans.getInstance().getInventoryManager().getConfig();
 
         if (displayName == null) {
             return;
@@ -153,10 +153,11 @@ public class ClanTopInventory extends AbstractInventory {
                 inventory.clear();
                 updateItems(player, page, topList.size(), maxClansPerPage);
 
-                FileConfiguration config = PowerClans.getInstance().getConfig();
-                String rawType = config.getString("menus.clan-top.items.item.type");
+                FileConfiguration configMain = PowerClans.getInstance().getConfig();
+                FileConfiguration configMenus = PowerClans.getInstance().getInventoryManager().getConfig();
+                String rawType = configMenus.getString("menus.clan-top.items.item.type");
 
-                for (String string : config.getStringList("menus.clan-top.items.item.slots")) {
+                for (String string : configMenus.getStringList("menus.clan-top.items.item.slots")) {
                     String[] parts = string.split("-");
                     int num1 = Integer.parseInt(parts[0]);
                     int num2 = Integer.parseInt(parts[1]);
@@ -199,7 +200,7 @@ public class ClanTopInventory extends AbstractInventory {
 
                         ItemMeta meta = pInfoItemStack.getItemMeta();
                         if (meta != null) {
-                            meta.setDisplayName(StringUtility.getMessage(config.getString("menus.clan-top.items.item.title"))
+                            meta.setDisplayName(StringUtility.getMessage(configMenus.getString("menus.clan-top.items.item.title"))
                                     .replace("{clan_top}", String.valueOf(currentTopPosition))
                                     .replace("{clan_name}", currentClan)
                                     .replace("{clan_kills}", String.valueOf(kills))
@@ -214,7 +215,7 @@ public class ClanTopInventory extends AbstractInventory {
                                     .replace("{balance_multiplying}", String.valueOf(balance_multiplying))
                                     .replace("{clan_owner}", owner)
                             );
-                            List<String> lore = config.getStringList("menus.clan-top.items.item.lore").stream()
+                            List<String> lore = configMenus.getStringList("menus.clan-top.items.item.lore").stream()
                                     .map(s -> StringUtility.getMessage(s)
                                             .replace("{clan_top}", String.valueOf(currentTopPosition))
                                             .replace("{clan_name}", currentClan)
@@ -247,11 +248,12 @@ public class ClanTopInventory extends AbstractInventory {
     }
 
     private void updateItems(Player player, int page, int totalClans, int maxClansPerPage) {
-        FileConfiguration config = PowerClans.getInstance().getConfig();
+        FileConfiguration configMenus = PowerClans.getInstance().getInventoryManager().getConfig();
+        FileConfiguration configMain = PowerClans.getInstance().getConfig();
 
         // arrow-left
         if (page > 0) {
-            String rawType = config.getString("menus.clan-top.items.arrow-left.type");
+            String rawType = configMenus.getString("menus.clan-top.items.arrow-left.type");
             ItemStack arrowLeftItemStack;
             if (rawType.toLowerCase().startsWith("head:")) {
                 arrowLeftItemStack = HeadUtility.getCustomSkull(rawType.substring(5));
@@ -259,12 +261,12 @@ public class ClanTopInventory extends AbstractInventory {
                 arrowLeftItemStack = new ItemStack(Material.valueOf(rawType.toUpperCase()));
             }
             ItemMeta meta = arrowLeftItemStack.getItemMeta();
-            meta.setDisplayName(StringUtility.getMessage(config.getString("menus.clan-top.items.arrow-left.title")));
-            meta.setLore(config.getStringList("menus.clan-top.items.arrow-left.lore").stream().map(StringUtility::getMessage).collect(Collectors.toList()));
+            meta.setDisplayName(StringUtility.getMessage(configMenus.getString("menus.clan-top.items.arrow-left.title")));
+            meta.setLore(configMenus.getStringList("menus.clan-top.items.arrow-left.lore").stream().map(StringUtility::getMessage).collect(Collectors.toList()));
             arrowLeftItemStack.setItemMeta(meta);
-            inventory.setItem(config.getInt("menus.clan-top.items.arrow-left.slot"), arrowLeftItemStack);
+            inventory.setItem(configMenus.getInt("menus.clan-top.items.arrow-left.slot"), arrowLeftItemStack);
         } else {
-            inventory.clear(config.getInt("menus.clan-top.items.arrow-left.slot"));
+            inventory.clear(configMenus.getInt("menus.clan-top.items.arrow-left.slot"));
         }
 
         String typeItemNewType;
@@ -280,7 +282,7 @@ public class ClanTopInventory extends AbstractInventory {
         }
 
         // back
-        String backType = config.getString("menus.clan-top.items.back.type");
+        String backType = configMenus.getString("menus.clan-top.items.back.type");
         ItemStack backItemStack;
         if (backType.toLowerCase().startsWith("head:")) {
             backItemStack = HeadUtility.getCustomSkull(backType.substring(5));
@@ -288,15 +290,15 @@ public class ClanTopInventory extends AbstractInventory {
             backItemStack = new ItemStack(Material.valueOf(backType.toUpperCase()));
         }
         ItemMeta backItemMeta = backItemStack.getItemMeta();
-        backItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.clan-top.items.back.title")));
-        backItemMeta.setLore(config.getStringList("menus.clan-top.items.back.lore").stream().map(StringUtility::getMessage).collect(Collectors.toList()));
+        backItemMeta.setDisplayName(StringUtility.getMessage(configMenus.getString("menus.clan-top.items.back.title")));
+        backItemMeta.setLore(configMenus.getStringList("menus.clan-top.items.back.lore").stream().map(StringUtility::getMessage).collect(Collectors.toList()));
         backItemStack.setItemMeta(backItemMeta);
-        if (config.getInt("menus.clan-top.items.back.slot") != -1) {
-            inventory.setItem(config.getInt("menus.clan-top.items.back.slot"), backItemStack);
+        if (configMenus.getInt("menus.clan-top.items.back.slot") != -1) {
+            inventory.setItem(configMenus.getInt("menus.clan-top.items.back.slot"), backItemStack);
         }
 
         // change-type
-        String changeType = config.getString("menus.clan-top.items.change-type.type");
+        String changeType = configMenus.getString("menus.clan-top.items.change-type.type");
         ItemStack typeItemStack;
         if (changeType.toLowerCase().startsWith("head:")) {
             typeItemStack = HeadUtility.getCustomSkull(changeType.substring(5));
@@ -304,17 +306,17 @@ public class ClanTopInventory extends AbstractInventory {
             typeItemStack = new ItemStack(Material.valueOf(changeType.toUpperCase()));
         }
         ItemMeta typeItemMeta = typeItemStack.getItemMeta();
-        typeItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.clan-top.items.change-type.title").replace("{type}", typeItemNewType)));
-        typeItemMeta.setLore(config.getStringList("menus.clan-top.items.change-type.lore").stream()
+        typeItemMeta.setDisplayName(StringUtility.getMessage(configMenus.getString("menus.clan-top.items.change-type.title").replace("{type}", typeItemNewType)));
+        typeItemMeta.setLore(configMenus.getStringList("menus.clan-top.items.change-type.lore").stream()
                 .map(s -> StringUtility.getMessage(s.replace("{type}", typeItemNewType))).collect(Collectors.toList()));
         typeItemStack.setItemMeta(typeItemMeta);
-        if (config.getInt("menus.clan-top.items.change-type.slot") != -1) {
-            inventory.setItem(config.getInt("menus.clan-top.items.change-type.slot"), typeItemStack);
+        if (configMenus.getInt("menus.clan-top.items.change-type.slot") != -1) {
+            inventory.setItem(configMenus.getInt("menus.clan-top.items.change-type.slot"), typeItemStack);
         }
 
         // arrow-right
         if ((page + 1) * maxClansPerPage < totalClans) {
-            String rawType = config.getString("menus.clan-top.items.arrow-right.type");
+            String rawType = configMenus.getString("menus.clan-top.items.arrow-right.type");
             ItemStack arrowRightItemStack;
             if (rawType.toLowerCase().startsWith("head:")) {
                 arrowRightItemStack = HeadUtility.getCustomSkull(rawType.substring(5));
@@ -322,16 +324,16 @@ public class ClanTopInventory extends AbstractInventory {
                 arrowRightItemStack = new ItemStack(Material.valueOf(rawType.toUpperCase()));
             }
             ItemMeta meta = arrowRightItemStack.getItemMeta();
-            meta.setDisplayName(StringUtility.getMessage(config.getString("menus.clan-top.items.arrow-right.title")));
-            meta.setLore(config.getStringList("menus.clan-top.items.arrow-right.lore").stream().map(StringUtility::getMessage).collect(Collectors.toList()));
+            meta.setDisplayName(StringUtility.getMessage(configMenus.getString("menus.clan-top.items.arrow-right.title")));
+            meta.setLore(configMenus.getStringList("menus.clan-top.items.arrow-right.lore").stream().map(StringUtility::getMessage).collect(Collectors.toList()));
             arrowRightItemStack.setItemMeta(meta);
-            inventory.setItem(config.getInt("menus.clan-top.items.arrow-right.slot"), arrowRightItemStack);
+            inventory.setItem(configMenus.getInt("menus.clan-top.items.arrow-right.slot"), arrowRightItemStack);
         } else {
-            inventory.clear(config.getInt("menus.clan-top.items.arrow-right.slot"));
+            inventory.clear(configMenus.getInt("menus.clan-top.items.arrow-right.slot"));
         }
 
         // fill
-        String fillType = config.getString("menus.clan-top.items.fill.type");
+        String fillType = configMenus.getString("menus.clan-top.items.fill.type");
         ItemStack fillItemStack;
         if (fillType.toLowerCase().startsWith("head:")) {
             fillItemStack = HeadUtility.getCustomSkull(fillType.substring(5));
@@ -342,7 +344,7 @@ public class ClanTopInventory extends AbstractInventory {
         fillItemMeta.setDisplayName("");
         fillItemStack.setItemMeta(fillItemMeta);
 
-        for (String string : config.getStringList("menus.clan-top.items.fill.slots")) {
+        for (String string : configMenus.getStringList("menus.clan-top.items.fill.slots")) {
             String[] parts = string.split("-");
             int num1 = Integer.parseInt(parts[0]);
             int num2 = Integer.parseInt(parts[1]);
@@ -354,7 +356,7 @@ public class ClanTopInventory extends AbstractInventory {
     }
 
     private int getClanSlots() {
-        FileConfiguration config = PowerClans.getInstance().getConfig();
+        FileConfiguration config = PowerClans.getInstance().getInventoryManager().getConfig();
         int count = 0;
         for (String string : config.getStringList("menus.clan-top.items.item.slots")) {
             String[] parts = string.split("-");

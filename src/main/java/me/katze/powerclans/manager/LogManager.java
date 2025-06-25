@@ -17,11 +17,11 @@ public class LogManager {
     private File configFile;
 
     public LogManager() {
-        configFile = new File(PowerClans.getInstance().getDataFolder(), "logs_data.yml");
+        configFile = new File(PowerClans.getInstance().getDataFolder(), "logs.yml");
 
         if (!configFile.exists()) {
             configFile.getParentFile().mkdirs();
-            PowerClans.getInstance().saveResource("logs_data.yml", false);
+            PowerClans.getInstance().saveResource("logs.yml", false);
         }
 
         config = new YamlConfiguration();

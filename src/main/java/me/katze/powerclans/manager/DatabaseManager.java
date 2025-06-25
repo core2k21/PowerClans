@@ -80,9 +80,9 @@ public class DatabaseManager {
         customItems.clear();
 
         try {
-            String sqlClans = "SELECT * FROM clans;";
-            try (PreparedStatement stmt = connection.prepareStatement(sqlClans)) {
-                ResultSet rs = stmt.executeQuery();
+            String sql = "SELECT * FROM clans;";
+            try (PreparedStatement ps = connection.prepareStatement(sql);
+                 ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     String name = rs.getString("name");
                     String owner = rs.getString("owner");
@@ -94,9 +94,15 @@ public class DatabaseManager {
                     boolean pvp = rs.getBoolean("pvp");
                     int balance = rs.getInt("balance");
                     long additionalPoints = rs.getLong("additional_points");
+                    String prefixColor = rs.getString("prefix_color");
 
-                    ClanHolder holder = new ClanHolder(owner, zam, base, chest, kills, deaths, pvp, balance, additionalPoints);
-                    clanList.put(name, holder);
+
+                    ClanHolder clanHolder = new ClanHolder(
+                            owner, zam, base, chest,
+                            kills, deaths, pvp, balance,
+                            additionalPoints, prefixColor
+                    );
+                    clanList.put(name, clanHolder);
                 }
             }
             LOGGER.info("Successfully loaded clans data");
@@ -150,7 +156,7 @@ public class DatabaseManager {
             stmt.executeUpdate("DELETE FROM items;");
 
             for (Map.Entry<String, ClanHolder> entry : clanList.entrySet()) {
-                String sql = "INSERT INTO clans (name, owner, zam, base, chest, kills, deaths, pvp, balance, additional_points) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
+                String sql = "REPLACE INTO clans (name, owner, zam, base, chest, kills, deaths, pvp, balance, additional_points, prefix_color) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
                 try (PreparedStatement ps = connection.prepareStatement(sql)) {
                     ClanHolder h = entry.getValue();
                     ps.setString(1, entry.getKey());
@@ -163,6 +169,8 @@ public class DatabaseManager {
                     ps.setBoolean(8, h.isPvp());
                     ps.setInt(9, h.getBalance());
                     ps.setLong(10, h.getAdditionalPoints());
+                    ps.setString(11, h.getPrefixColor());
+
                     ps.executeUpdate();
                 }
             }
@@ -223,7 +231,8 @@ public class DatabaseManager {
                 0,
                 PowerClans.getInstance().getConfig().getBoolean("settings.default.pvp", false),
                 0,
-                0L
+                0L,
+                PowerClans.getInstance().getLevelManager().getPrefixColorForLevel(1)
         );
 
         clanList.put(clanName, clanHolder);
@@ -242,7 +251,8 @@ public class DatabaseManager {
                 + "deaths INTEGER NOT NULL DEFAULT 0, "
                 + "pvp BOOLEAN NOT NULL DEFAULT 1, "
                 + "balance INTEGER NOT NULL DEFAULT 0, "
-                + "additional_points INTEGER NOT NULL DEFAULT 0"
+                + "additional_points INTEGER NOT NULL DEFAULT 0, "
+                + "prefix_color TEXT DEFAULT 'GRAY'"
                 + ");";
 
         String sqlPlayers = "CREATE TABLE IF NOT EXISTS players ("
@@ -307,6 +317,10 @@ public class DatabaseManager {
             // 1.1.3 -> 1.1.4
             if (!existingClanColumns.contains("additional_points")) {
                 stmt.executeUpdate("ALTER TABLE clans ADD COLUMN additional_points INTEGER NOT NULL DEFAULT 0;");
+            }
+
+            if (!existingClanColumns.contains("prefix_color")) {
+                stmt.executeUpdate("ALTER TABLE clans ADD COLUMN prefix_color TEXT DEFAULT 'GRAY';");
             }
 
             ResultSet rsPlayers = stmt.executeQuery("PRAGMA table_info(players);");
@@ -529,6 +543,35 @@ public class DatabaseManager {
     @Deprecated
     public String getForceUserClan(String playerName) {
         return getUserClan(playerName);
+    }
+
+    public String getClanColorPrefix(String clan) {
+        for (String clanName : clanList.keySet()) {
+            if (clanName.equals(clan)) {
+                return clanList.get(clanName).getPrefixColor();
+            }
+        }
+
+        return null;
+    }
+
+    public String getClanFormattedColorPrefix(String clan) {
+        for (String clanName : clanList.keySet()) {
+            if (clanName.equals(clan)) {
+                return StringUtility.getHexCodeByName(clanList.get(clanName).getPrefixColor());
+            }
+        }
+
+        return null;
+    }
+
+
+    public void setClanColorPrefix(String clan, String color) {
+        for (String clanName : clanList.keySet()) {
+            if (clanName.equals(clan)) {
+                clanList.get(clanName).setPrefixColor(color);
+            }
+        }
     }
 
     public boolean isClanOwner(String playerName) {

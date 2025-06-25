@@ -1,5 +1,7 @@
 package me.katze.powerclans.utility;
 
+import org.bukkit.DyeColor;
+import org.bukkit.Material;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.io.BukkitObjectInputStream;
@@ -95,6 +97,40 @@ public class InventoryUtility {
             dataInput.close();
         } catch (IOException | ClassNotFoundException e) {
             LOGGER.severe("Error: " + e.getMessage());
+        }
+    }
+
+    public static ItemStack getWoolByColor(String colorName) {
+        if (colorName == null) return null;
+
+        String mappedColor = mapToValidDyeColor(colorName.toUpperCase());
+        if (mappedColor == null) return null;
+
+        try {
+            Material woolMaterial = Material.valueOf(mappedColor + "_WOOL");
+            return new ItemStack(woolMaterial);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private static String mapToValidDyeColor(String colorName) {
+        switch (colorName) {
+            case "DARK_RED": return "BROWN";
+            case "DARK_GREEN": return "GREEN";
+            case "DARK_BLUE": return "BLUE";
+            case "LIGHT_GRAY": return "LIGHT_GRAY";
+            case "GRAY": return "GRAY";
+            case "RED": return "RED";
+            case "BLACK": return "BLACK";
+            case "WHITE": return "WHITE";
+            case "ORANGE": return "ORANGE";
+            case "YELLOW": return "YELLOW";
+            case "LIME": return "LIME";
+            case "CYAN": return "CYAN";
+            case "BLUE": return "LIGHT_BLUE";
+            case "PURPLE": return "PURPLE";
+            default: return null;
         }
     }
 }
