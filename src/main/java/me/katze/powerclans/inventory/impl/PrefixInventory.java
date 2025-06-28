@@ -3,6 +3,7 @@ package me.katze.powerclans.inventory.impl;
 import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.inventory.AbstractInventory;
 import me.katze.powerclans.manager.LevelManager;
+import me.katze.powerclans.utility.HeadUtility;
 import me.katze.powerclans.utility.InventoryUtility;
 import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.Material;
@@ -110,8 +111,30 @@ public class PrefixInventory extends AbstractInventory {
 
         int closeSlot = menusConfig.getInt("menus.prefix.items.close.slot");
         if (closeSlot != -1) inventory.setItem(closeSlot, closeItemStack);
-    }
 
+        // fill
+        if (menusConfig.getString("menus.prefix.items.fill.type") != null) {
+            String fillType = menusConfig.getString("menus.prefix.items.fill.type").toUpperCase();
+            ItemStack fillItemStack = fillType.toLowerCase().startsWith("head:")
+                    ? HeadUtility.getCustomSkull(fillType.substring(5))
+                    : new ItemStack(Material.valueOf(fillType.toUpperCase()));
+            ItemMeta fillItemMeta = fillItemStack.getItemMeta();
+            fillItemMeta.setDisplayName("");
+            fillItemStack.setItemMeta(fillItemMeta);
+
+            for (String string : menusConfig.getStringList("menus.prefix.items.fill.slots")) {
+                String[] parts = string.split("-");
+                int num1 = Integer.parseInt(parts[0]);
+                int num2 = Integer.parseInt(parts[1]);
+
+                if (num1 == 0 && num2 == 0) continue;
+
+                for (int i = num1; i <= num2; i++) {
+                    inventory.setItem(i, fillItemStack);
+                }
+            }
+        }
+    }
 
     @Override
     public void onClick(InventoryClickEvent event) {

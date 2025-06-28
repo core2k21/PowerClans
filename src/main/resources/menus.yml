@@ -7,6 +7,10 @@ menus:
     title: "Цвет префикса"
     size: 36
     items:
+      fill:
+        type: LIME_STAINED_GLASS_PANE
+        slots:
+          - "0-0"
       close:
         title: "&cЗакрыть"
         slot: 31
@@ -36,6 +40,10 @@ menus:
     title: "Цвет брони"
     size: 54
     items:
+      fill:
+        type: LIME_STAINED_GLASS_PANE
+        slots:
+          - "0-0"
       close:
         title: "&cЗакрыть"
         slot: 53

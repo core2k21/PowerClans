@@ -5,6 +5,7 @@ import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.holder.PlayerHolder;
 import me.katze.powerclans.inventory.AbstractInventory;
 import me.katze.powerclans.utility.ArmorUtility;
+import me.katze.powerclans.utility.HeadUtility;
 import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -118,6 +119,29 @@ public class GlowInventory extends AbstractInventory {
 
         if (menusConfig.getInt("menus.glow.items.reset.slot") != -1) {
             inventory.setItem(menusConfig.getInt("menus.glow.items.reset.slot"), resetItemStack);
+        }
+
+        // fill
+        if (menusConfig.getString("menus.glow.items.fill.type") != null) {
+            String fillType = menusConfig.getString("menus.glow.items.fill.type").toUpperCase();
+            ItemStack fillItemStack = fillType.toLowerCase().startsWith("head:")
+                    ? HeadUtility.getCustomSkull(fillType.substring(5))
+                    : new ItemStack(Material.valueOf(fillType.toUpperCase()));
+            ItemMeta fillItemMeta = fillItemStack.getItemMeta();
+            fillItemMeta.setDisplayName("");
+            fillItemStack.setItemMeta(fillItemMeta);
+
+            for (String string : menusConfig.getStringList("menus.glow.items.fill.slots")) {
+                String[] parts = string.split("-");
+                int num1 = Integer.parseInt(parts[0]);
+                int num2 = Integer.parseInt(parts[1]);
+
+                if (num1 == 0 && num2 == 0) continue;
+
+                for (int i = num1; i <= num2; i++) {
+                    inventory.setItem(i, fillItemStack);
+                }
+            }
         }
     }
 
