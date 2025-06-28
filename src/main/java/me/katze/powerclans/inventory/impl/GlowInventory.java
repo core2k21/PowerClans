@@ -34,11 +34,10 @@ public class GlowInventory extends AbstractInventory {
 
     @Override
     protected void setup(Player player) {
-        FileConfiguration mainConfig = PowerClans.getInstance().getConfig();
         FileConfiguration menusConfig = PowerClans.getInstance().getInventoryManager().getConfig();
         String userClan = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
-        List<String> slotsList = PowerClans.getInstance().getConfig().getStringList("menus.glow.items.color.slots");
+        List<String> slotsList = menusConfig.getStringList("menus.glow.items.color.slots");
 
         List<Integer> parsedSlots = new ArrayList<>();
         for (String slotStr : slotsList) {
@@ -64,10 +63,10 @@ public class GlowInventory extends AbstractInventory {
         for (String color : colorList) {
             if (slotIndex >= parsedSlots.size()) break;
 
-            ItemStack colorItemStack = new ItemStack(ArmorUtility.createColoredLeatherArmor(
+            ItemStack colorItemStack = ArmorUtility.createColoredLeatherArmor(
                     ArmorUtility.getColorByName(color.substring(0, 2)),
                     EquipmentSlot.CHEST_PLATE
-            ));
+            );
 
             ItemMeta colorItemMeta = colorItemStack.getItemMeta();
             colorItemMeta.setDisplayName(StringUtility.getMessage(

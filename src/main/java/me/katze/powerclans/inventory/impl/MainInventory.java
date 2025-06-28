@@ -30,7 +30,7 @@ public class MainInventory extends AbstractInventory {
         FileConfiguration config = PowerClans.getInstance().getInventoryManager().getConfig();
 
         // fill
-        String fillType = config.getString("menus.main.items.fill.type");
+        String fillType = config.getString("menus.main.items.fill.type").toUpperCase();
         ItemStack fillItemStack = fillType.toLowerCase().startsWith("head:")
                 ? HeadUtility.getCustomSkull(fillType.substring(5))
                 : new ItemStack(Material.valueOf(fillType.toUpperCase()));
@@ -51,7 +51,7 @@ public class MainInventory extends AbstractInventory {
         }
 
         // you-clan
-        String youClanType = config.getString("menus.main.items.you-clan.type");
+        String youClanType = config.getString("menus.main.items.you-clan.type").toUpperCase();
         ItemStack youClanItemStack = youClanType.toLowerCase().startsWith("head:")
                 ? HeadUtility.getCustomSkull(youClanType.substring(5))
                 : new ItemStack(Material.valueOf(youClanType.toUpperCase()));
@@ -66,7 +66,7 @@ public class MainInventory extends AbstractInventory {
         }
 
         // clan-top
-        String clanTopType = config.getString("menus.main.items.clan-top.type");
+        String clanTopType = config.getString("menus.main.items.clan-top.type").toUpperCase();
         ItemStack clanTopItemStack = clanTopType.toLowerCase().startsWith("head:")
                 ? HeadUtility.getCustomSkull(clanTopType.substring(5))
                 : new ItemStack(Material.valueOf(clanTopType.toUpperCase()));
@@ -81,7 +81,7 @@ public class MainInventory extends AbstractInventory {
         }
 
         // close
-        String closeType = config.getString("menus.main.items.close.type");
+        String closeType = config.getString("menus.main.items.close.type").toUpperCase();
         ItemStack closeItemStack = closeType.toLowerCase().startsWith("head:")
                 ? HeadUtility.getCustomSkull(closeType.substring(5))
                 : new ItemStack(Material.valueOf(closeType.toUpperCase()));

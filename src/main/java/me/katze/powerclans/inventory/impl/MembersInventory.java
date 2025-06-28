@@ -146,7 +146,7 @@ public class MembersInventory extends AbstractInventory {
                         long mob_kills = PowerClans.getInstance().getDatabase().getUserMobKills(currentPlayerName);
 
                         // Создание предмета
-                        String rawType = menusConfig.getString("menus.members.items.player.type");
+                        String rawType = menusConfig.getString("menus.members.items.player.type").toUpperCase();
                         ItemStack pInfoItemStack = null;
 
                         if (rawType.toLowerCase().startsWith("head:")) {
@@ -199,7 +199,7 @@ public class MembersInventory extends AbstractInventory {
 
                 // arrow-left
                 if (page > 0) {
-                    String rawType = menusConfig.getString("menus.members.items.arrow-left.type");
+                    String rawType = menusConfig.getString("menus.members.items.arrow-left.type").toUpperCase();
                     ItemStack arrowLeftItemStack = rawType.toLowerCase().startsWith("head:")
                             ? HeadUtility.getCustomSkull(rawType.substring(5))
                             : new ItemStack(Material.valueOf(rawType.toUpperCase()));
@@ -215,7 +215,7 @@ public class MembersInventory extends AbstractInventory {
 
                 // arrow-right
                 if ((page + 1) * maxMembersPerPage < totalMembers) {
-                    String rawType = menusConfig.getString("menus.members.items.arrow-right.type");
+                    String rawType = menusConfig.getString("menus.members.items.arrow-right.type").toUpperCase();
                     ItemStack arrowRightItemStack = rawType.toLowerCase().startsWith("head:")
                             ? HeadUtility.getCustomSkull(rawType.substring(5))
                             : new ItemStack(Material.valueOf(rawType.toUpperCase()));
@@ -230,7 +230,7 @@ public class MembersInventory extends AbstractInventory {
                 }
 
                 // back
-                String backType = menusConfig.getString("menus.members.items.back.type");
+                String backType = menusConfig.getString("menus.members.items.back.type").toUpperCase();
                 ItemStack backItemStack = backType.toLowerCase().startsWith("head:")
                         ? HeadUtility.getCustomSkull(backType.substring(5))
                         : new ItemStack(Material.valueOf(backType.toUpperCase()));
@@ -244,7 +244,7 @@ public class MembersInventory extends AbstractInventory {
                 }
 
                 // fill
-                String fillType = menusConfig.getString("menus.members.items.fill.type");
+                String fillType = menusConfig.getString("menus.members.items.fill.type").toUpperCase();
                 ItemStack fillItemStack = fillType.toLowerCase().startsWith("head:")
                         ? HeadUtility.getCustomSkull(fillType.substring(5))
                         : new ItemStack(Material.valueOf(fillType.toUpperCase()));

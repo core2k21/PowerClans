@@ -155,7 +155,7 @@ public class ClanTopInventory extends AbstractInventory {
 
                 FileConfiguration configMain = PowerClans.getInstance().getConfig();
                 FileConfiguration configMenus = PowerClans.getInstance().getInventoryManager().getConfig();
-                String rawType = configMenus.getString("menus.clan-top.items.item.type");
+                String rawType = configMenus.getString("menus.clan-top.items.item.type").toUpperCase();
 
                 for (String string : configMenus.getStringList("menus.clan-top.items.item.slots")) {
                     String[] parts = string.split("-");
@@ -253,7 +253,7 @@ public class ClanTopInventory extends AbstractInventory {
 
         // arrow-left
         if (page > 0) {
-            String rawType = configMenus.getString("menus.clan-top.items.arrow-left.type");
+            String rawType = configMenus.getString("menus.clan-top.items.arrow-left.type").toUpperCase();
             ItemStack arrowLeftItemStack;
             if (rawType.toLowerCase().startsWith("head:")) {
                 arrowLeftItemStack = HeadUtility.getCustomSkull(rawType.substring(5));
@@ -282,7 +282,7 @@ public class ClanTopInventory extends AbstractInventory {
         }
 
         // back
-        String backType = configMenus.getString("menus.clan-top.items.back.type");
+        String backType = configMenus.getString("menus.clan-top.items.back.type").toUpperCase();
         ItemStack backItemStack;
         if (backType.toLowerCase().startsWith("head:")) {
             backItemStack = HeadUtility.getCustomSkull(backType.substring(5));
@@ -298,7 +298,7 @@ public class ClanTopInventory extends AbstractInventory {
         }
 
         // change-type
-        String changeType = configMenus.getString("menus.clan-top.items.change-type.type");
+        String changeType = configMenus.getString("menus.clan-top.items.change-type.type").toUpperCase();
         ItemStack typeItemStack;
         if (changeType.toLowerCase().startsWith("head:")) {
             typeItemStack = HeadUtility.getCustomSkull(changeType.substring(5));
@@ -316,7 +316,7 @@ public class ClanTopInventory extends AbstractInventory {
 
         // arrow-right
         if ((page + 1) * maxClansPerPage < totalClans) {
-            String rawType = configMenus.getString("menus.clan-top.items.arrow-right.type");
+            String rawType = configMenus.getString("menus.clan-top.items.arrow-right.type").toUpperCase();
             ItemStack arrowRightItemStack;
             if (rawType.toLowerCase().startsWith("head:")) {
                 arrowRightItemStack = HeadUtility.getCustomSkull(rawType.substring(5));
@@ -333,7 +333,7 @@ public class ClanTopInventory extends AbstractInventory {
         }
 
         // fill
-        String fillType = configMenus.getString("menus.clan-top.items.fill.type");
+        String fillType = configMenus.getString("menus.clan-top.items.fill.type").toUpperCase();
         ItemStack fillItemStack;
         if (fillType.toLowerCase().startsWith("head:")) {
             fillItemStack = HeadUtility.getCustomSkull(fillType.substring(5));

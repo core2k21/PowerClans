@@ -33,7 +33,7 @@ public class YouClanInventory extends AbstractInventory {
         String userClan = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
         // fill
-        String fillType = menusConfig.getString("menus.you-clan.items.fill.type");
+        String fillType = menusConfig.getString("menus.you-clan.items.fill.type").toUpperCase();
         ItemStack fillItemStack = fillType.toLowerCase().startsWith("head:")
                 ? HeadUtility.getCustomSkull(fillType.substring(5))
                 : new ItemStack(Material.valueOf(fillType.toUpperCase()));
@@ -52,7 +52,7 @@ public class YouClanInventory extends AbstractInventory {
         }
 
         // info
-        String infoType = menusConfig.getString("menus.you-clan.items.info.type");
+        String infoType = menusConfig.getString("menus.you-clan.items.info.type").toUpperCase();
         ItemStack infoItemStack = infoType.toLowerCase().startsWith("head:")
                 ? HeadUtility.getCustomSkull(infoType.substring(5))
                 : new ItemStack(Material.valueOf(infoType.toUpperCase()));
@@ -95,7 +95,7 @@ public class YouClanInventory extends AbstractInventory {
         }
 
         // chest
-        String chestType = menusConfig.getString("menus.you-clan.items.chest.type");
+        String chestType = menusConfig.getString("menus.you-clan.items.chest.type").toUpperCase();
         ItemStack chestItemStack = chestType.toLowerCase().startsWith("head:")
                 ? HeadUtility.getCustomSkull(chestType.substring(5))
                 : new ItemStack(Material.valueOf(chestType.toUpperCase()));
@@ -108,7 +108,7 @@ public class YouClanInventory extends AbstractInventory {
         }
 
         // members
-        String membersType = menusConfig.getString("menus.you-clan.items.members.type");
+        String membersType = menusConfig.getString("menus.you-clan.items.members.type").toUpperCase();
         ItemStack membersItemStack = membersType.toLowerCase().startsWith("head:")
                 ? HeadUtility.getCustomSkull(membersType.substring(5))
                 : new ItemStack(Material.valueOf(membersType.toUpperCase()));
@@ -121,7 +121,7 @@ public class YouClanInventory extends AbstractInventory {
         }
 
         // back
-        String backType = menusConfig.getString("menus.you-clan.items.back.type");
+        String backType = menusConfig.getString("menus.you-clan.items.back.type").toUpperCase();
         ItemStack backItemStack = backType.toLowerCase().startsWith("head:")
                 ? HeadUtility.getCustomSkull(backType.substring(5))
                 : new ItemStack(Material.valueOf(backType.toUpperCase()));

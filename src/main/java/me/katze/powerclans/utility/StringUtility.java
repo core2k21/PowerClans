@@ -33,21 +33,21 @@ public class StringUtility {
 
     public static String getHexCodeByName(String colorName) {
         switch (colorName.toUpperCase()) {
-            case "WHITE":      return "&#FFFFFF";
-            case "LIGHT_GRAY": return "&#AAAAAA";
-            case "GRAY":       return "&#555555";
-            case "BLACK":      return "&#000000";
-            case "RED":        return "&#FF5555";
-            case "DARK_RED":   return "&#AA0000";
-            case "ORANGE":     return "&#FFAA00";
-            case "YELLOW":     return "&#FFFF55";
-            case "LIME":       return "&#55FF55";
-            case "DARK_GREEN": return "&#00AA00";
-            case "CYAN":       return "&#55FFFF";
-            case "BLUE":       return "&#5555FF";
-            case "DARK_BLUE":  return "&#0000AA";
-            case "PURPLE":     return "&#AA00AA";
-            default:           return "&#000000";
+            case "WHITE":      return "&#FFFFFF"; // Чистый белый
+            case "LIGHT_GRAY": return "&#C0C0C0"; // Светлый серый, мягкий
+            case "GRAY":       return "&#888888"; // Средний серый
+            case "BLACK":      return "&#1E1E1E"; // Очень тёмно-серый, не угольно-чёрный
+            case "RED":        return "&#FF6B6B"; // Ярко-красный, но не режет глаза
+            case "DARK_RED":   return "&#A83232"; // Приглушённый тёмно-красный
+            case "ORANGE":     return "&#FFA552"; // Тёплый, менее кислотный
+            case "YELLOW":     return "&#FFEB6E"; // Мягкий жёлтый, как у ванили
+            case "LIME":       return "&#80FF80"; // Светло-зелёный, не кислотный
+            case "DARK_GREEN": return "&#2E8B57"; // Цвет морской зелени
+            case "CYAN":       return "&#76EEC6"; // Бирюзовый, приятный глазу
+            case "BLUE":       return "&#6A8DFF"; // Лёгкий синий, не слишком яркий
+            case "DARK_BLUE":  return "&#2A3F9D"; // Глубокий, но не «мрачный» синий
+            case "PURPLE":     return "&#B57EDC"; // Лавандовый фиолетовый
+            default:           return "&#1E1E1E"; // Мягкий чёрный как fallback
         }
     }
 }

@@ -21,11 +21,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class PrefixInventory extends AbstractInventory {
-    private final List<String> colorList = Arrays.asList(
-            "WHITE", "LIGHT_GRAY", "GRAY", "BLACK", "RED", "DARK_RED", "ORANGE",
-            "YELLOW", "LIME", "DARK_GREEN", "CYAN", "BLUE", "DARK_BLUE", "PURPLE"
-    );
-
     public PrefixInventory() {
         super(
                 StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("menus.prefix.title")),
