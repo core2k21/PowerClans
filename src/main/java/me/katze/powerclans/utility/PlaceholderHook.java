@@ -49,9 +49,53 @@ public class PlaceholderHook extends PlaceholderExpansion {
             } else {
                 return StringUtility.getMessage(
                         PowerClans.getInstance().getConfig().getString("settings.placeholders.clan-chat-name.found")
-                                .replace("{name}",PowerClans.getInstance().getDatabase().getClanFormattedColorPrefix(clanName)
+                                .replace("{name}", PowerClans.getInstance().getDatabase().getClanFormattedColorPrefix(clanName)
                                         + clanName)
                 );
+            }
+        }
+
+        if (params.startsWith("top_kills_")) {
+            try {
+                int top = Integer.parseInt(params
+                        .replace("top_kills_", "")
+                        .replace("_name", "")
+                        .replace("_count", ""));
+                List<String> killsList = PowerClans.getInstance().getDatabase().getClansKills();
+
+                if (top < 1 || top > killsList.size()) return "-";
+
+                String clan = killsList.get(top - 1);
+
+                if (params.endsWith("_name")) {
+                    return clan;
+                } else {
+                    return String.valueOf(PowerClans.getInstance().getDatabase().getClanKills(clan));
+                }
+            } catch (Exception exception) {
+                return "-";
+            }
+        }
+
+        if (params.startsWith("top_levels_")) {
+            try {
+                int top = Integer.parseInt(params
+                        .replace("top_levels_", "")
+                        .replace("_name", "")
+                        .replace("_count", ""));
+                List<String> clansLevel = PowerClans.getInstance().getLevelManager().getClansLevel();
+
+                if (top < 1 || top > clansLevel.size()) return "-";
+
+                String clan = clansLevel.get(top - 1);
+
+                if (params.endsWith("_name")) {
+                    return clan;
+                } else {
+                    return String.valueOf(PowerClans.getInstance().getLevelManager().getClanLevel(clan));
+                }
+            } catch (Exception exception) {
+                return "-";
             }
         }
 
@@ -96,52 +140,7 @@ public class PlaceholderHook extends PlaceholderExpansion {
         if (params.equalsIgnoreCase("clan_balance") || params.equalsIgnoreCase("clan_money")) {
             return String.valueOf(PowerClans.getInstance().getDatabase().getClanBalance(clanName));
         }
-
-        if (params.startsWith("top_kills_")) {
-            try {
-                int top = Integer.parseInt(params
-                        .replace("top_kills_", "")
-                        .replace("_name", "")
-                        .replace("_count", ""));
-
-                top++;
-
-                List<String> killsList = PowerClans.getInstance().getDatabase().getClansKills();
-
-                String clan = killsList.get(top);
-
-                if (params.endsWith("_name")) {
-                    return clan;
-                } else {
-                    return String.valueOf(PowerClans.getInstance().getDatabase().getClanKills(clan));
-                }
-            } catch (Exception exception) {
-                return "-";
-            }
-        }
-
-        if (params.startsWith("top_levels_")) {
-            try {
-                int top = Integer.parseInt(params
-                        .replace("top_levels_", "")
-                        .replace("_name", "")
-                        .replace("_count", ""));
-                top++;
-
-                List<String> clansLevel = PowerClans.getInstance().getLevelManager().getClansLevel();
-
-                String clan = clansLevel.get(top);
-
-                if (params.endsWith("_name")) {
-                    return clan;
-                } else {
-                    return String.valueOf(PowerClans.getInstance().getLevelManager().getClanLevel(clan));
-                }
-            } catch (Exception exception) {
-                return "-";
-            }
-        }
-
+        
         return null;
     }
 }

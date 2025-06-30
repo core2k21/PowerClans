@@ -14,7 +14,9 @@ import me.katze.powerclans.utility.ArmorUtility;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.PlayerInventory;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -56,30 +58,55 @@ public class EntityEquipmentPacket extends PacketListenerAbstract {
             return;
         }
 
-        String receiverGlowColor = PowerClans.getInstance().getDatabase().getGlowColor(receiverName);
-        if (receiverGlowColor == null) {
+        String targetGlowColor = PowerClans.getInstance().getDatabase().getGlowColor(targetName);
+
+        if (targetGlowColor == null || targetGlowColor.equalsIgnoreCase("none")) {
+            ArmorUtility.resetArmorPackets(Bukkit.getPlayerExact(targetName));
             return;
         }
 
-        Color receiverGlowColorBukkit = ArmorUtility.getColorByName(receiverGlowColor);
-
-        if (receiverGlowColorBukkit == null) {
+        Color targetGlowColorBukkit = ArmorUtility.getColorByName(targetGlowColor);
+        if (targetGlowColorBukkit == null) {
             return;
         }
 
-        for (Equipment equipment : equipmentList) {
-            EquipmentSlot slot = equipment.getSlot();
+        Player targetPlayer = Bukkit.getPlayerExact(targetName);
+        if (targetPlayer == null) return;
+        PlayerInventory inventory = targetPlayer.getInventory();
 
-            if (slot == EquipmentSlot.HELMET || slot == EquipmentSlot.CHEST_PLATE ||
-                    slot == EquipmentSlot.LEGGINGS || slot == EquipmentSlot.BOOTS) {
+        List<Equipment> fullEquipment = new ArrayList<>();
 
-                ItemStack leatherArmor = SpigotConversionUtil.fromBukkitItemStack(
-                        ArmorUtility.createColoredLeatherArmor(receiverGlowColorBukkit, slot)
-                );
-                equipment.setItem(leatherArmor);
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack item;
+            switch (slot) {
+                case HELMET:
+                    item = SpigotConversionUtil.fromBukkitItemStack(
+                        ArmorUtility.createColoredLeatherArmor(targetGlowColorBukkit, EquipmentSlot.HELMET));
+                    break;
+                case CHEST_PLATE:
+                    item = SpigotConversionUtil.fromBukkitItemStack(
+                        ArmorUtility.createColoredLeatherArmor(targetGlowColorBukkit, EquipmentSlot.CHEST_PLATE));
+                    break;
+                case LEGGINGS:
+                    item = SpigotConversionUtil.fromBukkitItemStack(
+                        ArmorUtility.createColoredLeatherArmor(targetGlowColorBukkit, EquipmentSlot.LEGGINGS));
+                    break;
+                case BOOTS:
+                    item = SpigotConversionUtil.fromBukkitItemStack(
+                        ArmorUtility.createColoredLeatherArmor(targetGlowColorBukkit, EquipmentSlot.BOOTS));
+                    break;
+                case MAIN_HAND:
+                    item = SpigotConversionUtil.fromBukkitItemStack(inventory.getItemInMainHand());
+                    break;
+                case OFF_HAND:
+                    item = SpigotConversionUtil.fromBukkitItemStack(inventory.getItemInOffHand());
+                    break;
+                default:
+                    continue;
             }
+            fullEquipment.add(new Equipment(slot, item));
         }
 
-        entityEquipment.setEquipment(equipmentList);
+        entityEquipment.setEquipment(fullEquipment);
     }
 }

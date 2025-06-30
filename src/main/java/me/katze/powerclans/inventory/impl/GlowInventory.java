@@ -1,5 +1,6 @@
 package me.katze.powerclans.inventory.impl;
 
+import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
 import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.holder.PlayerHolder;
@@ -183,12 +184,17 @@ public class GlowInventory extends AbstractInventory {
 
             playerHolder.setGlowColor("none");
             player.sendMessage(StringUtility.getMessage(mainConfig.getString("messages.glow-reset")));
+
+            ArmorUtility.resetArmorPackets(player);
         } else {
             for (String color : colorList) {
-                if (displayName.contains(color.substring(2))) {
-                    playerHolder.setGlowColor(color.substring(0, 2));
+                if (displayName.toLowerCase().contains(color.substring(2).toLowerCase())) {
+                    playerHolder.setGlowColor(color.substring(0, 2).toLowerCase());
                     player.sendMessage(StringUtility.getMessage(mainConfig.getString("messages.glow-set")
                                     .replace("{color}", color)));
+
+                    ArmorUtility.refreshArmorPackets(player);
+                    break;
                 }
             }
         }
