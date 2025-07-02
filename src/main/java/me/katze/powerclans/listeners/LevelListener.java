@@ -25,6 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class LevelListener implements Listener {
     public Map<UUID, ProtectionKillHolder> protectionKillMap = new ConcurrentHashMap<>();
+    private static final Map<String, Long> lastLevelUpNotifyMap = new HashMap<>();
 
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
@@ -144,40 +145,45 @@ public class LevelListener implements Listener {
         int after_level = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
 
         if (after_level > before_level) {
-            Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
-                String message = StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.level-up"))
-                        .replace("{level}", String.valueOf(after_level));
+            long cooldown = LevelListener.getNotifyCooldownMillis();
+            if (cooldown <= 0 || System.currentTimeMillis() - lastLevelUpNotifyMap.getOrDefault(clanName, 0L) >= cooldown) {
+                lastLevelUpNotifyMap.put(clanName, System.currentTimeMillis());
 
-                List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
-                for (String member : clanMembers) {
-                    Player online = Bukkit.getPlayer(member);
-                    if (online != null) online.sendMessage(message);
-                }
+                Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
+                    String message = StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.level-up"))
+                            .replace("{level}", String.valueOf(after_level));
 
-                List<String> commands = PowerClans.getInstance().getLevelManager().getLevelRewards(clanName);
+                    List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
+                    for (String member : clanMembers) {
+                        Player online = Bukkit.getPlayer(member);
+                        if (online != null) online.sendMessage(message);
+                    }
 
-                if (!commands.isEmpty()) {
-                    for (String command : commands) {
-                        if (command.startsWith("[CUSTOM_ITEM]")) {
-                            ItemStack itemStack = PowerClans.getInstance().getDatabase().getCustomItem(command.replace("[CUSTOM_ITEM] ", ""));
+                    List<String> commands = PowerClans.getInstance().getLevelManager().getLevelRewards(clanName);
 
-                            if (itemStack != null) {
-                                PowerClans.getInstance().getDatabaseManager().addItemToClanChest(clanName, itemStack);
+                    if (!commands.isEmpty()) {
+                        for (String command : commands) {
+                            if (command.startsWith("[CUSTOM_ITEM]")) {
+                                ItemStack itemStack = PowerClans.getInstance().getDatabase().getCustomItem(command.replace("[CUSTOM_ITEM] ", ""));
+
+                                if (itemStack != null) {
+                                    PowerClans.getInstance().getDatabaseManager().addItemToClanChest(clanName, itemStack);
+                                }
+                                continue;
                             }
-                            continue;
-                        }
 
-                        String parsedCommand = command
-                                .replace("{owner}", PowerClans.getInstance().getDatabaseManager().getClanOwner(clanName))
-                                .replace("{clan}", clanName)
-                                .replace("{level}", String.valueOf(after_level));
+                            String parsedCommand = command
+                                    .replace("{owner}", PowerClans.getInstance().getDatabaseManager().getClanOwner(clanName))
+                                    .replace("{clan}", clanName)
+                                    .replace("{level}", String.valueOf(after_level));
 
-                        if (!parsedCommand.trim().isEmpty()) {
-                            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), parsedCommand);
+                            if (!parsedCommand.trim().isEmpty()) {
+                                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), parsedCommand);
+                            }
                         }
                     }
-                }
-            });
+                });
+            }
         }
     }
 
@@ -206,41 +212,50 @@ public class LevelListener implements Listener {
         int after_level = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
 
         if (after_level > before_level) {
-            Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
-                String message = StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.level-up"))
-                        .replace("{level}", String.valueOf(after_level));
+            long cooldown = LevelListener.getNotifyCooldownMillis();
+            if (cooldown <= 0 || System.currentTimeMillis() - lastLevelUpNotifyMap.getOrDefault(clanName, 0L) >= cooldown) {
+                lastLevelUpNotifyMap.put(clanName, System.currentTimeMillis());
 
-                List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
-                for (String member : clanMembers) {
-                    Player online = Bukkit.getPlayer(member);
-                    if (online != null) online.sendMessage(message);
-                }
+                Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
+                    String message = StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.level-up"))
+                            .replace("{level}", String.valueOf(after_level));
 
-                List<String> commands = PowerClans.getInstance().getLevelManager().getLevelRewards(clanName);
+                    List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
+                    for (String member : clanMembers) {
+                        Player online = Bukkit.getPlayer(member);
+                        if (online != null) online.sendMessage(message);
+                    }
 
-                if (!commands.isEmpty()) {
-                    for (String command : commands) {
-                        if (command.startsWith("[CUSTOM_ITEM]")) {
-                            ItemStack itemStack = PowerClans.getInstance().getDatabase().getCustomItem(command.replace("[CUSTOM_ITEM] ", ""));
+                    List<String> commands = PowerClans.getInstance().getLevelManager().getLevelRewards(clanName);
 
-                            if (itemStack != null) {
-                                PowerClans.getInstance().getDatabaseManager().addItemToClanChest(clanName, itemStack);
+                    if (!commands.isEmpty()) {
+                        for (String command : commands) {
+                            if (command.startsWith("[CUSTOM_ITEM]")) {
+                                ItemStack itemStack = PowerClans.getInstance().getDatabase().getCustomItem(command.replace("[CUSTOM_ITEM] ", ""));
+
+                                if (itemStack != null) {
+                                    PowerClans.getInstance().getDatabaseManager().addItemToClanChest(clanName, itemStack);
+                                }
+                                continue;
                             }
-                            continue;
-                        }
 
-                        String parsedCommand = command
-                                .replace("{owner}", PowerClans.getInstance().getDatabaseManager().getClanOwner(clanName))
-                                .replace("{clan}", clanName)
-                                .replace("{level}", String.valueOf(after_level));
+                            String parsedCommand = command
+                                    .replace("{owner}", PowerClans.getInstance().getDatabaseManager().getClanOwner(clanName))
+                                    .replace("{clan}", clanName)
+                                    .replace("{level}", String.valueOf(after_level));
 
-                        if (!parsedCommand.trim().isEmpty()) {
-                            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), parsedCommand);
+                            if (!parsedCommand.trim().isEmpty()) {
+                                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), parsedCommand);
+                            }
                         }
                     }
-                }
-            });
+                });
+            }
         }
+    }
+
+    public static long getNotifyCooldownMillis() {
+        return PowerClans.getInstance().NOTIFY_COOLDOWN * 1000L;
     }
 
     public enum ActionType {

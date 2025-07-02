@@ -3,7 +3,6 @@ package me.katze.powerclans.packet;
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.protocol.item.ItemStack;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.Equipment;
 import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
@@ -14,15 +13,12 @@ import me.katze.powerclans.utility.ArmorUtility;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.PlayerInventory;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class EntityEquipmentPacket extends PacketListenerAbstract {
-    public static Map<Integer, String> entityIDCache = new HashMap<>();
+    public static final Map<Integer, String> entityIDCache = new HashMap<>();
+    private final Map<String, List<Equipment>> armorCache = new HashMap<>();
 
     public EntityEquipmentPacket() {
         super(PacketListenerPriority.LOW);
@@ -33,80 +29,48 @@ public class EntityEquipmentPacket extends PacketListenerAbstract {
         if (event.getPacketType() != PacketType.Play.Server.ENTITY_EQUIPMENT) return;
 
         WrapperPlayServerEntityEquipment entityEquipment = new WrapperPlayServerEntityEquipment(event);
-        List<Equipment> equipmentList = entityEquipment.getEquipment();
-
-        String receiverName = event.getUser().getName();
         int entityId = entityEquipment.getEntityId();
         String targetName = entityIDCache.get(entityId);
-
-        if (targetName == null) {
-            for (Player online : Bukkit.getOnlinePlayers()) {
-                if (online.getEntityId() == entityId) {
-                    targetName = online.getName();
-                    entityIDCache.put(entityId, targetName);
-                    break;
-                }
-            }
-        }
-
         if (targetName == null) return;
 
+        String receiverName = event.getUser().getName();
         String receiverClan = PowerClans.getInstance().getDatabase().getForceUserClan(receiverName);
         String targetClan = PowerClans.getInstance().getDatabase().getForceUserClan(targetName);
 
-        if (receiverClan == null || targetClan == null || !receiverClan.equals(targetClan)) {
-            return;
-        }
+        if (receiverClan == null || targetClan == null || !receiverClan.equals(targetClan)) return;
 
-        String targetGlowColor = PowerClans.getInstance().getDatabase().getGlowColor(targetName);
+        String glowColor = PowerClans.getInstance().getDatabase().getGlowColor(targetName);
+        if (glowColor == null || glowColor.equalsIgnoreCase("none")) return;
 
-        if (targetGlowColor == null || targetGlowColor.equalsIgnoreCase("none")) {
-            ArmorUtility.resetArmorPackets(Bukkit.getPlayerExact(targetName));
-            return;
-        }
+        glowColor = glowColor.toLowerCase();
 
-        Color targetGlowColorBukkit = ArmorUtility.getColorByName(targetGlowColor);
-        if (targetGlowColorBukkit == null) {
-            return;
-        }
+        List<Equipment> coloredArmor = armorCache.computeIfAbsent(glowColor, colorName -> {
+            Color bukkitColor = ArmorUtility.getColorByName(colorName);
+            if (bukkitColor == null) return null;
 
-        Player targetPlayer = Bukkit.getPlayerExact(targetName);
-        if (targetPlayer == null) return;
-        PlayerInventory inventory = targetPlayer.getInventory();
+            List<Equipment> list = new ArrayList<>();
+            list.add(new Equipment(EquipmentSlot.HELMET,
+                    SpigotConversionUtil.fromBukkitItemStack(ArmorUtility.createColoredLeatherArmor(bukkitColor, EquipmentSlot.HELMET))));
+            list.add(new Equipment(EquipmentSlot.CHEST_PLATE,
+                    SpigotConversionUtil.fromBukkitItemStack(ArmorUtility.createColoredLeatherArmor(bukkitColor, EquipmentSlot.CHEST_PLATE))));
+            list.add(new Equipment(EquipmentSlot.LEGGINGS,
+                    SpigotConversionUtil.fromBukkitItemStack(ArmorUtility.createColoredLeatherArmor(bukkitColor, EquipmentSlot.LEGGINGS))));
+            list.add(new Equipment(EquipmentSlot.BOOTS,
+                    SpigotConversionUtil.fromBukkitItemStack(ArmorUtility.createColoredLeatherArmor(bukkitColor, EquipmentSlot.BOOTS))));
+            return list;
+        });
 
-        List<Equipment> fullEquipment = new ArrayList<>();
+        if (coloredArmor == null) return;
 
-        for (EquipmentSlot slot : EquipmentSlot.values()) {
-            ItemStack item;
-            switch (slot) {
-                case HELMET:
-                    item = SpigotConversionUtil.fromBukkitItemStack(
-                        ArmorUtility.createColoredLeatherArmor(targetGlowColorBukkit, EquipmentSlot.HELMET));
-                    break;
-                case CHEST_PLATE:
-                    item = SpigotConversionUtil.fromBukkitItemStack(
-                        ArmorUtility.createColoredLeatherArmor(targetGlowColorBukkit, EquipmentSlot.CHEST_PLATE));
-                    break;
-                case LEGGINGS:
-                    item = SpigotConversionUtil.fromBukkitItemStack(
-                        ArmorUtility.createColoredLeatherArmor(targetGlowColorBukkit, EquipmentSlot.LEGGINGS));
-                    break;
-                case BOOTS:
-                    item = SpigotConversionUtil.fromBukkitItemStack(
-                        ArmorUtility.createColoredLeatherArmor(targetGlowColorBukkit, EquipmentSlot.BOOTS));
-                    break;
-                case MAIN_HAND:
-                    item = SpigotConversionUtil.fromBukkitItemStack(inventory.getItemInMainHand());
-                    break;
-                case OFF_HAND:
-                    item = SpigotConversionUtil.fromBukkitItemStack(inventory.getItemInOffHand());
-                    break;
-                default:
-                    continue;
-            }
-            fullEquipment.add(new Equipment(slot, item));
-        }
+        Player target = Bukkit.getPlayerExact(targetName);
+        if (target == null) return;
 
-        entityEquipment.setEquipment(fullEquipment);
+        List<Equipment> full = new ArrayList<>(coloredArmor);
+        full.add(new Equipment(EquipmentSlot.MAIN_HAND,
+                SpigotConversionUtil.fromBukkitItemStack(target.getInventory().getItemInMainHand())));
+        full.add(new Equipment(EquipmentSlot.OFF_HAND,
+                SpigotConversionUtil.fromBukkitItemStack(target.getInventory().getItemInOffHand())));
+
+        entityEquipment.setEquipment(full);
     }
 }

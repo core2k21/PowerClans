@@ -66,6 +66,7 @@ public final class PowerClans extends JavaPlugin {
     public int PROTECTION_KILL_COOLDOWN;
     public boolean PROTECTION_KILL_ENABLED;
     public List<String> BLACK_LIST_BLOCKS = new ArrayList<>();
+    public int NOTIFY_COOLDOWN = -1;
 
     @Override
     public void onLoad() {
@@ -180,6 +181,7 @@ public final class PowerClans extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new InventoryListener(), this);
         getServer().getPluginManager().registerEvents(new ChatListener(), this);
         getServer().getPluginManager().registerEvents(new QuitListener(), this);
+        getServer().getPluginManager().registerEvents(new CacheGlowListener(), this);
     }
 
     public void loadConfig() {
@@ -205,6 +207,7 @@ public final class PowerClans extends JavaPlugin {
         NAME_BAD_WORDS = getConfig().getStringList("settings.clan-name.bad-words");
         CHAT_BAD_WORDS = getConfig().getStringList("settings.clan-chat.bad-words");
         BLACK_LIST_BLOCKS = getConfig().getStringList("settings.levels.block-black-list");
+        NOTIFY_COOLDOWN = getConfig().getInt("settings.levels.notify-cooldown", -1);
 
         BLACK_LIST_BLOCKS.forEach(item -> item.toUpperCase());
 

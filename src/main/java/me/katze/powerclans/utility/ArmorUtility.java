@@ -125,61 +125,88 @@ public class ArmorUtility {
     }
 
     public static void refreshArmorPackets(Player target) {
-        String targetName = target.getName();
-
-        String glowColor = PowerClans.getInstance().getDatabase().getGlowColor(targetName);
-
+        String glowColor = PowerClans.getInstance().getDatabase().getGlowColor(target.getName());
         if (glowColor == null || glowColor.equalsIgnoreCase("none")) {
             resetArmorPackets(target);
             return;
         }
 
-        Color color = ArmorUtility.getColorByName(glowColor);
+        String clanName = PowerClans.getInstance().getDatabase().getUserClan(target.getName());
+
+        if (clanName == null) {
+            return;
+        }
+
+        Color color = getColorByName(glowColor);
+        if (color == null) return;
+
+        ItemStack[] armorItems = new ItemStack[]{
+                createColoredLeatherArmor(color, EquipmentSlot.HELMET),
+                createColoredLeatherArmor(color, EquipmentSlot.CHEST_PLATE),
+                createColoredLeatherArmor(color, EquipmentSlot.LEGGINGS),
+                createColoredLeatherArmor(color, EquipmentSlot.BOOTS)
+        };
+
+        org.bukkit.inventory.PlayerInventory inv = target.getInventory();
+        ItemStack main = inv.getItemInMainHand();
+        ItemStack off = inv.getItemInOffHand();
+
+        List<Equipment> equipmentList = new ArrayList<>(6);
+        equipmentList.add(new Equipment(EquipmentSlot.HELMET, SpigotReflectionUtil.decodeBukkitItemStack(armorItems[0])));
+        equipmentList.add(new Equipment(EquipmentSlot.CHEST_PLATE, SpigotReflectionUtil.decodeBukkitItemStack(armorItems[1])));
+        equipmentList.add(new Equipment(EquipmentSlot.LEGGINGS, SpigotReflectionUtil.decodeBukkitItemStack(armorItems[2])));
+        equipmentList.add(new Equipment(EquipmentSlot.BOOTS, SpigotReflectionUtil.decodeBukkitItemStack(armorItems[3])));
+        equipmentList.add(new Equipment(EquipmentSlot.MAIN_HAND, SpigotReflectionUtil.decodeBukkitItemStack(main)));
+        equipmentList.add(new Equipment(EquipmentSlot.OFF_HAND, SpigotReflectionUtil.decodeBukkitItemStack(off)));
+
+        WrapperPlayServerEntityEquipment packet = new WrapperPlayServerEntityEquipment(target.getEntityId(), equipmentList);
 
         for (Player viewer : Bukkit.getOnlinePlayers()) {
-            if (viewer.equals(target)) continue;
-
-            List<Equipment> coloredArmor = new ArrayList<>();
-
-            for (EquipmentSlot slot : new EquipmentSlot[] {
-                    EquipmentSlot.HELMET,
-                    EquipmentSlot.CHEST_PLATE,
-                    EquipmentSlot.LEGGINGS,
-                    EquipmentSlot.BOOTS,}) {
-                coloredArmor.add(new Equipment(slot, SpigotReflectionUtil.decodeBukkitItemStack(createColoredLeatherArmor(color, slot))));
+            String viewerClanName = PowerClans.getInstance().getDatabase().getUserClan(viewer.getName());
+            if (viewerClanName == null) {
+                continue;
             }
 
-            coloredArmor.add(new Equipment(EquipmentSlot.MAIN_HAND, SpigotReflectionUtil.decodeBukkitItemStack(target.getInventory().getItemInMainHand())));
-            coloredArmor.add(new Equipment(EquipmentSlot.OFF_HAND, SpigotReflectionUtil.decodeBukkitItemStack(target.getInventory().getItemInOffHand())));
-
-            WrapperPlayServerEntityEquipment packet = new WrapperPlayServerEntityEquipment(
-                    target.getEntityId(),
-                    coloredArmor
-            );
-
-            PacketEvents.getAPI().getPlayerManager().sendPacket(viewer, packet);
+            if (!viewer.equals(target) && viewerClanName.equals(clanName)) {
+                PacketEvents.getAPI().getPlayerManager().sendPacket(viewer, packet);
+            }
         }
     }
 
     public static void resetArmorPackets(Player target) {
+        org.bukkit.inventory.PlayerInventory inv = target.getInventory();
+        String clanName = PowerClans.getInstance().getDatabase().getUserClan(target.getName());
+
+        if (clanName == null) {
+            return;
+        }
+
+        ItemStack main = inv.getItemInMainHand();
+        ItemStack off = inv.getItemInOffHand();
+        ItemStack helmet = inv.getHelmet();
+        ItemStack chest = inv.getChestplate();
+        ItemStack legs = inv.getLeggings();
+        ItemStack boots = inv.getBoots();
+
+        List<Equipment> equipmentList = new ArrayList<>(6);
+        equipmentList.add(new Equipment(EquipmentSlot.HELMET, SpigotReflectionUtil.decodeBukkitItemStack(helmet)));
+        equipmentList.add(new Equipment(EquipmentSlot.CHEST_PLATE, SpigotReflectionUtil.decodeBukkitItemStack(chest)));
+        equipmentList.add(new Equipment(EquipmentSlot.LEGGINGS, SpigotReflectionUtil.decodeBukkitItemStack(legs)));
+        equipmentList.add(new Equipment(EquipmentSlot.BOOTS, SpigotReflectionUtil.decodeBukkitItemStack(boots)));
+        equipmentList.add(new Equipment(EquipmentSlot.MAIN_HAND, SpigotReflectionUtil.decodeBukkitItemStack(main)));
+        equipmentList.add(new Equipment(EquipmentSlot.OFF_HAND, SpigotReflectionUtil.decodeBukkitItemStack(off)));
+
+        WrapperPlayServerEntityEquipment packet = new WrapperPlayServerEntityEquipment(target.getEntityId(), equipmentList);
+
         for (Player viewer : Bukkit.getOnlinePlayers()) {
-            if (viewer.equals(target)) continue;
+            String viewerClanName = PowerClans.getInstance().getDatabase().getUserClan(viewer.getName());
+            if (viewerClanName == null) {
+                continue;
+            }
 
-            List<Equipment> coloredArmor = new ArrayList<>();
-
-            coloredArmor.add(new Equipment(EquipmentSlot.MAIN_HAND, SpigotReflectionUtil.decodeBukkitItemStack(target.getInventory().getItemInMainHand())));
-            coloredArmor.add(new Equipment(EquipmentSlot.OFF_HAND, SpigotReflectionUtil.decodeBukkitItemStack(target.getInventory().getItemInOffHand())));
-            coloredArmor.add(new Equipment(EquipmentSlot.HELMET, SpigotReflectionUtil.decodeBukkitItemStack(target.getInventory().getHelmet())));
-            coloredArmor.add(new Equipment(EquipmentSlot.CHEST_PLATE, SpigotReflectionUtil.decodeBukkitItemStack(target.getInventory().getChestplate())));
-            coloredArmor.add(new Equipment(EquipmentSlot.LEGGINGS, SpigotReflectionUtil.decodeBukkitItemStack(target.getInventory().getLeggings())));
-            coloredArmor.add(new Equipment(EquipmentSlot.BOOTS, SpigotReflectionUtil.decodeBukkitItemStack(target.getInventory().getBoots())));
-
-            WrapperPlayServerEntityEquipment packet = new WrapperPlayServerEntityEquipment(
-                    target.getEntityId(),
-                    coloredArmor
-            );
-
-            PacketEvents.getAPI().getPlayerManager().sendPacket(viewer, packet);
+            if (!viewer.equals(target) && viewerClanName.equals(clanName)) {
+                PacketEvents.getAPI().getPlayerManager().sendPacket(viewer, packet);
+            }
         }
     }
 }
