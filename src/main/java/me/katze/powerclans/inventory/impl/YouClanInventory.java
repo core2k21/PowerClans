@@ -173,6 +173,10 @@ public class YouClanInventory extends AbstractInventory {
             MembersInventory membersInventory = new MembersInventory();
             membersInventory.open(player);
         } else if (slot == menusConfig.getInt("menus.you-clan.items.chest.slot")) {
+            if (!player.hasPermission("powerclans.chest")) {
+                return;
+            }
+
             String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
             Inventory inventory = PowerClans.getInstance().getDatabase().getClanChest(clanName);
