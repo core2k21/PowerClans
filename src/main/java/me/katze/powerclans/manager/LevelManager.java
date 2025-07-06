@@ -14,6 +14,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class LevelManager {
     private final PowerClans plugin = PowerClans.getInstance();
@@ -176,16 +177,6 @@ public class LevelManager {
         return 0;
     }
 
-    public List<String> getAvailablePrefixColors() {
-        Set<String> colors = new LinkedHashSet<>();
-        int max = findMaxLevel();
-        for (int i = 1; i <= max; i++) {
-            colors.add(getPrefixColorForLevel(i));
-        }
-        return new ArrayList<>(colors);
-    }
-
-
     public int findMaxLevel() {
         ConfigurationSection section = levelsConfig.getConfigurationSection("levels");
         if (section == null) return 1;
@@ -209,17 +200,6 @@ public class LevelManager {
         return 0;
     }
 
-    public String getPrefixColorForLevel(int level) {
-        String currentColor = null;
-        for (int i = 1; i <= level; i++) {
-            String path = "levels.level-" + i + ".prefix-color";
-            if (levelsConfig.contains(path)) {
-                currentColor = levelsConfig.getString(path);
-            }
-        }
-        return currentColor != null ? currentColor : "GRAY";
-    }
-
     public List<String> getAvailableColors(String clanName) {
         int clanLevel = getClanLevel(clanName);
         Map<String, Integer> map = getAllColorToRequiredLevel();
@@ -233,39 +213,44 @@ public class LevelManager {
         return available;
     }
 
-    public Map<String, Integer> getAllColorToRequiredLevel() {
-        List<String> colorList = Arrays.asList("WHITE", "LIGHT_GRAY", "GRAY", "BLACK", "RED", "DARK_RED", "ORANGE", "YELLOW", "LIME", "DARK_GREEN", "CYAN", "BLUE", "DARK_BLUE", "PURPLE");
+    public List<String> getPrefixColorsForLevel(int level) {
+        String colorString = null;
+        for (int i = 1; i <= level; i++) {
+            String path = "levels.level-" + i + ".prefix-color";
+            if (levelsConfig.contains(path)) {
+                colorString = levelsConfig.getString(path);
+            }
+        }
+        if (colorString == null) {
+            return Collections.singletonList("GRAY");
+        }
+        return parseColors(colorString);
+    }
 
+    public Map<String, Integer> getAllColorToRequiredLevel() {
         Map<String, Integer> map = new LinkedHashMap<>();
         int max = findMaxLevel();
 
-        for (String color : colorList) {
-            for (int i = 1; i <= max; i++) {
-                String levelColor = levelsConfig.getString("levels.level-" + i + ".prefix-color");
-                if (color.equalsIgnoreCase(levelColor)) {
+        for (int i = 1; i <= max; i++) {
+            String path = "levels.level-" + i + ".prefix-color";
+            if (!levelsConfig.contains(path)) continue;
+
+            String colorString = levelsConfig.getString(path);
+            List<String> colors = parseColors(colorString);
+
+            for (String color : colors) {
+                if (!map.containsKey(color) || i < map.get(color)) {
                     map.put(color, i);
-                    break;
                 }
             }
         }
         return map;
     }
 
-    public int getPrefixColorLevel(String color) {
-        ConfigurationSection section = levelsConfig.getConfigurationSection("levels");
-        if (section == null) return 1;
-
-        int max = findMaxLevel();
-        int lastLevel = 1;
-        for (int i = 1; i <= max; i++) {
-            String path = "levels.level-" + i + ".prefix-color";
-            String c = levelsConfig.getString(path);
-            if (c != null) lastLevel = i;
-            if (c != null && c.equalsIgnoreCase(color)) {
-                if (i == 1) return 1;
-                return i;
-            }
-        }
-        return lastLevel;
+    private List<String> parseColors(String colors) {
+        return Arrays.stream(colors.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.toList());
     }
 }
