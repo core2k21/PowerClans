@@ -1,5 +1,6 @@
 {
     "yaml.schemas": {
         "https://json.schemastore.org/bukkit-plugin.json": "file:///c%3A/Users/User/Documents/Projects/My/PowerClans/src/main/resources/plugin.yml"
-    }
+    },
+    "java.compile.nullAnalysis.mode": "automatic"
 }

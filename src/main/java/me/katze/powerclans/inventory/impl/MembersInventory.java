@@ -1,6 +1,5 @@
 package me.katze.powerclans.inventory.impl;
 
-import jdk.javadoc.internal.doclets.formats.html.markup.Head;
 import me.katze.powerclans.PowerClans;
 import me.katze.powerclans.inventory.AbstractInventory;
 import me.katze.powerclans.utility.HeadUtility;

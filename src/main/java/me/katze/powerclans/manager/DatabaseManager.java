@@ -232,7 +232,7 @@ public class DatabaseManager {
                 PowerClans.getInstance().getConfig().getBoolean("settings.default.pvp", false),
                 0,
                 0L,
-                PowerClans.getInstance().getLevelManager().getPrefixColorsForLevel(1).getFirst()
+                PowerClans.getInstance().getLevelManager().getPrefixColorsForLevel(1).get(0)
         );
 
         clanList.put(clanName, clanHolder);
