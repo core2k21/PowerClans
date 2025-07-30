@@ -10,6 +10,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -35,6 +36,7 @@ public class MainInventory extends AbstractInventory {
                 ? HeadUtility.getCustomSkull(fillType.substring(5))
                 : new ItemStack(Material.valueOf(fillType.toUpperCase()));
         ItemMeta fillItemMeta = fillItemStack.getItemMeta();
+        fillItemMeta.addItemFlags(ItemFlag.values());
         fillItemMeta.setDisplayName("");
         fillItemStack.setItemMeta(fillItemMeta);
 
@@ -56,6 +58,8 @@ public class MainInventory extends AbstractInventory {
                 ? HeadUtility.getCustomSkull(youClanType.substring(5))
                 : new ItemStack(Material.valueOf(youClanType.toUpperCase()));
         ItemMeta youClanItemMeta = youClanItemStack.getItemMeta();
+        youClanItemMeta.addItemFlags(ItemFlag.values());
+
         youClanItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.main.items.you-clan.title")));
         youClanItemMeta.setLore(config.getStringList("menus.main.items.you-clan.lore").stream()
                 .map(StringUtility::getMessage).collect(Collectors.toList()));

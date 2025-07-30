@@ -71,16 +71,13 @@ public class GlowInventory extends AbstractInventory {
             );
 
             ItemMeta colorItemMeta = colorItemStack.getItemMeta();
+            colorItemMeta.addItemFlags(ItemFlag.values());
             colorItemMeta.setDisplayName(StringUtility.getMessage(
                     menusConfig.getString("menus.glow.items.color.title")
                             .replace("{color}", color))
             );
             colorItemMeta.setLore(menusConfig.getStringList("menus.glow.items.color.lore")
                     .stream().map(StringUtility::getMessage).collect(Collectors.toList()));
-
-            for (ItemFlag flag : ItemFlag.values()) {
-                colorItemMeta.addItemFlags(flag);
-            }
 
             colorItemStack.setItemMeta(colorItemMeta);
 
@@ -91,6 +88,7 @@ public class GlowInventory extends AbstractInventory {
         // close
         ItemStack closeItemStack = new ItemStack(Material.valueOf(menusConfig.getString("menus.glow.items.close.type").toUpperCase()));
         ItemMeta closeItemMeta = closeItemStack.getItemMeta();
+        closeItemMeta.addItemFlags(ItemFlag.values());
         closeItemMeta.setDisplayName(
                 StringUtility.getMessage(
                         menusConfig.getString("menus.glow.items.close.title"))

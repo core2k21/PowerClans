@@ -11,6 +11,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -57,6 +58,7 @@ public class YouClanInventory extends AbstractInventory {
                 ? HeadUtility.getCustomSkull(infoType.substring(5))
                 : new ItemStack(Material.valueOf(infoType.toUpperCase()));
         ItemMeta infoItemMeta = infoItemStack.getItemMeta();
+        infoItemMeta.addItemFlags(ItemFlag.values());
         infoItemMeta.setDisplayName(StringUtility.getMessage(menusConfig.getString("menus.you-clan.items.info.title").replace("{clan_name}", userClan)));
 
         int level = PowerClans.getInstance().getLevelManager().getClanLevel(userClan);

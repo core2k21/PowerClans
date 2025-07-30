@@ -11,6 +11,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -200,6 +201,7 @@ public class ClanTopInventory extends AbstractInventory {
 
                         ItemMeta meta = pInfoItemStack.getItemMeta();
                         if (meta != null) {
+                            meta.addItemFlags(ItemFlag.values());
                             meta.setDisplayName(StringUtility.getMessage(configMenus.getString("menus.clan-top.items.item.title"))
                                     .replace("{clan_top}", String.valueOf(currentTopPosition))
                                     .replace("{clan_name}", currentClan)
@@ -261,6 +263,7 @@ public class ClanTopInventory extends AbstractInventory {
                 arrowLeftItemStack = new ItemStack(Material.valueOf(rawType.toUpperCase()));
             }
             ItemMeta meta = arrowLeftItemStack.getItemMeta();
+            meta.addItemFlags(ItemFlag.values());
             meta.setDisplayName(StringUtility.getMessage(configMenus.getString("menus.clan-top.items.arrow-left.title")));
             meta.setLore(configMenus.getStringList("menus.clan-top.items.arrow-left.lore").stream().map(StringUtility::getMessage).collect(Collectors.toList()));
             arrowLeftItemStack.setItemMeta(meta);
@@ -290,6 +293,7 @@ public class ClanTopInventory extends AbstractInventory {
             backItemStack = new ItemStack(Material.valueOf(backType.toUpperCase()));
         }
         ItemMeta backItemMeta = backItemStack.getItemMeta();
+        backItemMeta.addItemFlags(ItemFlag.values());
         backItemMeta.setDisplayName(StringUtility.getMessage(configMenus.getString("menus.clan-top.items.back.title")));
         backItemMeta.setLore(configMenus.getStringList("menus.clan-top.items.back.lore").stream().map(StringUtility::getMessage).collect(Collectors.toList()));
         backItemStack.setItemMeta(backItemMeta);

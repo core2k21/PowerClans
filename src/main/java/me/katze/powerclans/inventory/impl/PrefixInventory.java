@@ -77,6 +77,7 @@ public class PrefixInventory extends AbstractInventory {
             }
 
             ItemMeta colorItemMeta = colorItemStack.getItemMeta();
+            colorItemMeta.addItemFlags(ItemFlag.values());
 
             String titlePath = isAvailable ? "menus.prefix.items.color.available.title" : "menus.prefix.items.color.unavailable.title";
             String lorePath = isAvailable ? "menus.prefix.items.color.available.lore" : "menus.prefix.items.color.unavailable.lore";
@@ -94,7 +95,6 @@ public class PrefixInventory extends AbstractInventory {
                 ));
             }
             colorItemMeta.setLore(lore);
-            for (ItemFlag flag : ItemFlag.values()) colorItemMeta.addItemFlags(flag);
 
             colorItemMeta.getPersistentDataContainer().set(key, PersistentDataType.STRING, color);
             colorItemStack.setItemMeta(colorItemMeta);

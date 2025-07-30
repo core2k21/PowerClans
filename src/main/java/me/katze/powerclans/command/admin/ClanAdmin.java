@@ -249,10 +249,9 @@ public class ClanAdmin extends BaseCommand {
                     long currentPoints = PowerClans.getInstance().getDatabase().getClanAdditionalPoints(arg2);
                     long newPoints = currentPoints + pointsToAdd;
 
-                    PowerClans.getInstance().getDatabase().setClanAdditionalPoints(arg2, newPoints);
                     sender.sendMessage(StringUtility.getMessage("&aВы добавили " + pointsToAdd + " очков для клана " + arg2 + " (Всего: " + newPoints + ")"));
         
-                    LevelListener.handleLevelUP(arg2, LevelListener.ActionType.ADDITIONAL_POINTS, pointsToAdd);
+                    LevelListener.handleLevelUP(arg2, pointsToAdd);
                 } catch (NumberFormatException e) {
                     sender.sendMessage(StringUtility.getMessage("&cОшибка: &fУкажите корректное количество очков"));
                 }

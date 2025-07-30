@@ -187,27 +187,11 @@ public class LevelListener implements Listener {
         }
     }
 
-    public static void handleLevelUP(String clanName, ActionType type, long count) {
+    public static void handleLevelUP(String clanName, long count) {
         int before_level = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
 
-        switch (type) {
-            /*case PLAYER_KILL:
-                PowerClans.getInstance().getDatabase().addUserKill(player.getName());
-                break;
-            case MOB_KILL:
-                PowerClans.getInstance().getDatabase().addMobKill(player.getName());
-                break;
-            case BLOCK_PLACE:
-                PowerClans.getInstance().getDatabase().addBlockPlace(player.getName());
-                break;
-            case BLOCK_BREAK:
-                PowerClans.getInstance().getDatabase().addBlockBreak(player.getName());
-                break;*/
-            case ADDITIONAL_POINTS:
-                PowerClans.getInstance().getDatabase().setClanAdditionalPoints(clanName,
-                        PowerClans.getInstance().getDatabase().getClanAdditionalPoints(clanName) + count);
-                break;
-        }
+        PowerClans.getInstance().getDatabase().setClanAdditionalPoints(clanName,
+                PowerClans.getInstance().getDatabase().getClanAdditionalPoints(clanName) + count);
 
         int after_level = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
 

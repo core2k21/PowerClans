@@ -9,6 +9,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.Material;
@@ -162,6 +163,7 @@ public class MembersInventory extends AbstractInventory {
 
                         ItemMeta pInfoItemMeta = pInfoItemStack.getItemMeta();
                         if (pInfoItemMeta != null) {
+                            pInfoItemMeta.addItemFlags(ItemFlag.values());
                             pInfoItemMeta.setDisplayName(StringUtility.getMessage(menusConfig.getString("menus.members.items.player.title")
                                     .replace("{player_name}", currentPlayerName)));
                             String finalRank = rank;
@@ -206,6 +208,7 @@ public class MembersInventory extends AbstractInventory {
                     meta.setDisplayName(StringUtility.getMessage(menusConfig.getString("menus.members.items.arrow-left.title")));
                     meta.setLore(menusConfig.getStringList("menus.members.items.arrow-left.lore").stream()
                             .map(StringUtility::getMessage).collect(Collectors.toList()));
+                    meta.addItemFlags(ItemFlag.values());
                     arrowLeftItemStack.setItemMeta(meta);
                     inventory.setItem(menusConfig.getInt("menus.members.items.arrow-left.slot"), arrowLeftItemStack);
                 } else {
@@ -219,6 +222,7 @@ public class MembersInventory extends AbstractInventory {
                             ? HeadUtility.getCustomSkull(rawType.substring(5))
                             : new ItemStack(Material.valueOf(rawType.toUpperCase()));
                     ItemMeta meta = arrowRightItemStack.getItemMeta();
+                    meta.addItemFlags(ItemFlag.values());
                     meta.setDisplayName(StringUtility.getMessage(menusConfig.getString("menus.members.items.arrow-right.title")));
                     meta.setLore(menusConfig.getStringList("menus.members.items.arrow-right.lore").stream()
                             .map(StringUtility::getMessage).collect(Collectors.toList()));
@@ -234,6 +238,7 @@ public class MembersInventory extends AbstractInventory {
                         ? HeadUtility.getCustomSkull(backType.substring(5))
                         : new ItemStack(Material.valueOf(backType.toUpperCase()));
                 ItemMeta backItemMeta = backItemStack.getItemMeta();
+                backItemMeta.addItemFlags(ItemFlag.values());
                 backItemMeta.setDisplayName(StringUtility.getMessage(menusConfig.getString("menus.members.items.back.title")));
                 backItemMeta.setLore(menusConfig.getStringList("menus.members.items.back.lore").stream()
                         .map(StringUtility::getMessage).collect(Collectors.toList()));
