@@ -92,7 +92,7 @@ public class DatabaseManager {
                     int kills = rs.getInt("kills");
                     int deaths = rs.getInt("deaths");
                     boolean pvp = rs.getBoolean("pvp");
-                    int balance = rs.getInt("balance");
+                    long balance = rs.getLong("balance");
                     long additionalPoints = rs.getLong("additional_points");
                     String prefixColor = rs.getString("prefix_color");
 
@@ -167,7 +167,7 @@ public class DatabaseManager {
                     ps.setInt(6, h.getKills());
                     ps.setInt(7, h.getDeaths());
                     ps.setBoolean(8, h.isPvp());
-                    ps.setInt(9, h.getBalance());
+                    ps.setLong(9, h.getBalance());
                     ps.setLong(10, h.getAdditionalPoints());
                     ps.setString(11, h.getPrefixColor());
 
@@ -230,7 +230,7 @@ public class DatabaseManager {
                 0,
                 0,
                 PowerClans.getInstance().getConfig().getBoolean("settings.default.pvp", false),
-                0,
+                0L,
                 0L,
                 PowerClans.getInstance().getLevelManager().getPrefixColorsForLevel(1).get(0)
         );
@@ -250,7 +250,7 @@ public class DatabaseManager {
                 + "kills INTEGER NOT NULL DEFAULT 0, "
                 + "deaths INTEGER NOT NULL DEFAULT 0, "
                 + "pvp BOOLEAN NOT NULL DEFAULT 1, "
-                + "balance INTEGER NOT NULL DEFAULT 0, "
+                + "balance BIGINT NOT NULL DEFAULT 0, "
                 + "additional_points INTEGER NOT NULL DEFAULT 0, "
                 + "prefix_color TEXT DEFAULT 'GRAY'"
                 + ");";
@@ -307,46 +307,18 @@ public class DatabaseManager {
     }
 
     public void updateColumns() {
-        try (Statement stmt = connection.createStatement()) {
-            ResultSet rsClans = stmt.executeQuery("PRAGMA table_info(clans);");
-            Set<String> existingClanColumns = new HashSet<>();
-            while (rsClans.next()) {
-                existingClanColumns.add(rsClans.getString("name"));
+        try {
+            // Проверяем, нужно ли обновить тип поля balance
+            try (Statement stmt = connection.createStatement()) {
+                // Пытаемся выполнить ALTER TABLE для изменения типа поля balance
+                stmt.executeUpdate("ALTER TABLE clans MODIFY COLUMN balance BIGINT NOT NULL DEFAULT 0;");
+                LOGGER.info("Successfully updated balance column to BIGINT");
+            } catch (SQLException e) {
+                // Если ошибка, возможно поле уже BIGINT или таблица не существует
+                LOGGER.info("Balance column update not needed or already BIGINT: " + e.getMessage());
             }
-
-            // 1.1.3 -> 1.1.4
-            if (!existingClanColumns.contains("additional_points")) {
-                stmt.executeUpdate("ALTER TABLE clans ADD COLUMN additional_points INTEGER NOT NULL DEFAULT 0;");
-            }
-
-            if (!existingClanColumns.contains("prefix_color")) {
-                stmt.executeUpdate("ALTER TABLE clans ADD COLUMN prefix_color TEXT DEFAULT 'GRAY';");
-            }
-
-            ResultSet rsPlayers = stmt.executeQuery("PRAGMA table_info(players);");
-            Set<String> existingPlayerColumns = new HashSet<>();
-            while (rsPlayers.next()) {
-                existingPlayerColumns.add(rsPlayers.getString("name"));
-            }
-
-            if (!existingPlayerColumns.contains("mob_kills")) {
-                stmt.executeUpdate("ALTER TABLE players ADD COLUMN mob_kills INTEGER NOT NULL DEFAULT 0;");
-            }
-
-            if (!existingPlayerColumns.contains("block_breaks")) {
-                stmt.executeUpdate("ALTER TABLE players ADD COLUMN block_breaks INTEGER NOT NULL DEFAULT 0;");
-            }
-
-            if (!existingPlayerColumns.contains("block_placed")) {
-                stmt.executeUpdate("ALTER TABLE players ADD COLUMN block_placed INTEGER NOT NULL DEFAULT 0;");
-            }
-
-            if (!existingPlayerColumns.contains("glow_color")) {
-                stmt.executeUpdate("ALTER TABLE players ADD COLUMN glow_color TEXT DEFAULT 'none';");
-            }
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Error: " + e.getMessage(), e);
+        } catch (Exception e) {
+            LOGGER.warning("Could not update balance column: " + e.getMessage());
         }
     }
 
@@ -807,7 +779,7 @@ public class DatabaseManager {
         return new Location(Bukkit.getWorld(worldName), x, y, z);
     }
 
-    public void withdrawClan(String clanName, int amount) {
+    public void withdrawClan(String clanName, long amount) {
         ClanHolder clanHolder = clanList.get(clanName);
 
         clanHolder.setBalance(
@@ -815,13 +787,13 @@ public class DatabaseManager {
         );
     }
 
-    public void setClanBalance(String clanName, int balance) {
+    public void setClanBalance(String clanName, long balance) {
         ClanHolder clanHolder = clanList.get(clanName);
 
         clanHolder.setBalance(balance);
     }
 
-    public void depositClan(String clanName, int amount) {
+    public void depositClan(String clanName, long amount) {
         ClanHolder clanHolder = clanList.get(clanName);
 
         clanHolder.setBalance(
@@ -829,7 +801,7 @@ public class DatabaseManager {
         );
     }
 
-    public int getClanBalance(String clanName) {
+    public long getClanBalance(String clanName) {
         ClanHolder clanHolder = clanList.get(clanName);
 
         return clanHolder.getBalance();

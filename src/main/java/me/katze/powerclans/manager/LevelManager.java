@@ -128,16 +128,20 @@ public class LevelManager {
     }
 
     public void handlingClanChest(Inventory inv, String clanName) {
-        int rows = getChestRowsForLevel(getClanLevel(clanName));
+        int availableSlots = getChestSlotsForLevel(getClanLevel(clanName));
         ItemStack barrier = new ItemStack(Material.valueOf(plugin.getConfig().getString("settings.chest.block-item-type", "BARRIER")));
         ItemMeta meta = barrier.getItemMeta();
         meta.setDisplayName(StringUtility.getMessage(plugin.getConfig().getString("settings.chest.block-item")));
         barrier.setItemMeta(meta);
-        for (int i = rows * 9; i < inv.getSize(); i++) inv.setItem(i, barrier);
+        
+        // Блокируем все слоты после доступного количества
+        for (int i = availableSlots; i < inv.getSize(); i++) {
+            inv.setItem(i, barrier);
+        }
     }
 
     public int getAvailableChestSlots(String clanName) {
-        return getChestRowsForLevel(getClanLevel(clanName)) * 9;
+        return getChestSlotsForLevel(getClanLevel(clanName));
     }
 
     public double getMultiplyingPercent(String clanName) {
@@ -153,10 +157,14 @@ public class LevelManager {
     }
 
 
-    public int getMaxBalance(int clanLevel) {
+    public long getMaxBalance(int clanLevel) {
         for (int i = clanLevel; i >= 1; i--) {
             String path = "levels.level-" + i + ".max-balance";
-            if (levelsConfig.contains(path)) return levelsConfig.getInt(path, 0);
+            if (levelsConfig.contains(path)) {
+                long maxBalance = levelsConfig.getLong(path, 0);
+                // Возвращаем значение из конфига без дополнительных проверок
+                return maxBalance;
+            }
         }
         return 0;
     }
@@ -252,5 +260,19 @@ public class LevelManager {
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .collect(Collectors.toList());
+    }
+
+    private int getChestSlotsForLevel(int clanLevel) {
+        for (int i = clanLevel; i >= 1; i--) {
+            String path = "levels.level-" + i + ".chest-slots";
+            if (levelsConfig.contains(path)) {
+                int slots = levelsConfig.getInt(path, 0);
+                if (slots > 0) {
+                    return slots;
+                }
+            }
+        }
+        // Если chest-slots не указан, используем старый метод с chest-rows
+        return getChestRowsForLevel(clanLevel) * 9;
     }
 }

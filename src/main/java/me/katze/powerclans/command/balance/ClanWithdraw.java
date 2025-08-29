@@ -22,7 +22,7 @@ public class ClanWithdraw extends BaseCommand {
 
         String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
-        int balance = PowerClans.getInstance().getDatabase().getClanBalance(clanName);
+        long balance = PowerClans.getInstance().getDatabase().getClanBalance(clanName);
 
         if (count > PowerClans.getInstance().getConfig().getInt("settings.bank.max-action") ||
                 count < PowerClans.getInstance().getConfig().getInt("settings.bank.min-action")) {

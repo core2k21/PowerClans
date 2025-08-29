@@ -30,12 +30,12 @@ public class ClanDeposit extends BaseCommand {
             return;
         }
 
-        int balance = PowerClans.getInstance().getDatabase().getClanBalance(clanName);
-        int general = balance + count;
+        long balance = PowerClans.getInstance().getDatabase().getClanBalance(clanName);
+        long general = balance + count;
 
         if (general > PowerClans.getInstance().getLevelManager().getMaxBalance(PowerClans.getInstance().getLevelManager().getClanLevel(clanName))) {
             player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.bank-max-balance"))
-                    .replace("{max}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.bank.max-balance"))));
+                    .replace("{max}", String.valueOf(PowerClans.getInstance().getLevelManager().getMaxBalance(PowerClans.getInstance().getLevelManager().getClanLevel(clanName)))));
             return;
         }
 

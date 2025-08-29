@@ -3,7 +3,7 @@ package me.katze.powerclans.command.leader;
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import me.katze.powerclans.PowerClans;
-
+import me.katze.powerclans.api.event.ClanCreateEvent;
 import me.katze.powerclans.utility.StringUtility;
 
 import org.bukkit.Bukkit;
@@ -71,6 +71,11 @@ public class ClanCreate extends BaseCommand {
         }
 
         PowerClans.getInstance().getDatabase().createClan(player.getName(), clanName);
+        
+        // Вызываем событие после создания клана
+        ClanCreateEvent event = new ClanCreateEvent(clanName, player);
+        Bukkit.getPluginManager().callEvent(event);
+        
         player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.create-well"))
                 .replace("{clan}", clanName));
 

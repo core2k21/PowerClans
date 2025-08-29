@@ -3,6 +3,7 @@ package me.katze.powerclans.command.leader;
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import me.katze.powerclans.PowerClans;
+import me.katze.powerclans.api.event.ClanDeleteEvent;
 import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
@@ -32,6 +33,15 @@ public class ClanDelete extends BaseCommand {
 
         if (!"accept".equalsIgnoreCase(arg)) {
             player.sendMessage(StringUtility.getMessage(plugin.getConfig().getString("messages.delete-usage")));
+            return;
+        }
+
+        // Вызываем событие перед удалением клана
+        ClanDeleteEvent event = new ClanDeleteEvent(clanName, player);
+        Bukkit.getPluginManager().callEvent(event);
+        
+        // Если событие не отменено, продолжаем удаление
+        if (event.isCancelled()) {
             return;
         }
 

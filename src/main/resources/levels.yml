@@ -9,8 +9,8 @@ levels:
     multiplying-percent: 0.2
     # Максимальный баланс клана
     max-balance: 2000
-    # Количество доступных рядов кланового сундука
-    chest-rows: 1
+    # Точное количество доступных слотов в клановом сундуке
+    chest-slots: 9
     # Цвет который разблокируется на этом уровне.
     # Доступно - WHITE, LIGHT_GRAY, GRAY, BLACK, RED, DARK_RED, ORANGE, YELLOW, LIME, DARK_GREEN, CYAN, BLUE, DARK_BLUE, PURPLE
     prefix-color: "GRAY"
@@ -27,7 +27,7 @@ levels:
     max-members: 6
     multiplying-percent: 0.2
     max-balance: 2000
-    chest-rows: 2
+    chest-slots: 18
     prefix-color: "YELLOW"
     rewards:
       - ""
@@ -36,7 +36,7 @@ levels:
     max-members: 8
     multiplying-percent: 0.2
     max-balance: 2000
-    chest-rows: 3
+    chest-slots: 27
     prefix-color: "ORANGE"
     rewards:
       - ""
@@ -45,7 +45,7 @@ levels:
     max-members: 10
     multiplying-percent: 0.2
     max-balance: 2000
-    chest-rows: 4
+    chest-slots: 36
     prefix-color: "LIME"
     rewards:
       - ""
@@ -54,7 +54,7 @@ levels:
     max-members: 12
     multiplying-percent: 0.2
     max-balance: 2000
-    chest-rows: 5
+    chest-slots: 45
     prefix-color: "DARK_GREEN"
     rewards:
       - ""
@@ -63,7 +63,7 @@ levels:
     max-members: 14
     multiplying-percent: 0.2
     max-balance: 2000
-    chest-rows: 6
+    chest-slots: 54
     prefix-color: "CYAN"
     rewards:
       - ""
@@ -72,7 +72,7 @@ levels:
     max-members: 16
     multiplying-percent: 0.2
     max-balance: 2000
-    chest-rows: 6
+    chest-slots: 54
     prefix-color: "BLUE"
     rewards:
       - ""
@@ -81,7 +81,7 @@ levels:
     max-members: 18
     multiplying-percent: 0.2
     max-balance: 2000
-    chest-rows: 6
+    chest-slots: 54
     prefix-color: "DARK_BLUE"
     rewards:
       - ""
@@ -90,7 +90,7 @@ levels:
     max-members: 20
     multiplying-percent: 0.2
     max-balance: 2000
-    chest-rows: 6
+    chest-slots: 54
     prefix-color: "PURPLE"
     rewards:
       - ""
@@ -99,7 +99,7 @@ levels:
     max-members: 22
     multiplying-percent: 0.2
     max-balance: 2000
-    chest-rows: 6
+    chest-slots: 54
     prefix-color: "WHITE"
     rewards:
       - ""
@@ -108,7 +108,7 @@ levels:
     max-members: 24
     multiplying-percent: 0.2
     max-balance: 2000
-    chest-rows: 6
+    chest-slots: 54
     prefix-color: "LIGHT_GRAY"
     rewards:
       - ""
@@ -117,7 +117,7 @@ levels:
     max-members: 26
     multiplying-percent: 0.2
     max-balance: 2000
-    chest-rows: 6
+    chest-slots: 54
     prefix-color: "BLACK"
     rewards:
       - ""
@@ -126,7 +126,7 @@ levels:
     max-members: 28
     multiplying-percent: 0.2
     max-balance: 2000
-    chest-rows: 6
+    chest-slots: 54
     prefix-color: "RED"
     rewards:
       - ""
@@ -135,7 +135,7 @@ levels:
     max-members: 30
     multiplying-percent: 0.2
     max-balance: 2000
-    chest-rows: 6
+    chest-slots: 54
     prefix-color: "DARK_RED"
     rewards:
       - ""

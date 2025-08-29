@@ -3,6 +3,7 @@ package me.katze.powerclans.command.user;
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import me.katze.powerclans.PowerClans;
+import me.katze.powerclans.api.event.ClanJoinEvent;
 import me.katze.powerclans.command.leader.ClanInvite;
 import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.Bukkit;
@@ -40,6 +41,11 @@ public class ClanAccept extends BaseCommand {
 
         if (ClanInvite.inviteMap.containsKey(player.getName()) && ClanInvite.inviteMap.containsValue(clanName)) {
             PowerClans.getInstance().getDatabaseManager().inviteUser(player.getName(), clanName);
+            
+            // Вызываем событие после входа в клан
+            ClanJoinEvent event = new ClanJoinEvent(clanName, player);
+            Bukkit.getPluginManager().callEvent(event);
+            
             player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.invite-well")
                     .replace("{clan}", clanName)));
 

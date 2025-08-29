@@ -14,11 +14,25 @@ public class MultiplyingTask extends BukkitRunnable {
             double percent = PowerClans.getInstance().getLevelManager().getMultiplyingPercent(clan);
 
             int level = PowerClans.getInstance().getLevelManager().getClanLevel(clan);
-            int max_balance = PowerClans.getInstance().getLevelManager().getMaxBalance(level);
-            int current_balance = PowerClans.getInstance().getDatabase().getClanBalance(clan);
+            long max_balance = PowerClans.getInstance().getLevelManager().getMaxBalance(level);
+            long current_balance = PowerClans.getInstance().getDatabase().getClanBalance(clan);
 
             if (percent != 0) {
                 double nBalance = current_balance * (1 + percent / 100);
+
+                // Проверяем на переполнение
+                if (nBalance > Long.MAX_VALUE || nBalance < 0) {
+                    Player player = Bukkit.getPlayer(
+                            PowerClans.getInstance().getDatabase().getClanOwner(clan)
+                    );
+
+                    if (player != null) {
+                        player.sendMessage(StringUtility.getMessage(
+                                PowerClans.getInstance().getConfig().getString("messages.multiplying-max-balance-error")
+                        ));
+                    }
+                    continue;
+                }
 
                 if (nBalance > max_balance) {
                     Player player = Bukkit.getPlayer(
@@ -31,7 +45,7 @@ public class MultiplyingTask extends BukkitRunnable {
                         ));
                     }
                 } else {
-                    PowerClans.getInstance().getDatabase().setClanBalance(clan, (int) nBalance);
+                    PowerClans.getInstance().getDatabase().setClanBalance(clan, (long) nBalance);
 
                     Player player = Bukkit.getPlayer(
                             PowerClans.getInstance().getDatabase().getClanOwner(clan)

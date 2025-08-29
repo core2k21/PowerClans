@@ -62,7 +62,7 @@ public class YouClanInventory extends AbstractInventory {
         infoItemMeta.setDisplayName(StringUtility.getMessage(menusConfig.getString("menus.you-clan.items.info.title").replace("{clan_name}", userClan)));
 
         int level = PowerClans.getInstance().getLevelManager().getClanLevel(userClan);
-        int max_balance = PowerClans.getInstance().getLevelManager().getMaxBalance(level);
+        long max_balance = PowerClans.getInstance().getLevelManager().getMaxBalance(level);
         long block_breaks = PowerClans.getInstance().getDatabase().getClanBlocksBroken(userClan);
         long block_placed = PowerClans.getInstance().getDatabase().getClanBlocksPlaced(userClan);
         long mob_kills = PowerClans.getInstance().getDatabase().getClanMobKills(userClan);

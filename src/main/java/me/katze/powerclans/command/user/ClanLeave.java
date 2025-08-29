@@ -3,9 +3,10 @@ package me.katze.powerclans.command.user;
 import co.aikar.commands.BaseCommand;
 import co.aikar.commands.annotation.*;
 import me.katze.powerclans.PowerClans;
-
+import me.katze.powerclans.api.event.ClanLeaveEvent;
 import me.katze.powerclans.utility.StringUtility;
 
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -31,6 +32,11 @@ public class ClanLeave extends BaseCommand {
         }
 
         PowerClans.getInstance().getDatabase().leaveUser(player.getName());
+        
+        // Вызываем событие после выхода из клана
+        ClanLeaveEvent event = new ClanLeaveEvent(clanName, player);
+        Bukkit.getPluginManager().callEvent(event);
+        
         player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.leave-well").replace("{clan}", clanName)));
 
         PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " покинул клан " + clanName);

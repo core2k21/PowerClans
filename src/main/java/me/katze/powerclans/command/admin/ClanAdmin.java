@@ -86,7 +86,7 @@ public class ClanAdmin extends BaseCommand {
                     .anyMatch(clan -> clan.equalsIgnoreCase(arg2));
 
             if (clanExists) {
-                int balance = PowerClans.getInstance().getDatabase().getClanBalance(arg2);
+                long balance = PowerClans.getInstance().getDatabase().getClanBalance(arg2);
                 sender.sendMessage(StringUtility.getMessage("&aБаланс клана " + arg2 + ": " + balance + " монет"));
             } else {
                 sender.sendMessage(StringUtility.getMessage("&cОшибка: &fКлан " + arg2 + " не найден"));
