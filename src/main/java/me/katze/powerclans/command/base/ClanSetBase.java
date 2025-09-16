@@ -32,6 +32,12 @@ public class ClanSetBase extends BaseCommand {
             return;
         }
 
+        if (PowerClans.getInstance().getDatabase().getClanBase(clanName) != null) {
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.setbase-found",
+                    "&cУ вас уже есть клановая база, удалите ее перед созданием новой.")));
+            return;
+        }
+
         Location location = new Location(player.getWorld(), player.getLocation().getX(), player.getLocation().getY(),
                 player.getLocation().getZ());
 

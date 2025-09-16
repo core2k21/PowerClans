@@ -207,6 +207,7 @@ messages:
 
   # /clan setbase
   setbase-well: "&aВы успешно установили базу клана!"
+  setbase-found: "&cУ вас уже есть клановая база, удалите ее перед созданием новой."
 
   # /clan balance
   balance: "&fБаланс банки клана: §x§0§0§A§4§F§B{money} &fкоинов. Процент умножения в час §x§0§0§A§4§F§B{percent}%"
