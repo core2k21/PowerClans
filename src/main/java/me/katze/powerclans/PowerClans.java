@@ -30,8 +30,10 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
-import java.io.IOException;
+import java.io.*;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -42,7 +44,10 @@ public final class PowerClans extends JavaPlugin {
     private static PowerClans instance;
     private static final Logger LOGGER = Logger.getLogger("PowerClans");
 
-    private int PLUGIN_ID = 23643;
+    private int PLUGIN_ID_BSTATS = 23643;
+    private static final String API_URL = "https://plugins.core2k21.xyz/api/plugin/authorize";
+    private static final String PLUGIN_ID = "powerclans";
+    private static final String LICENSE_FILE = "license.txt";
 
     private static Economy economy = null;
     private DatabaseManager databaseManager;
@@ -97,6 +102,7 @@ public final class PowerClans extends JavaPlugin {
         }
 
         instance = this;
+        checkLicenseOrDisable();
 
         loadMetrics();
         loadConfig();
@@ -276,7 +282,7 @@ public final class PowerClans extends JavaPlugin {
     }
 
     public void loadMetrics() {
-        metrics = new Metrics(this, PLUGIN_ID);
+        metrics = new Metrics(this, PLUGIN_ID_BSTATS);
     }
 
     public LevelManager getLevelManager() {
@@ -301,5 +307,81 @@ public final class PowerClans extends JavaPlugin {
 
     public InventoryManager getInventoryManager() {
         return inventoryManager;
+    }
+
+    private String loadLicenseKey() {
+        try (InputStream input = getResource(LICENSE_FILE)) {
+            if (input == null) {
+                return "";
+            }
+            return new String(readAllBytes(input), StandardCharsets.UTF_8).trim();
+        } catch (Exception ex) {
+            getLogger().warning("Embedded license read error: " + ex.getMessage());
+            return "";
+        }
+    }
+
+    private void checkLicenseOrDisable() {
+        String key = loadLicenseKey();
+
+        Bukkit.getScheduler().runTaskAsynchronously(this, () -> {
+            String reason = "deny";
+            if (key.isEmpty()) {
+                reason = "missing_key";
+            } else {
+                try {
+                    HttpURLConnection connection = (HttpURLConnection) new URL(API_URL).openConnection();
+                    connection.setRequestMethod("POST");
+                    connection.setConnectTimeout(5000);
+                    connection.setReadTimeout(8000);
+                    connection.setDoOutput(true);
+                    connection.setRequestProperty("Content-Type", "application/json");
+
+                    String payload = String.format("{\"pluginId\":\"%s\",\"key\":\"%s\"}", PLUGIN_ID, key);
+                    try (OutputStream os = connection.getOutputStream()) {
+                        os.write(payload.getBytes(StandardCharsets.UTF_8));
+                    }
+
+                    int code = connection.getResponseCode();
+                    if (code == 200) {
+                        String body = new String(readAllBytes(connection.getInputStream()), StandardCharsets.UTF_8);
+                        if (body.contains("\"status\":\"allow\"")) {
+                            return;
+                        }
+                        String tag = "\"reason\":\"";
+                        int start = body.indexOf(tag);
+                        if (start != -1) {
+                            int valueStart = start + tag.length();
+                            int end = body.indexOf("\"", valueStart);
+                            if (end > valueStart) {
+                                reason = body.substring(valueStart, end);
+                            }
+                        }
+                    } else {
+                        reason = "http_" + code;
+                    }
+                } catch (Exception ex) {
+                    getLogger().warning("License check error: " + ex.getMessage());
+                    reason = "request_error";
+                }
+            }
+
+            String finalReason = reason;
+            Bukkit.getScheduler().runTask(this, () -> {
+                getLogger().severe("License check failed: " + finalReason);
+                Bukkit.getPluginManager().disablePlugin(this);
+                instance = null;
+            });
+        });
+    }
+
+    private static byte[] readAllBytes(InputStream input) throws Exception {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        byte[] data = new byte[4096];
+        int read;
+        while ((read = input.read(data)) != -1) {
+            buffer.write(data, 0, read);
+        }
+        return buffer.toByteArray();
     }
 }
