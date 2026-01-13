@@ -6,7 +6,6 @@ authors: [katze225 (tg @core2k21)]
 depend: [Vault]
 softdepend:
   - PlaceholderAPI
-  - PlaceholderAPI
 commands:
   clan:
     description: PowerClans command
