@@ -22,7 +22,9 @@ public class ClanCreate extends BaseCommand {
 
         int cost = PowerClans.getInstance().getConfig().getInt("settings.clan-cost");
 
-        if (!clanName.matches("^[a-zA-Z0-9_]+$")) {
+        boolean allowCyrillic = PowerClans.getInstance().getConfig().getBoolean("settings.clan-name.allow-cyrillic");
+        String clanNamePattern = allowCyrillic ? "^[a-zA-Z0-9_\\p{IsCyrillic}]+$" : "^[a-zA-Z0-9_]+$";
+        if (!clanName.matches(clanNamePattern)) {
             player.sendMessage(
                     StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.name-not-valid")));
             return;

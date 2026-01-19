@@ -24,9 +24,25 @@ public class ClanSetGlow extends BaseCommand {
         }
         Player player = (Player) sender;
 
-        if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
+        String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
+        if (clanName == null) {
             player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
             return;
+        }
+
+        if (PowerClans.getInstance().getConfig().getBoolean("settings.setglow.clan")) {
+            boolean isOwner = PowerClans.getInstance().getDatabase().isClanOwner(player.getName());
+            boolean isZam = PowerClans.getInstance().getDatabase().getClanZam(clanName).equals(player.getName());
+
+            if (!isOwner && !isZam) {
+                player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+                return;
+            }
+
+            if (isZam && !PowerClans.getInstance().getConfig().getBoolean("settings.ranks.zam.permissions.setglow")) {
+                player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-have-zam-perm")));
+                return;
+            }
         }
 
         GlowInventory glowInventory = new GlowInventory();

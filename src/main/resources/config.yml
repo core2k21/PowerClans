@@ -26,9 +26,15 @@ settings:
   clan-name:
     min: 4
     max: 16
+    # Разрешить русские/украинские символы в названиях кланов
+    allow-cyrillic: false
     bad-words:
       - "Admins"
       - "Fuck"
+  # Настройка команды /clan setglow
+  setglow:
+    # Если true, цвет брони меняется всему клану, а не конкретному игроку
+    clan: false
   # Настройка кланового чата
   clan-chat:
     enabled: true
@@ -108,6 +114,7 @@ settings:
         kick: true
         pvp-change: true
         clan-prefix: true
+        setglow: true
     owner:
       prefix: "§x§A§7§C§2§6§FСоздатель"
 

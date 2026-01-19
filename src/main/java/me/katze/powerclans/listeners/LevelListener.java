@@ -25,7 +25,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class LevelListener implements Listener {
     public Map<UUID, ProtectionKillHolder> protectionKillMap = new ConcurrentHashMap<>();
-    private static final Map<String, Long> lastLevelUpNotifyMap = new HashMap<>();
+    private static final Map<String, Long> lastLevelUpNotifyMap = new ConcurrentHashMap<>();
+    private static final Map<String, Integer> lastLevelUpNotifiedLevelMap = new ConcurrentHashMap<>();
+    private static final Object LEVEL_NOTIFY_LOCK = new Object();
 
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
@@ -145,10 +147,7 @@ public class LevelListener implements Listener {
         int after_level = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
 
         if (after_level > before_level) {
-            long cooldown = LevelListener.getNotifyCooldownMillis();
-            if (cooldown <= 0 || System.currentTimeMillis() - lastLevelUpNotifyMap.getOrDefault(clanName, 0L) >= cooldown) {
-                lastLevelUpNotifyMap.put(clanName, System.currentTimeMillis());
-
+            if (shouldNotifyLevelUp(clanName, after_level)) {
                 Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
                     String message = StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.level-up"))
                             .replace("{level}", String.valueOf(after_level));
@@ -196,10 +195,7 @@ public class LevelListener implements Listener {
         int after_level = PowerClans.getInstance().getLevelManager().getClanLevel(clanName);
 
         if (after_level > before_level) {
-            long cooldown = LevelListener.getNotifyCooldownMillis();
-            if (cooldown <= 0 || System.currentTimeMillis() - lastLevelUpNotifyMap.getOrDefault(clanName, 0L) >= cooldown) {
-                lastLevelUpNotifyMap.put(clanName, System.currentTimeMillis());
-
+            if (shouldNotifyLevelUp(clanName, after_level)) {
                 Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
                     String message = StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.level-up"))
                             .replace("{level}", String.valueOf(after_level));
@@ -240,6 +236,27 @@ public class LevelListener implements Listener {
 
     public static long getNotifyCooldownMillis() {
         return PowerClans.getInstance().NOTIFY_COOLDOWN * 1000L;
+    }
+
+    private static boolean shouldNotifyLevelUp(String clanName, int level) {
+        long cooldown = getNotifyCooldownMillis();
+        long now = System.currentTimeMillis();
+
+        synchronized (LEVEL_NOTIFY_LOCK) {
+            int lastLevel = lastLevelUpNotifiedLevelMap.getOrDefault(clanName, 0);
+            if (level <= lastLevel) {
+                return false;
+            }
+
+            long lastTime = lastLevelUpNotifyMap.getOrDefault(clanName, 0L);
+            if (cooldown > 0 && now - lastTime < cooldown) {
+                return false;
+            }
+
+            lastLevelUpNotifiedLevelMap.put(clanName, level);
+            lastLevelUpNotifyMap.put(clanName, now);
+            return true;
+        }
     }
 
     public enum ActionType {

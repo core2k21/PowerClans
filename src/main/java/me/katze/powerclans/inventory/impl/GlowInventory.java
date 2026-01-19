@@ -8,6 +8,7 @@ import me.katze.powerclans.inventory.AbstractInventory;
 import me.katze.powerclans.utility.ArmorUtility;
 import me.katze.powerclans.utility.HeadUtility;
 import me.katze.powerclans.utility.StringUtility;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -159,6 +160,7 @@ public class GlowInventory extends AbstractInventory {
 
         Player player = (Player) event.getWhoClicked();
         PlayerHolder playerHolder = PowerClans.getInstance().getDatabase().getUserPlayerHolder(player.getName());
+        String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
         if (event.getCurrentItem() == null) {
             return;
@@ -168,9 +170,29 @@ public class GlowInventory extends AbstractInventory {
         int slot = event.getSlot();
         FileConfiguration mainConfig = PowerClans.getInstance().getConfig();
         FileConfiguration menusConfig = PowerClans.getInstance().getInventoryManager().getConfig();
+        boolean clanGlow = mainConfig.getBoolean("settings.setglow.clan");
 
         if (displayName == null) {
             return;
+        }
+
+        if (clanGlow) {
+            if (clanName == null) {
+                return;
+            }
+
+            boolean isOwner = PowerClans.getInstance().getDatabase().isClanOwner(player.getName());
+            boolean isZam = PowerClans.getInstance().getDatabase().getClanZam(clanName).equals(player.getName());
+
+            if (!isOwner && !isZam) {
+                player.sendMessage(StringUtility.getMessage(mainConfig.getString("messages.not-leader")));
+                return;
+            }
+
+            if (isZam && !mainConfig.getBoolean("settings.ranks.zam.permissions.setglow")) {
+                player.sendMessage(StringUtility.getMessage(mainConfig.getString("messages.not-have-zam-perm")));
+                return;
+            }
         }
 
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1, 1);
@@ -180,22 +202,43 @@ public class GlowInventory extends AbstractInventory {
             player.closeInventory();
         } else if (slot == menusConfig.getInt("menus.glow.items.reset.slot")) {
 
-            playerHolder.setGlowColor("none");
+            if (clanGlow) {
+                setGlowForClan(clanName, "none");
+            } else {
+                playerHolder.setGlowColor("none");
+                ArmorUtility.resetArmorPackets(player);
+            }
             player.sendMessage(StringUtility.getMessage(mainConfig.getString("messages.glow-reset")));
-
-            ArmorUtility.resetArmorPackets(player);
         } else {
             for (String color : colorList) {
                 if (displayName.toLowerCase().contains(color.substring(2).toLowerCase())) {
-                    playerHolder.setGlowColor(color.substring(0, 2).toLowerCase());
+                    String glowColor = color.substring(0, 2).toLowerCase();
+                    if (clanGlow) {
+                        setGlowForClan(clanName, glowColor);
+                    } else {
+                        playerHolder.setGlowColor(glowColor);
+                        ArmorUtility.refreshArmorPackets(player);
+                    }
                     player.sendMessage(StringUtility.getMessage(mainConfig.getString("messages.glow-set")
                                     .replace("{color}", color)));
-
-                    ArmorUtility.refreshArmorPackets(player);
                     break;
                 }
             }
         }
     }
-}
 
+    private void setGlowForClan(String clanName, String color) {
+        List<String> members = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
+        if (members == null) {
+            return;
+        }
+
+        for (String member : members) {
+            PowerClans.getInstance().getDatabase().setGlowColor(member, color);
+            Player onlineMember = Bukkit.getPlayerExact(member);
+            if (onlineMember != null) {
+                ArmorUtility.refreshArmorPackets(onlineMember);
+            }
+        }
+    }
+}
