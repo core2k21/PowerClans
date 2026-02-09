@@ -34,7 +34,7 @@ settings:
   # Настройка команды /clan setglow
   setglow:
     # Если true, цвет брони меняется всему клану, а не конкретному игроку
-    clan: false
+    clan: true
   # Настройка кланового чата
   clan-chat:
     enabled: true
@@ -115,6 +115,9 @@ settings:
         pvp-change: true
         clan-prefix: true
         setglow: true
+        setbase: true
+        delbase: true
+        withdraw: true
     owner:
       prefix: "§x§A§7§C§2§6§FСоздатель"
 

@@ -32,8 +32,16 @@ public class ClanWithdraw extends BaseCommand {
             return;
         }
 
-        if (PowerClans.getInstance().getDatabase().isClanOwner(player.getName()) != true) {
+        boolean isOwner = PowerClans.getInstance().getDatabase().isClanOwner(player.getName());
+        boolean isZam = PowerClans.getInstance().getDatabase().getClanZam(clanName).equals(player.getName());
+
+        if (!isOwner && !isZam) {
             player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+            return;
+        }
+
+        if (isZam && !PowerClans.getInstance().getConfig().getBoolean("settings.ranks.zam.permissions.withdraw")) {
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-have-zam-perm")));
             return;
         }
 
