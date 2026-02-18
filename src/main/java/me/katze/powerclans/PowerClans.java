@@ -101,6 +101,8 @@ public final class PowerClans extends JavaPlugin {
             return;
         }
 
+        PacketEvents.getAPI().init();
+
         instance = this;
         checkLicenseOrDisable();
 
@@ -132,6 +134,8 @@ public final class PowerClans extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        PacketEvents.getAPI().terminate();
+
         if (databaseManager != null) {
             this.databaseManager.save();
             this.databaseManager.disconnect();
