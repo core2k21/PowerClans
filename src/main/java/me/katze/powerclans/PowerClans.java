@@ -53,6 +53,7 @@ public final class PowerClans extends JavaPlugin {
     private PaperCommandManager commandManager;
     private InventoryManager inventoryManager;
     private Metrics metrics;
+    private boolean packetEventsLoaded = false;
 
     public String PLACEHOLDER_CLAN_NOT_FOUND = null;
     public String RANK_PLAYER_PREFIX = null;
@@ -72,13 +73,6 @@ public final class PowerClans extends JavaPlugin {
 
     @Override
     public void onLoad() {
-        LOGGER.info("Hooking PacketEvents...");
-
-        PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
-        PacketEvents.getAPI().load();
-
-        // загрузка обработчиков пакетов
-        PacketEvents.getAPI().getEventManager().registerListener(new EntityEquipmentPacket());
     }
 
     @Override
@@ -98,7 +92,7 @@ public final class PowerClans extends JavaPlugin {
             return;
         }
 
-        PacketEvents.getAPI().init();
+        setupPacketEvents();
 
         instance = this;
 
@@ -130,7 +124,10 @@ public final class PowerClans extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        PacketEvents.getAPI().terminate();
+        if (packetEventsLoaded) {
+            PacketEvents.getAPI().terminate();
+            packetEventsLoaded = false;
+        }
 
         if (databaseManager != null) {
             this.databaseManager.save();
@@ -140,6 +137,16 @@ public final class PowerClans extends JavaPlugin {
         if (logManager != null) {
             this.logManager.save();
         }
+    }
+
+    private void setupPacketEvents() {
+        LOGGER.info("Hooking PacketEvents...");
+
+        PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
+        PacketEvents.getAPI().load();
+        PacketEvents.getAPI().getEventManager().registerListener(new EntityEquipmentPacket());
+        PacketEvents.getAPI().init();
+        packetEventsLoaded = true;
     }
 
     public void loadCommands() {
