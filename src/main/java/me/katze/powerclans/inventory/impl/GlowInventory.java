@@ -151,8 +151,7 @@ public class GlowInventory extends AbstractInventory {
             return;
         }
 
-        if (!event.getView().getTitle().equals(
-                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("menus.glow.title")))) {
+        if (!(event.getInventory().getHolder() instanceof GlowInventory)) {
             return;
         }
 

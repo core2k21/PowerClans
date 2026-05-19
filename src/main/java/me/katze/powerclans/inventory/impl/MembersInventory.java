@@ -45,8 +45,7 @@ public class MembersInventory extends AbstractInventory {
             return;
         }
 
-        if (!event.getView().getTitle().equals(
-                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("menus.members.title")))) {
+        if (!(event.getInventory().getHolder() instanceof MembersInventory)) {
             return;
         }
 

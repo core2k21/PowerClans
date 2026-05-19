@@ -48,8 +48,7 @@ public class ClanTopInventory extends AbstractInventory {
             return;
         }
 
-        if (!event.getView().getTitle().equals(
-                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("menus.clan-top.title")))) {
+        if (!(event.getInventory().getHolder() instanceof ClanTopInventory)) {
             return;
         }
 

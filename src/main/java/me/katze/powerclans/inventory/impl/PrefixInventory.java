@@ -141,8 +141,7 @@ public class PrefixInventory extends AbstractInventory {
         if (!(event.getWhoClicked() instanceof Player)) return;
         Player player = (Player) event.getWhoClicked();
         FileConfiguration menusConfig = PowerClans.getInstance().getInventoryManager().getConfig();
-        String menuTitle = StringUtility.getMessage(menusConfig.getString("menus.prefix.title"));
-        if (!event.getView().getTitle().equals(menuTitle)) return;
+        if (!(event.getInventory().getHolder() instanceof PrefixInventory)) return;
         event.setCancelled(true);
 
         ItemStack clickedItem = event.getCurrentItem();

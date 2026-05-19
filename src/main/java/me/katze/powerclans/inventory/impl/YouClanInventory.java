@@ -143,8 +143,7 @@ public class YouClanInventory extends AbstractInventory {
             return;
         }
 
-        if (!event.getView().getTitle().equals(
-                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("menus.you-clan.title")))) {
+        if (!(event.getInventory().getHolder() instanceof YouClanInventory)) {
             return;
         }
 
