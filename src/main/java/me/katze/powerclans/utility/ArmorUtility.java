@@ -15,12 +15,12 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ArmorUtility {
-    private static final Map<String, ItemStack> armorCache = new HashMap<>();
+    private static final Map<String, ItemStack> armorCache = new ConcurrentHashMap<>();
 
     public static Color getColorByName(String name) {
         switch (name.toUpperCase()) {
@@ -94,34 +94,30 @@ public class ArmorUtility {
 
     public static ItemStack createColoredLeatherArmor(Color color, EquipmentSlot slot) {
         String key = slot.name() + "-" + color.asRGB();
-        if (armorCache.containsKey(key)) {
-            return armorCache.get(key).clone();
-        }
+        return armorCache.computeIfAbsent(key, ignored -> {
+            ItemStack itemStack;
+            switch (slot) {
+                case CHEST_PLATE:
+                    itemStack = new ItemStack(Material.LEATHER_CHESTPLATE);
+                    break;
+                case LEGGINGS:
+                    itemStack = new ItemStack(Material.LEATHER_LEGGINGS);
+                    break;
+                case BOOTS:
+                    itemStack = new ItemStack(Material.LEATHER_BOOTS);
+                    break;
+                case HELMET:
+                    itemStack = new ItemStack(Material.LEATHER_HELMET);
+                    break;
+                default:
+                    throw new IllegalArgumentException("Unsupported slot: " + slot);
+            }
 
-        ItemStack itemStack;
-        switch (slot) {
-            case CHEST_PLATE:
-                itemStack = new ItemStack(Material.LEATHER_CHESTPLATE);
-                break;
-            case LEGGINGS:
-                itemStack = new ItemStack(Material.LEATHER_LEGGINGS);
-                break;
-            case BOOTS:
-                itemStack = new ItemStack(Material.LEATHER_BOOTS);
-                break;
-            case HELMET:
-                itemStack = new ItemStack(Material.LEATHER_HELMET);
-                break;
-            default:
-                throw new IllegalArgumentException("Unsupported slot: " + slot);
-        }
-
-        LeatherArmorMeta meta = (LeatherArmorMeta) itemStack.getItemMeta();
-        meta.setColor(color);
-        itemStack.setItemMeta(meta);
-
-        armorCache.put(key, itemStack);
-        return itemStack.clone();
+            LeatherArmorMeta meta = (LeatherArmorMeta) itemStack.getItemMeta();
+            meta.setColor(color);
+            itemStack.setItemMeta(meta);
+            return itemStack;
+        }).clone();
     }
 
     public static void refreshArmorPackets(Player target) {

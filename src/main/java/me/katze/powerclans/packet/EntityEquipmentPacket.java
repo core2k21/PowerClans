@@ -14,11 +14,14 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.entity.Player;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class EntityEquipmentPacket extends PacketListenerAbstract {
-    public static final Map<Integer, String> entityIDCache = new HashMap<>();
-    private final Map<String, List<Equipment>> armorCache = new HashMap<>();
+    public static final Map<Integer, String> entityIDCache = new ConcurrentHashMap<>();
+    private final Map<String, List<Equipment>> armorCache = new ConcurrentHashMap<>();
 
     public EntityEquipmentPacket() {
         super(PacketListenerPriority.LOW);
