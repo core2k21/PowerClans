@@ -30,7 +30,7 @@ public class DamageListener implements Listener {
             ItemStack weapon = damager.getInventory().getItemInMainHand();
             if (weapon != null) {
                 hasFire = weapon.containsEnchantment(Enchantment.FIRE_ASPECT) ||
-                                    weapon.containsEnchantment(Enchantment.ARROW_FIRE);
+                                    weapon.containsEnchantment(Enchantment.FLAME);
             }
         } else if (e.getDamager() instanceof Projectile) {
             Projectile projectile = (Projectile) e.getDamager();
