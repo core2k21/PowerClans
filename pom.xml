@@ -6,7 +6,7 @@
 
     <groupId>me.katze</groupId>
     <artifactId>PowerClans</artifactId>
-    <version>1.6.1</version>
+    <version>1.6.2</version>
     <packaging>jar</packaging>
 
     <name>PowerClans</name>
@@ -81,6 +81,9 @@
                                 <relocation>
                                     <pattern>net.kyori</pattern>
                                     <shadedPattern>me.katze.powerclans.shaded.net.kyori</shadedPattern>
+                                    <excludes>
+                                        <exclude>net.kyori.adventure.**</exclude>
+                                    </excludes>
                                 </relocation>
                                 <relocation>
                                     <pattern>com.google.gson</pattern>
