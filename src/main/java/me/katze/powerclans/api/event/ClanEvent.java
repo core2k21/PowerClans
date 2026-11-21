@@ -4,9 +4,6 @@ import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 
-/**
- * Базовый класс для всех событий PowerClans
- */
 public abstract class ClanEvent extends Event implements Cancellable {
     
     private static final HandlerList handlers = new HandlerList();
@@ -17,10 +14,6 @@ public abstract class ClanEvent extends Event implements Cancellable {
         this.clanName = clanName;
     }
     
-    /**
-     * Получить название клана, связанного с этим событием
-     * @return название клана
-     */
     public String getClanName() {
         return clanName;
     }

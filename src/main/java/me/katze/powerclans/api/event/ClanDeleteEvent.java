@@ -2,10 +2,6 @@ package me.katze.powerclans.api.event;
 
 import org.bukkit.entity.Player;
 
-/**
- * Событие удаления клана
- * Вызывается когда клан удаляется
- */
 public class ClanDeleteEvent extends ClanEvent {
     
     private final Player deleter;
@@ -15,10 +11,6 @@ public class ClanDeleteEvent extends ClanEvent {
         this.deleter = deleter;
     }
     
-    /**
-     * Получить игрока, который удалил клан
-     * @return игрок, удаливший клан
-     */
     public Player getDeleter() {
         return deleter;
     }
