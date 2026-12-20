@@ -10,29 +10,28 @@
 
 </div>
 
----
+## Features
 
-Clans with levels, bank, chest, base, chat and armor glow. Works on Paper, Spigot and Purpur from 1.16.5 to 26.3.
-
-- Create, invite, kick, transfer leader and appoint a deputy
-- 25 clan levels, XP from kills, mobs, broken and placed blocks
-- Clan bank with hourly interest, shared clan chest
-- Clan base, clan chat, friendly fire toggle
-- Teammate armor glow, GUI menus, clan tops
-- SQLite / MySQL, Vault, PlaceholderAPI, PacketEvents
-- API and events for other plugins
+- **Clans** - create, invite, kick, transfer leader and appoint a deputy
+- **Levels** - 25 levels, XP for kills, mobs, broken and placed blocks
+- **Clan bank** - deposit and withdraw, balance grows every hour
+- **Clan chest** - shared storage with locked slots
+- **Clan base** - set a point and teleport to it
+- **Clan chat** - with cooldown and word filter
+- **PvP toggle** - friendly fire between clan members
+- **Armor glow** - colored leather armor for teammates
+- **GUI** - menus for everything, `/clan menu`
+- **Tops** - by kills and by level
+- **Database** - SQLite by default, MySQL optional
+- **API** - events for create, delete, join and leave
 
 ## Installation
 
-1. Drop the jar into `plugins/`.
-2. Install Vault and any economy plugin.
-3. Start the server and edit `plugins/PowerClans/config.yml` if needed.
+1. Drop the jar into `plugins/`
+2. Install Vault and an economy plugin
+3. Start the server and edit `plugins/PowerClans/config.yml` if needed
 
-**Requirements:** Paper / Spigot / Purpur 1.16.5–26.3, Java 8+ (16+ for 1.16.5, 17+ for 1.20.4, 25+ for 26.3).
-
-## Docs
-
-Commands, placeholders, database and developer API are on the [Wiki](https://github.com/katze225/PowerClans/wiki).
+**Requirements:** Paper / Spigot / Purpur 1.16.5–26.3, Java 8+.
 
 ## Screenshots
 
@@ -45,17 +44,13 @@ Commands, placeholders, database and developer API are on the [Wiki](https://git
   <img src="img/bank.png" width="48%" alt="Clan bank">
 </p>
 
-## Building
+## Wiki
 
-```bash
-mvn clean package
-```
+Commands, placeholders, database and API are in the [wiki](https://github.com/katze225/PowerClans/wiki).
 
-The jar is written to `target/`.
+## Author
 
-## Contact
-
-Telegram [@core2k21](https://t.me/core2k21) · Discord https://discord.gg/3p6kPjezd9
+by @core2k21 (tg)
 
 ## License
 
