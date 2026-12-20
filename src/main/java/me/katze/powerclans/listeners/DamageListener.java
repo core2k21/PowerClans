@@ -15,6 +15,19 @@ import org.bukkit.projectiles.ProjectileSource;
 
 public class DamageListener implements Listener {
 
+    // Enchantment.FLAME was renamed from ARROW_FIRE in 1.20.5
+    private static final Enchantment FLAME = resolveFlame();
+
+    private static Enchantment resolveFlame() {
+        for (String name : new String[]{"FLAME", "ARROW_FIRE"}) {
+            try {
+                return (Enchantment) Enchantment.class.getField(name).get(null);
+            } catch (Throwable ignored) {
+            }
+        }
+        return null;
+    }
+
     @EventHandler(priority = EventPriority.LOWEST)
     public void onEntityDamage(EntityDamageByEntityEvent e) {
         if (!(e.getEntity() instanceof Player)) return;
@@ -30,7 +43,7 @@ public class DamageListener implements Listener {
             ItemStack weapon = damager.getInventory().getItemInMainHand();
             if (weapon != null) {
                 hasFire = weapon.containsEnchantment(Enchantment.FIRE_ASPECT) ||
-                                    weapon.containsEnchantment(Enchantment.FLAME);
+                        (FLAME != null && weapon.containsEnchantment(FLAME));
             }
         } else if (e.getDamager() instanceof Projectile) {
             Projectile projectile = (Projectile) e.getDamager();
