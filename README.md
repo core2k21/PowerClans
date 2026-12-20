@@ -6,7 +6,7 @@
 
 [![License: Source-Available](https://img.shields.io/badge/License-Source--Available-blue.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Paper%20%7C%20Spigot%20%7C%20Purpur-success)
-![Java](https://img.shields.io/badge/Java-21-orange)
+![Java](https://img.shields.io/badge/Java-8%2B-orange)
 
 </div>
 
@@ -36,7 +36,7 @@ Teamwork and rivalry make multiplayer servers engaging. PowerClans provides a co
 2. Put it into your server's `plugins/` folder (ensure **Vault** is installed).
 3. Start the server and edit `plugins/PowerClans/config.yml` if needed.
 
-**Requirements:** Paper / Spigot / Purpur 1.16.5–1.21+ and Java 21+.
+**Requirements:** Paper / Spigot / Purpur 1.16.5–26.3+ and Java 8+ (Java 16+ for 1.16.5, Java 17+ for 1.20.4, Java 25+ for 26.3).
 
 ## Commands & permissions
 
