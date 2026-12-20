@@ -91,7 +91,7 @@ Teamwork and rivalry make multiplayer servers engaging. PowerClans provides a co
 
 ## Documentation
 
-More details are in the [`docs/`](docs) folder: commands, configuration, placeholders, database and developer API.
+Full documentation is in the [Wiki](https://github.com/katze225/PowerClans/wiki): commands, configuration, placeholders, database and developer API.
 
 ## Screenshots
 
