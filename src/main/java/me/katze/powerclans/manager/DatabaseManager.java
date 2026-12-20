@@ -23,6 +23,7 @@ import java.util.logging.Logger;
 public class DatabaseManager {
     private static final Logger LOGGER = Logger.getLogger("PowerClans");
     private Connection connection;
+    private boolean mysql;
 
     private Map<String, ClanHolder> clanList = new HashMap<>();
     private Map<String, PlayerHolder> playerList = new HashMap<>();
@@ -34,12 +35,17 @@ public class DatabaseManager {
         String type = config.getString("settings.database.type", "SQLite");
 
         try {
-            if (type.equalsIgnoreCase("SQLite")) {
+            mysql = type.equalsIgnoreCase("MySQL");
+            if (!mysql && !type.equalsIgnoreCase("SQLite")) {
+                throw new IllegalArgumentException("Unknown database type: " + type);
+            }
+
+            if (!mysql) {
                 Class.forName("org.sqlite.JDBC");
                 String path = "jdbc:sqlite:plugins/PowerClans/database.db";
                 this.connection = DriverManager.getConnection(path);
-            } else if (type.equalsIgnoreCase("MySQL")) {
-                Class.forName("com.mysql.cj.jdbc.Driver");
+            } else {
+                loadMysqlDriver();
 
                 String address = config.getString("settings.database.address", "localhost");
                 String database = config.getString("settings.database.database", "my_database");
@@ -50,15 +56,21 @@ public class DatabaseManager {
                 String host = hostParts[0];
                 String port = hostParts.length > 1 ? hostParts[1] : "3306";
 
-                String url = "jdbc:mysql://" + host + ":" + port + "/" + database + "?useSSL=false&autoReconnect=true";
+                String url = "jdbc:mysql://" + host + ":" + port + "/" + database + "?useSSL=false&allowPublicKeyRetrieval=true&autoReconnect=true";
                 this.connection = DriverManager.getConnection(url, user, password);
-            } else {
-                throw new IllegalArgumentException("Unknown database type: " + type);
             }
 
             LOGGER.info("Database connection successful!");
         } catch (Exception e) {
             throw new RuntimeException("Database connection failed: " + e.getMessage(), e);
+        }
+    }
+
+    private void loadMysqlDriver() throws ClassNotFoundException {
+        try {
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            Class.forName("com.mysql.jdbc.Driver");
         }
     }
 
@@ -95,6 +107,9 @@ public class DatabaseManager {
                     long balance = rs.getLong("balance");
                     long additionalPoints = rs.getLong("additional_points");
                     String prefixColor = rs.getString("prefix_color");
+                    if (prefixColor == null || prefixColor.isEmpty()) {
+                        prefixColor = "GRAY";
+                    }
 
 
                     ClanHolder clanHolder = new ClanHolder(
@@ -240,8 +255,12 @@ public class DatabaseManager {
     }
 
     public void createTable() {
+        String pkClause = mysql
+                ? "id INT PRIMARY KEY AUTO_INCREMENT, "
+                : "id INTEGER PRIMARY KEY AUTOINCREMENT, ";
+
         String sqlClans = "CREATE TABLE IF NOT EXISTS clans ("
-                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + pkClause
                 + "name TEXT NOT NULL, "
                 + "owner TEXT NOT NULL, "
                 + "zam TEXT, "
@@ -256,7 +275,7 @@ public class DatabaseManager {
                 + ");";
 
         String sqlPlayers = "CREATE TABLE IF NOT EXISTS players ("
-                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + pkClause
                 + "name TEXT NOT NULL, "
                 + "kills INTEGER NOT NULL DEFAULT 0, "
                 + "deaths INTEGER NOT NULL DEFAULT 0, "
@@ -296,19 +315,58 @@ public class DatabaseManager {
             Statement stmt = connection.createStatement();
             stmt.execute(sqlClans);
             stmt.execute(sqlPlayers);
-            stmt.execute(sqlTriggerUpdateKillsInsert);
-            stmt.execute(sqlTriggerUpdateDeathsInsert);
-            stmt.execute(sqlTriggerUpdateKillsUpdate);
-            stmt.execute(sqlTriggerUpdateDeathsUpdate);
             stmt.execute(sqlCustomItems);
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+
+        if (mysql) {
+            createMysqlTriggers();
+        } else {
+            try {
+                Statement stmt = connection.createStatement();
+                stmt.execute(sqlTriggerUpdateKillsInsert);
+                stmt.execute(sqlTriggerUpdateDeathsInsert);
+                stmt.execute(sqlTriggerUpdateKillsUpdate);
+                stmt.execute(sqlTriggerUpdateDeathsUpdate);
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
+            }
+        }
+    }
+
+    private void createMysqlTriggers() {
+        // MySQL does not support CREATE TRIGGER IF NOT EXISTS, so check information_schema first.
+        String[][] triggers = {
+                {"update_kills_insert", "CREATE TRIGGER update_kills_insert AFTER INSERT ON players FOR EACH ROW UPDATE clans SET kills = kills + NEW.kills WHERE id = NEW.clan_id"},
+                {"update_deaths_insert", "CREATE TRIGGER update_deaths_insert AFTER INSERT ON players FOR EACH ROW UPDATE clans SET deaths = deaths + NEW.deaths WHERE id = NEW.clan_id"},
+                {"update_kills_update", "CREATE TRIGGER update_kills_update AFTER UPDATE ON players FOR EACH ROW UPDATE clans SET kills = kills + (NEW.kills - OLD.kills) WHERE id = NEW.clan_id"},
+                {"update_deaths_update", "CREATE TRIGGER update_deaths_update AFTER UPDATE ON players FOR EACH ROW UPDATE clans SET deaths = deaths + (NEW.deaths - OLD.deaths) WHERE id = NEW.clan_id"}
+        };
+
+        try (Statement stmt = connection.createStatement()) {
+            for (String[] trigger : triggers) {
+                try (PreparedStatement check = connection.prepareStatement(
+                        "SELECT 1 FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE() AND TRIGGER_NAME = ?")) {
+                    check.setString(1, trigger[0]);
+                    try (ResultSet rs = check.executeQuery()) {
+                        if (rs.next()) {
+                            continue;
+                        }
+                    }
+                }
+                stmt.execute(trigger[1]);
+            }
+        } catch (SQLException e) {
+            LOGGER.warning("Could not create MySQL triggers: " + e.getMessage());
+        }
     }
 
     public void updateColumns() {
+        if (!mysql) {
+            return; // SQLite is dynamically typed, no ALTER needed
+        }
         try {
-            // Проверяем, нужно ли обновить тип поля balance
             try (Statement stmt = connection.createStatement()) {
                 // Пытаемся выполнить ALTER TABLE для изменения типа поля balance
                 stmt.executeUpdate("ALTER TABLE clans MODIFY COLUMN balance BIGINT NOT NULL DEFAULT 0;");
