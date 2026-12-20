@@ -6,9 +6,6 @@ Clan plugin for Minecraft servers (Paper / Spigot / Purpur 1.16.5–26.3, Java 8
   <img src="img/info.png" width="48%" alt="Clan info">
   <img src="img/help.png" width="48%" alt="Clan help">
 </p>
-<p align="center">
-  <img src="img/chest.png" width="48%" alt="Clan chest">
-</p>
 
 ## Features
 - Clans with invites, kicks, leader transfer and deputy role
