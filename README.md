@@ -89,6 +89,10 @@ Teamwork and rivalry make multiplayer servers engaging. PowerClans provides a co
 | `%powerclans_top_levels_<1-10>_name%` | Top clan name by level |
 | `%powerclans_top_levels_<1-10>_count%` | Top clan level |
 
+## Documentation
+
+More details are in the [`docs/`](docs) folder: commands, configuration, placeholders, database and developer API.
+
 ## Screenshots
 
 <p align="center">
