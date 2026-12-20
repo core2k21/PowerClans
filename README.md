@@ -4,7 +4,7 @@
 
 **A feature-rich clan and guild management plugin for Minecraft servers.**
 
-[![License: Source-Available](https://img.shields.io/badge/License-Source--Available-blue.svg)](LICENSE)
+[![License: MPL 2.0](https://img.shields.io/badge/License-MPL%202.0-brightgreen.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Paper%20%7C%20Spigot%20%7C%20Purpur-success)
 ![Java](https://img.shields.io/badge/Java-8%2B-orange)
 
@@ -89,6 +89,17 @@ Teamwork and rivalry make multiplayer servers engaging. PowerClans provides a co
 | `%powerclans_top_levels_<1-10>_name%` | Top clan name by level |
 | `%powerclans_top_levels_<1-10>_count%` | Top clan level |
 
+## Screenshots
+
+<p align="center">
+  <img src="img/info.png" width="48%" alt="Clan info">
+  <img src="img/help.png" width="48%" alt="Clan help">
+</p>
+<p align="center">
+  <img src="img/chest.png" width="48%" alt="Clan chest">
+  <img src="img/bank.png" width="48%" alt="Clan bank">
+</p>
+
 ## Building
 
 ```bash
@@ -108,5 +119,4 @@ Developed by **katze225** ([@core2k21](https://t.me/core2k21)).
 
 ## License
 
-Released under the [Source-Available Non-Commercial License](LICENSE).  
-Free for personal and private non-commercial servers. Commercial use, resale, and redistribution are prohibited without permission.
+Released under the [Mozilla Public License 2.0](LICENSE).
