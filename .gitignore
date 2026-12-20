@@ -1,5 +1,7 @@
 # User-specific stuff
 .idea/
+.vscode/
+.m2/
 
 *.iml
 *.ipr
