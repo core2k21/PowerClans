@@ -3,8 +3,7 @@
 Clan plugin for Minecraft servers (Paper / Spigot / Purpur 1.16.5–26.3, Java 8+).
 
 <p align="center">
-  <img src="img/info.png" width="48%" alt="Clan info">
-  <img src="img/help.png" width="48%" alt="Clan help">
+  <img src="img/info.gif" width="105%" alt="Clan info">
 </p>
 
 ## Features
