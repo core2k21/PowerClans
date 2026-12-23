@@ -19,7 +19,7 @@ public class ClanRemoveZam extends BaseCommand {
         Player player = (Player) sender;
 
         if ((!PowerClans.getInstance().getDatabase().isClanOwner(player.getName()))) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-leader")));
             return;
         }
 
@@ -27,6 +27,6 @@ public class ClanRemoveZam extends BaseCommand {
 
         PowerClans.getInstance().getDatabase().removeZam(clanName);
 
-        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.zam-remove")));
+        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("zam-remove")));
     }
 }

@@ -20,7 +20,7 @@ public class ClanMembers extends BaseCommand {
         Player player = (Player) sender;
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-clan")));
             return;
         }
 

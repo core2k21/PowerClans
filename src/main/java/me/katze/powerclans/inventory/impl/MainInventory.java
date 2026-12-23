@@ -20,8 +20,8 @@ public class MainInventory extends AbstractInventory {
 
     public MainInventory() {
         super(
-                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("menus.main.title")),
-                PowerClans.getInstance().getInventoryManager().getConfig().getInt("menus.main.size"),
+                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("main.title")),
+                PowerClans.getInstance().getInventoryManager().getConfig().getInt("main.size"),
                 InventoryType.CHEST
         );
     }
@@ -31,7 +31,7 @@ public class MainInventory extends AbstractInventory {
         FileConfiguration config = PowerClans.getInstance().getInventoryManager().getConfig();
 
         // fill
-        String fillType = config.getString("menus.main.items.fill.type").toUpperCase();
+        String fillType = config.getString("main.items.fill.type").toUpperCase();
         ItemStack fillItemStack = fillType.toLowerCase().startsWith("head:")
                 ? HeadUtility.getCustomSkull(fillType.substring(5))
                 : new ItemStack(Material.valueOf(fillType.toUpperCase()));
@@ -40,7 +40,7 @@ public class MainInventory extends AbstractInventory {
         fillItemMeta.setDisplayName("");
         fillItemStack.setItemMeta(fillItemMeta);
 
-        for (String string : config.getStringList("menus.main.items.fill.slots")) {
+        for (String string : config.getStringList("main.items.fill.slots")) {
             String[] parts = string.split("-");
             int num1 = Integer.parseInt(parts[0]);
             int num2 = Integer.parseInt(parts[1]);
@@ -53,50 +53,50 @@ public class MainInventory extends AbstractInventory {
         }
 
         // you-clan
-        String youClanType = config.getString("menus.main.items.you-clan.type").toUpperCase();
+        String youClanType = config.getString("main.items.you-clan.type").toUpperCase();
         ItemStack youClanItemStack = youClanType.toLowerCase().startsWith("head:")
                 ? HeadUtility.getCustomSkull(youClanType.substring(5))
                 : new ItemStack(Material.valueOf(youClanType.toUpperCase()));
         ItemMeta youClanItemMeta = youClanItemStack.getItemMeta();
         youClanItemMeta.addItemFlags(ItemFlag.values());
 
-        youClanItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.main.items.you-clan.title")));
-        youClanItemMeta.setLore(config.getStringList("menus.main.items.you-clan.lore").stream()
+        youClanItemMeta.setDisplayName(StringUtility.getMessage(config.getString("main.items.you-clan.title")));
+        youClanItemMeta.setLore(config.getStringList("main.items.you-clan.lore").stream()
                 .map(StringUtility::getMessage).collect(Collectors.toList()));
         youClanItemStack.setItemMeta(youClanItemMeta);
 
-        if (config.getInt("menus.main.items.you-clan.slot") != -1) {
-            inventory.setItem(config.getInt("menus.main.items.you-clan.slot"), youClanItemStack);
+        if (config.getInt("main.items.you-clan.slot") != -1) {
+            inventory.setItem(config.getInt("main.items.you-clan.slot"), youClanItemStack);
         }
 
         // clan-top
-        String clanTopType = config.getString("menus.main.items.clan-top.type").toUpperCase();
+        String clanTopType = config.getString("main.items.clan-top.type").toUpperCase();
         ItemStack clanTopItemStack = clanTopType.toLowerCase().startsWith("head:")
                 ? HeadUtility.getCustomSkull(clanTopType.substring(5))
                 : new ItemStack(Material.valueOf(clanTopType.toUpperCase()));
         ItemMeta clanTopItemMeta = clanTopItemStack.getItemMeta();
-        clanTopItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.main.items.clan-top.title")));
-        clanTopItemMeta.setLore(config.getStringList("menus.main.items.clan-top.lore").stream()
+        clanTopItemMeta.setDisplayName(StringUtility.getMessage(config.getString("main.items.clan-top.title")));
+        clanTopItemMeta.setLore(config.getStringList("main.items.clan-top.lore").stream()
                 .map(StringUtility::getMessage).collect(Collectors.toList()));
         clanTopItemStack.setItemMeta(clanTopItemMeta);
 
-        if (config.getInt("menus.main.items.clan-top.slot") != -1) {
-            inventory.setItem(config.getInt("menus.main.items.clan-top.slot"), clanTopItemStack);
+        if (config.getInt("main.items.clan-top.slot") != -1) {
+            inventory.setItem(config.getInt("main.items.clan-top.slot"), clanTopItemStack);
         }
 
         // close
-        String closeType = config.getString("menus.main.items.close.type").toUpperCase();
+        String closeType = config.getString("main.items.close.type").toUpperCase();
         ItemStack closeItemStack = closeType.toLowerCase().startsWith("head:")
                 ? HeadUtility.getCustomSkull(closeType.substring(5))
                 : new ItemStack(Material.valueOf(closeType.toUpperCase()));
         ItemMeta closeItemMeta = closeItemStack.getItemMeta();
-        closeItemMeta.setDisplayName(StringUtility.getMessage(config.getString("menus.main.items.close.title")));
-        closeItemMeta.setLore(config.getStringList("menus.main.items.close.lore").stream()
+        closeItemMeta.setDisplayName(StringUtility.getMessage(config.getString("main.items.close.title")));
+        closeItemMeta.setLore(config.getStringList("main.items.close.lore").stream()
                 .map(StringUtility::getMessage).collect(Collectors.toList()));
         closeItemStack.setItemMeta(closeItemMeta);
 
-        if (config.getInt("menus.main.items.close.slot") != -1) {
-            inventory.setItem(config.getInt("menus.main.items.close.slot"), closeItemStack);
+        if (config.getInt("main.items.close.slot") != -1) {
+            inventory.setItem(config.getInt("main.items.close.slot"), closeItemStack);
         }
     }
 
@@ -130,19 +130,19 @@ public class MainInventory extends AbstractInventory {
 
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1, 1);
 
-        if (slot == menusConfig.getInt("menus.main.items.clan-top.slot")) {
+        if (slot == menusConfig.getInt("main.items.clan-top.slot")) {
             ClanTopInventory clanTopInventory = new ClanTopInventory();
 
             clanTopInventory.open(player);
-        } else if (slot == menusConfig.getInt("menus.main.items.you-clan.slot")) {
+        } else if (slot == menusConfig.getInt("main.items.you-clan.slot")) {
             if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) != null) {
                 YouClanInventory youClanInventory = new YouClanInventory();
                 youClanInventory.open(player);
             } else {
-                player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+                player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-clan")));
                 player.closeInventory();
             }
-        } else if (slot == menusConfig.getInt("menus.main.items.close.slot")) {
+        } else if (slot == menusConfig.getInt("main.items.close.slot")) {
             player.closeInventory();
         }
     }

@@ -20,14 +20,14 @@ public class ClanMember extends BaseCommand {
         Player player = (Player) sender;
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-clan")));
             return;
         }
 
         String userClan = PowerClans.getInstance().getDatabase().getForceUserClan(user);
 
         if (userClan == null || userClan.isEmpty()) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.player-not-found").replace("{player}", user)));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("player-not-found").replace("{player}", user)));
             return;
         }
 
@@ -37,7 +37,7 @@ public class ClanMember extends BaseCommand {
         long block_placed = PowerClans.getInstance().getDatabase().getUserBlockPlaced(user);
         long mob_kills = PowerClans.getInstance().getDatabase().getUserMobKills(user);
 
-        for (String string : PowerClans.getInstance().getConfig().getStringList("messages.member")) {
+        for (String string : PowerClans.getInstance().getLanguageManager().getMessagesConfig().getStringList("member")) {
             String replacedString = StringUtility.getMessage(string)
                     .replace("{clan}", userClan)
                     .replace("{player}", user)

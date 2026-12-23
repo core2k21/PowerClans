@@ -23,25 +23,25 @@ public class ClanSetLeader extends BaseCommand {
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-clan")));
             return;
         }
 
         if (!PowerClans.getInstance().getDatabase().isClanOwner(player.getName())) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-leader")));
             return;
         }
 
         if (nOwner == null) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.set-leader-arg")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("set-leader-arg")));
             return;
         }
 
         if (nOwner.equals(player.getName())) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.player-myself")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("player-myself")));
             return;
         }
 
@@ -50,13 +50,13 @@ public class ClanSetLeader extends BaseCommand {
 
         if (argClan == null || !argClan.equalsIgnoreCase(clanName)) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.set-leader-in-clan")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("set-leader-in-clan")));
             return;
         }
 
         PowerClans.getInstance().getDatabase().setClanOwner(clanName, nOwner);
 
-        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.set-leader-set")
+        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("set-leader-set")
                 .replace("{player}", nOwner)));
 
     }

@@ -20,14 +20,14 @@ public class ClanLeave extends BaseCommand {
         Player player = (Player) sender;
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-clan")));
             return;
         }
 
         String clanName = PowerClans.getInstance().getDatabaseManager().getForceUserClan(player.getName());
 
         if (PowerClans.getInstance().getDatabase().isClanOwner(player.getName())) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.you-owner")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("you-owner")));
             return;
         }
 
@@ -37,7 +37,7 @@ public class ClanLeave extends BaseCommand {
         ClanLeaveEvent event = new ClanLeaveEvent(clanName, player);
         Bukkit.getPluginManager().callEvent(event);
         
-        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.leave-well").replace("{clan}", clanName)));
+        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("leave-well").replace("{clan}", clanName)));
 
         PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " покинул клан " + clanName);
     }

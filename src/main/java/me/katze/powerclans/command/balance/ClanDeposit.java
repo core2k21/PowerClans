@@ -16,7 +16,7 @@ public class ClanDeposit extends BaseCommand {
         Player player = (Player) sender;
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-clan")));
             return;
         }
 
@@ -24,7 +24,7 @@ public class ClanDeposit extends BaseCommand {
 
         if (count > PowerClans.getInstance().getConfig().getInt("settings.bank.max-action") ||
                 count < PowerClans.getInstance().getConfig().getInt("settings.bank.min-action")) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.bank-max-min-action")
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("bank-max-min-action")
                     .replace("{max}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.bank.max-action")))
                     .replace("{min}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.bank.min-action")))));
             return;
@@ -34,7 +34,7 @@ public class ClanDeposit extends BaseCommand {
         long general = balance + count;
 
         if (general > PowerClans.getInstance().getLevelManager().getMaxBalance(PowerClans.getInstance().getLevelManager().getClanLevel(clanName))) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.bank-max-balance"))
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("bank-max-balance"))
                     .replace("{max}", String.valueOf(PowerClans.getInstance().getLevelManager().getMaxBalance(PowerClans.getInstance().getLevelManager().getClanLevel(clanName)))));
             return;
         }
@@ -42,11 +42,11 @@ public class ClanDeposit extends BaseCommand {
         if (PowerClans.getInstance().getEconomy().getBalance(player) >= count) {
             PowerClans.getInstance().getDatabase().depositClan(clanName, count);
             PowerClans.getInstance().getEconomy().withdrawPlayer(player, count);
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.deposit").replace("{money}", String.valueOf(count))));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("deposit").replace("{money}", String.valueOf(count))));
 
             PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " положил " + count + " в клан " + clanName);
         } else {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-enough-money"))
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-enough-money"))
                     .replace("{money}", String.valueOf(count)));
         }
     }

@@ -20,17 +20,14 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class GlowInventory extends AbstractInventory {
-    List<String> colorList = Arrays.asList("&5Фиолетовый", "&cКрасный", "&bГолубой", "&7Серый", "&dРозовый", "&aЗеленый", "&8Черный", "&eЖелтый");
-
     public GlowInventory() {
         super(
-                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("menus.glow.title")),
-                PowerClans.getInstance().getInventoryManager().getConfig().getInt("menus.glow.size"),
+                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("glow.title")),
+                PowerClans.getInstance().getInventoryManager().getConfig().getInt("glow.size"),
                 InventoryType.CHEST
         );
     }
@@ -38,9 +35,11 @@ public class GlowInventory extends AbstractInventory {
     @Override
     protected void setup(Player player) {
         FileConfiguration menusConfig = PowerClans.getInstance().getInventoryManager().getConfig();
+        List<String> colorList = PowerClans.getInstance().getLanguageManager().getMessagesConfig()
+                .getStringList("glow-color-options");
         String userClan = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
 
-        List<String> slotsList = menusConfig.getStringList("menus.glow.items.color.slots");
+        List<String> slotsList = menusConfig.getStringList("glow.items.color.slots");
 
         List<Integer> parsedSlots = new ArrayList<>();
         for (String slotStr : slotsList) {
@@ -74,10 +73,10 @@ public class GlowInventory extends AbstractInventory {
             ItemMeta colorItemMeta = colorItemStack.getItemMeta();
             colorItemMeta.addItemFlags(ItemFlag.values());
             colorItemMeta.setDisplayName(StringUtility.getMessage(
-                    menusConfig.getString("menus.glow.items.color.title")
+                    menusConfig.getString("glow.items.color.title")
                             .replace("{color}", color))
             );
-            colorItemMeta.setLore(menusConfig.getStringList("menus.glow.items.color.lore")
+            colorItemMeta.setLore(menusConfig.getStringList("glow.items.color.lore")
                     .stream().map(StringUtility::getMessage).collect(Collectors.toList()));
 
             colorItemStack.setItemMeta(colorItemMeta);
@@ -87,43 +86,43 @@ public class GlowInventory extends AbstractInventory {
         }
 
         // close
-        ItemStack closeItemStack = new ItemStack(Material.valueOf(menusConfig.getString("menus.glow.items.close.type").toUpperCase()));
+        ItemStack closeItemStack = new ItemStack(Material.valueOf(menusConfig.getString("glow.items.close.type").toUpperCase()));
         ItemMeta closeItemMeta = closeItemStack.getItemMeta();
         closeItemMeta.addItemFlags(ItemFlag.values());
         closeItemMeta.setDisplayName(
                 StringUtility.getMessage(
-                        menusConfig.getString("menus.glow.items.close.title"))
+                        menusConfig.getString("glow.items.close.title"))
         );
 
-        closeItemMeta.setLore(menusConfig.getStringList("menus.glow.items.close.lore")
+        closeItemMeta.setLore(menusConfig.getStringList("glow.items.close.lore")
                 .stream()
                 .map(s -> StringUtility.getMessage(s)).collect(Collectors.toList()));
         closeItemStack.setItemMeta(closeItemMeta);
 
-        if (menusConfig.getInt("menus.glow.items.close.slot") != -1) {
-            inventory.setItem(menusConfig.getInt("menus.glow.items.close.slot"), closeItemStack);
+        if (menusConfig.getInt("glow.items.close.slot") != -1) {
+            inventory.setItem(menusConfig.getInt("glow.items.close.slot"), closeItemStack);
         }
 
         // reset
-        ItemStack resetItemStack = new ItemStack(Material.valueOf(menusConfig.getString("menus.glow.items.reset.type").toUpperCase()));
+        ItemStack resetItemStack = new ItemStack(Material.valueOf(menusConfig.getString("glow.items.reset.type").toUpperCase()));
         ItemMeta resetItemMeta = resetItemStack.getItemMeta();
         resetItemMeta.setDisplayName(
                 StringUtility.getMessage(
-                        menusConfig.getString("menus.glow.items.reset.title"))
+                        menusConfig.getString("glow.items.reset.title"))
         );
 
-        resetItemMeta.setLore(menusConfig.getStringList("menus.glow.items.reset.lore")
+        resetItemMeta.setLore(menusConfig.getStringList("glow.items.reset.lore")
                 .stream()
                 .map(s -> StringUtility.getMessage(s)).collect(Collectors.toList()));
         resetItemStack.setItemMeta(resetItemMeta);
 
-        if (menusConfig.getInt("menus.glow.items.reset.slot") != -1) {
-            inventory.setItem(menusConfig.getInt("menus.glow.items.reset.slot"), resetItemStack);
+        if (menusConfig.getInt("glow.items.reset.slot") != -1) {
+            inventory.setItem(menusConfig.getInt("glow.items.reset.slot"), resetItemStack);
         }
 
         // fill
-        if (menusConfig.getString("menus.glow.items.fill.type") != null) {
-            String fillType = menusConfig.getString("menus.glow.items.fill.type").toUpperCase();
+        if (menusConfig.getString("glow.items.fill.type") != null) {
+            String fillType = menusConfig.getString("glow.items.fill.type").toUpperCase();
             ItemStack fillItemStack = fillType.toLowerCase().startsWith("head:")
                     ? HeadUtility.getCustomSkull(fillType.substring(5))
                     : new ItemStack(Material.valueOf(fillType.toUpperCase()));
@@ -131,7 +130,7 @@ public class GlowInventory extends AbstractInventory {
             fillItemMeta.setDisplayName("");
             fillItemStack.setItemMeta(fillItemMeta);
 
-            for (String string : menusConfig.getStringList("menus.glow.items.fill.slots")) {
+            for (String string : menusConfig.getStringList("glow.items.fill.slots")) {
                 String[] parts = string.split("-");
                 int num1 = Integer.parseInt(parts[0]);
                 int num2 = Integer.parseInt(parts[1]);
@@ -169,6 +168,8 @@ public class GlowInventory extends AbstractInventory {
         int slot = event.getSlot();
         FileConfiguration mainConfig = PowerClans.getInstance().getConfig();
         FileConfiguration menusConfig = PowerClans.getInstance().getInventoryManager().getConfig();
+        List<String> colorList = PowerClans.getInstance().getLanguageManager().getMessagesConfig()
+                .getStringList("glow-color-options");
         boolean clanGlow = mainConfig.getBoolean("settings.setglow.clan");
 
         if (displayName == null) {
@@ -184,22 +185,22 @@ public class GlowInventory extends AbstractInventory {
             boolean isZam = PowerClans.getInstance().getDatabase().getClanZam(clanName).equals(player.getName());
 
             if (!isOwner && !isZam) {
-                player.sendMessage(StringUtility.getMessage(mainConfig.getString("messages.not-leader")));
+                player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-leader")));
                 return;
             }
 
             if (isZam && !mainConfig.getBoolean("settings.ranks.zam.permissions.setglow")) {
-                player.sendMessage(StringUtility.getMessage(mainConfig.getString("messages.not-have-zam-perm")));
+                player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-have-zam-perm")));
                 return;
             }
         }
 
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1, 1);
 
-        if (slot == menusConfig.getInt("menus.glow.items.close.slot")) {
+        if (slot == menusConfig.getInt("glow.items.close.slot")) {
 
             player.closeInventory();
-        } else if (slot == menusConfig.getInt("menus.glow.items.reset.slot")) {
+        } else if (slot == menusConfig.getInt("glow.items.reset.slot")) {
 
             if (clanGlow) {
                 setGlowForClan(clanName, "none");
@@ -207,7 +208,7 @@ public class GlowInventory extends AbstractInventory {
                 playerHolder.setGlowColor("none");
                 ArmorUtility.resetArmorPackets(player);
             }
-            player.sendMessage(StringUtility.getMessage(mainConfig.getString("messages.glow-reset")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("glow-reset")));
         } else {
             for (String color : colorList) {
                 if (displayName.toLowerCase().contains(color.substring(2).toLowerCase())) {
@@ -218,7 +219,7 @@ public class GlowInventory extends AbstractInventory {
                         playerHolder.setGlowColor(glowColor);
                         ArmorUtility.refreshArmorPackets(player);
                     }
-                    player.sendMessage(StringUtility.getMessage(mainConfig.getString("messages.glow-set")
+                    player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("glow-set")
                                     .replace("{color}", color)));
                     break;
                 }

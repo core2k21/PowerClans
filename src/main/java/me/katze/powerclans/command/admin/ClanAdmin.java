@@ -7,257 +7,217 @@ import me.katze.powerclans.listeners.LevelListener;
 import me.katze.powerclans.utility.StringUtility;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 @CommandAlias("clan|clans|powerclans")
 public class ClanAdmin extends BaseCommand {
+    private final PowerClans plugin = PowerClans.getInstance();
 
     @CommandCompletion("reload|chest|delete|balance|base|withdraw|deposit|addCustomItem|removeCustomItem|customItemList|getCustomItem|addPoints")
     @Subcommand("admin")
     @CommandPermission("powerclans.admin")
     public void onAdmin(CommandSender sender, String arg1, @Optional String arg2, @Optional String arg3) {
         if (arg1.equalsIgnoreCase("reload")) {
-            PowerClans.getInstance().saveDefaultConfig();
-            PowerClans.getInstance().reloadConfig();
-            PowerClans.getInstance().setupConfig();
-            PowerClans.getInstance().getConfig().setDefaults(YamlConfiguration.loadConfiguration(
-                    new InputStreamReader(PowerClans.getInstance().getResource("config.yml"), StandardCharsets.UTF_8)));
-            PowerClans.getInstance().getLevelManager().load();
-
-            PowerClans.getInstance().getInventoryManager().loadConfig();
-            PowerClans.getInstance().getInventoryManager().loadInventories();
-
-            sender.sendMessage(StringUtility.getMessage("&aКонфигурация успешно перезагружена! Все настройки обновлены."));
-        }
-        else if (arg1.equalsIgnoreCase("chest")) {
+            plugin.saveDefaultConfig();
+            plugin.reloadConfig();
+            plugin.getLanguageManager().reload();
+            plugin.loadCommandLocales();
+            plugin.setupConfig();
+            plugin.getLevelManager().load();
+            plugin.getInventoryManager().loadConfig();
+            plugin.getInventoryManager().loadInventories();
+            send(sender, "admin-reload-success");
+        } else if (arg1.equalsIgnoreCase("chest")) {
             if (arg2 == null) {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fИспользуйте /clan admin chest <клан>"));
+                send(sender, "admin-usage-chest");
                 return;
             }
-
-            boolean clanExists = PowerClans.getInstance().getDatabase().getClans().stream()
-                    .anyMatch(clan -> clan.equalsIgnoreCase(arg2));
-
-            if (clanExists) {
-                Inventory inventory = PowerClans.getInstance().getDatabase().getClanChest(arg2);
-
-                if (!(sender instanceof Player)) {
-                    sender.sendMessage(StringUtility.getMessage("&cОшибка: &fЭта команда доступна только игрокам"));
-                    return;
-                }
-
-                Player player = (Player) sender;
-                player.openInventory(inventory);
-                sender.sendMessage(StringUtility.getMessage("&aВы открыли сундук клана " + arg2));
-            } else {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fКлан " + arg2 + " не найден"));
-            }
-        }
-        else if (arg1.equalsIgnoreCase("delete")) {
-            if (arg2 == null) {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fИспользуйте /clan admin delete <клан>"));
+            if (!clanExists(arg2)) {
+                send(sender, "admin-clan-not-found", "{clan}", arg2);
                 return;
             }
-
-            boolean clanExists = PowerClans.getInstance().getDatabase().getClans().stream()
-                    .anyMatch(clan -> clan.equalsIgnoreCase(arg2));
-
-            if (clanExists) {
-                PowerClans.getInstance().getDatabase().deleteClan(arg2);
-                sender.sendMessage(StringUtility.getMessage("&aКлан " + arg2 + " успешно удалён! Все данные о клане очищены."));
-            } else {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fКлан " + arg2 + " не найден"));
-            }
-        }
-        else if (arg1.equalsIgnoreCase("balance")) {
-            if (arg2 == null) {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fИспользуйте /clan admin balance <клан>"));
-                return;
-            }
-
-            boolean clanExists = PowerClans.getInstance().getDatabase().getClans().stream()
-                    .anyMatch(clan -> clan.equalsIgnoreCase(arg2));
-
-            if (clanExists) {
-                long balance = PowerClans.getInstance().getDatabase().getClanBalance(arg2);
-                sender.sendMessage(StringUtility.getMessage("&aБаланс клана " + arg2 + ": " + balance + " монет"));
-            } else {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fКлан " + arg2 + " не найден"));
-            }
-        }
-        else if (arg1.equalsIgnoreCase("base")) {
-            if (arg2 == null) {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fИспользуйте /clan admin base <клан>"));
-                return;
-            }
-
             if (!(sender instanceof Player)) {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fЭта команда доступна только игрокам"));
+                send(sender, "admin-players-only");
                 return;
             }
 
-            boolean clanExists = PowerClans.getInstance().getDatabase().getClans().stream()
-                    .anyMatch(clan -> clan.equalsIgnoreCase(arg2));
-
-            if (clanExists) {
-                Location location = PowerClans.getInstance().getDatabase().getClanBase(arg2);
-                if (location == null) {
-                    sender.sendMessage(StringUtility.getMessage("&cОшибка: &fУ клана " + arg2 + " не установлена база"));
-                    return;
-                }
-
-                Player player = (Player) sender;
-                player.teleport(location);
-                sender.sendMessage(StringUtility.getMessage("&aВы телепортированы на базу клана " + arg2));
-            } else {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fКлан " + arg2 + " не найден"));
-            }
-        }
-        else if (arg1.equalsIgnoreCase("withdraw")) {
-            if (arg2 == null || arg3 == null) {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fИспользуйте /clan admin withdraw <клан> <сумма>"));
-                return;
-            }
-
-            boolean clanExists = PowerClans.getInstance().getDatabase().getClans().stream()
-                    .anyMatch(clan -> clan.equalsIgnoreCase(arg2));
-
-            if (clanExists) {
-                try {
-                    int amount = Integer.parseInt(arg3);
-                    PowerClans.getInstance().getDatabase().withdrawClan(arg2, amount);
-                    sender.sendMessage(StringUtility.getMessage("&aВы сняли " + amount + " монет с баланса клана " + arg2));
-                } catch (NumberFormatException e) {
-                    sender.sendMessage(StringUtility.getMessage("&cОшибка: &fУкажите корректную сумму"));
-                }
-            } else {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fКлан " + arg2 + " не найден"));
-            }
-        }
-        else if (arg1.equalsIgnoreCase("deposit")) {
-            if (arg2 == null || arg3 == null) {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fИспользуйте /clan admin deposit <клан> <сумма>"));
-                return;
-            }
-
-            boolean clanExists = PowerClans.getInstance().getDatabase().getClans().stream()
-                    .anyMatch(clan -> clan.equalsIgnoreCase(arg2));
-
-            if (clanExists) {
-                try {
-                    int amount = Integer.parseInt(arg3);
-                    PowerClans.getInstance().getDatabase().depositClan(arg2, amount);
-                    sender.sendMessage(StringUtility.getMessage("&aВы положили " + amount + " монет на баланс клана " + arg2));
-                } catch (NumberFormatException e) {
-                    sender.sendMessage(StringUtility.getMessage("&cОшибка: &fУкажите корректную сумму"));
-                }
-            } else {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fКлан " + arg2 + " не найден"));
-            }
-        }
-        else if (arg1.equalsIgnoreCase("addCustomItem")) {
+            Inventory inventory = plugin.getDatabase().getClanChest(arg2);
+            ((Player) sender).openInventory(inventory);
+            send(sender, "admin-chest-open", "{clan}", arg2);
+        } else if (arg1.equalsIgnoreCase("delete")) {
             if (arg2 == null) {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fИспользуйте /clan admin addCustomItem <имя>"));
+                send(sender, "admin-usage-delete");
+                return;
+            }
+            if (!clanExists(arg2)) {
+                send(sender, "admin-clan-not-found", "{clan}", arg2);
                 return;
             }
 
+            plugin.getDatabase().deleteClan(arg2);
+            send(sender, "admin-delete-success", "{clan}", arg2);
+        } else if (arg1.equalsIgnoreCase("balance")) {
+            if (arg2 == null) {
+                send(sender, "admin-usage-balance");
+                return;
+            }
+            if (!clanExists(arg2)) {
+                send(sender, "admin-clan-not-found", "{clan}", arg2);
+                return;
+            }
+
+            long balance = plugin.getDatabase().getClanBalance(arg2);
+            send(sender, "admin-balance", "{clan}", arg2, "{balance}", String.valueOf(balance));
+        } else if (arg1.equalsIgnoreCase("base")) {
+            if (arg2 == null) {
+                send(sender, "admin-usage-base");
+                return;
+            }
             if (!(sender instanceof Player)) {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fЭта команда доступна только игрокам"));
+                send(sender, "admin-players-only");
+                return;
+            }
+            if (!clanExists(arg2)) {
+                send(sender, "admin-clan-not-found", "{clan}", arg2);
+                return;
+            }
+
+            Location location = plugin.getDatabase().getClanBase(arg2);
+            if (location == null) {
+                send(sender, "admin-base-not-set", "{clan}", arg2);
+                return;
+            }
+            ((Player) sender).teleport(location);
+            send(sender, "admin-base-teleport", "{clan}", arg2);
+        } else if (arg1.equalsIgnoreCase("withdraw")) {
+            if (arg2 == null || arg3 == null) {
+                send(sender, "admin-usage-withdraw");
+                return;
+            }
+            if (!clanExists(arg2)) {
+                send(sender, "admin-clan-not-found", "{clan}", arg2);
+                return;
+            }
+            try {
+                int amount = Integer.parseInt(arg3);
+                plugin.getDatabase().withdrawClan(arg2, amount);
+                send(sender, "admin-withdraw", "{amount}", String.valueOf(amount), "{clan}", arg2);
+            } catch (NumberFormatException e) {
+                send(sender, "admin-invalid-amount");
+            }
+        } else if (arg1.equalsIgnoreCase("deposit")) {
+            if (arg2 == null || arg3 == null) {
+                send(sender, "admin-usage-deposit");
+                return;
+            }
+            if (!clanExists(arg2)) {
+                send(sender, "admin-clan-not-found", "{clan}", arg2);
+                return;
+            }
+            try {
+                int amount = Integer.parseInt(arg3);
+                plugin.getDatabase().depositClan(arg2, amount);
+                send(sender, "admin-deposit", "{amount}", String.valueOf(amount), "{clan}", arg2);
+            } catch (NumberFormatException e) {
+                send(sender, "admin-invalid-amount");
+            }
+        } else if (arg1.equalsIgnoreCase("addCustomItem")) {
+            if (arg2 == null) {
+                send(sender, "admin-usage-add-custom-item");
+                return;
+            }
+            if (!(sender instanceof Player)) {
+                send(sender, "admin-players-only");
                 return;
             }
 
             Player player = (Player) sender;
             ItemStack itemStack = player.getInventory().getItemInMainHand();
-
             if (itemStack == null || itemStack.getType().isAir()) {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fВозьмите предмет в руку"));
+                send(sender, "admin-take-item-in-hand");
                 return;
             }
 
-            PowerClans.getInstance().getDatabase().addCustomItem(arg2, itemStack);
-            sender.sendMessage(StringUtility.getMessage("&aВы успешно добавили кастомный предмет " + arg2 + 
-                    "! Теперь его можно получить через /clan admin getCustomItem " + arg2));
-        }
-        else if (arg1.equalsIgnoreCase("removeCustomItem")) {
+            plugin.getDatabase().addCustomItem(arg2, itemStack);
+            send(sender, "admin-custom-item-added", "{name}", arg2);
+        } else if (arg1.equalsIgnoreCase("removeCustomItem")) {
             if (arg2 == null) {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fИспользуйте /clan admin removeCustomItem <имя>"));
+                send(sender, "admin-usage-remove-custom-item");
+                return;
+            }
+            if (plugin.getDatabaseManager().getCustomItem(arg2) == null) {
+                send(sender, "admin-item-not-found", "{name}", arg2);
                 return;
             }
 
-            ItemStack item = PowerClans.getInstance().getDatabaseManager().getCustomItem(arg2);
-            if (item != null) {
-                PowerClans.getInstance().getDatabase().deleteCustomItem(arg2);
-                sender.sendMessage(StringUtility.getMessage("&aКастомный предмет " + arg2 + " успешно удалён"));
-            } else {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fПредмет " + arg2 + " не найден"));
-            }
-        }
-        else if (arg1.equalsIgnoreCase("customItemList")) {
-            Map<String, ItemStack> customItems = PowerClans.getInstance().getDatabaseManager().getCustomItems();
+            plugin.getDatabase().deleteCustomItem(arg2);
+            send(sender, "admin-custom-item-removed", "{name}", arg2);
+        } else if (arg1.equalsIgnoreCase("customItemList")) {
+            Map<String, ItemStack> customItems = plugin.getDatabaseManager().getCustomItems();
             if (customItems.isEmpty()) {
-                sender.sendMessage(StringUtility.getMessage("&fСписок кастомных предметов пуст"));
+                send(sender, "admin-custom-items-empty");
                 return;
             }
 
-            sender.sendMessage(StringUtility.getMessage("&aСписок кастомных предметов (" + customItems.size() + ")"));
+            send(sender, "admin-custom-items-title", "{count}", String.valueOf(customItems.size()));
             customItems.forEach((name, item) -> {
-                String itemName = item.hasItemMeta() && item.getItemMeta().hasDisplayName() ?
-                        item.getItemMeta().getDisplayName() : item.getType().toString();
-                sender.sendMessage(StringUtility.getMessage("&f- " + name + " (" + itemName + ")"));
+                String itemName = item.hasItemMeta() && item.getItemMeta().hasDisplayName()
+                        ? item.getItemMeta().getDisplayName()
+                        : item.getType().toString();
+                send(sender, "admin-custom-item-list-entry", "{name}", name, "{item}", itemName);
             });
-        }
-        else if (arg1.equalsIgnoreCase("getCustomItem")) {
+        } else if (arg1.equalsIgnoreCase("getCustomItem")) {
             if (arg2 == null) {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fИспользуйте /clan admin getCustomItem <имя>"));
+                send(sender, "admin-usage-get-custom-item");
                 return;
             }
-
             if (!(sender instanceof Player)) {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fЭта команда доступна только игрокам"));
+                send(sender, "admin-players-only");
                 return;
             }
 
-            Player player = (Player) sender;
-            ItemStack itemStack = PowerClans.getInstance().getDatabaseManager().getCustomItem(arg2);
-
-            if (itemStack != null) {
-                player.getInventory().addItem(itemStack.clone());
-                sender.sendMessage(StringUtility.getMessage("&aВы получили кастомный предмет " + arg2));
-            } else {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fПредмет " + arg2 + " не найден"));
+            ItemStack itemStack = plugin.getDatabaseManager().getCustomItem(arg2);
+            if (itemStack == null) {
+                send(sender, "admin-item-not-found", "{name}", arg2);
+                return;
             }
-        }
-        else if (arg1.equalsIgnoreCase("addPoints")) {
+
+            ((Player) sender).getInventory().addItem(itemStack.clone());
+            send(sender, "admin-custom-item-received", "{name}", arg2);
+        } else if (arg1.equalsIgnoreCase("addPoints")) {
             if (arg2 == null || arg3 == null) {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fИспользуйте /clan admin addPoints <клан> <очки>"));
+                send(sender, "admin-usage-add-points");
                 return;
             }
-
-            boolean clanExists = PowerClans.getInstance().getDatabase().getClans().stream()
-                    .anyMatch(clan -> clan.equalsIgnoreCase(arg2));
-
-            if (clanExists) {
-                try {
-                    long pointsToAdd = Long.parseLong(arg3);
-                    long currentPoints = PowerClans.getInstance().getDatabase().getClanAdditionalPoints(arg2);
-                    long newPoints = currentPoints + pointsToAdd;
-
-                    sender.sendMessage(StringUtility.getMessage("&aВы добавили " + pointsToAdd + " очков для клана " + arg2 + " (Всего: " + newPoints + ")"));
-        
-                    LevelListener.handleLevelUP(arg2, pointsToAdd);
-                } catch (NumberFormatException e) {
-                    sender.sendMessage(StringUtility.getMessage("&cОшибка: &fУкажите корректное количество очков"));
-                }
-            } else {
-                sender.sendMessage(StringUtility.getMessage("&cОшибка: &fКлан " + arg2 + " не найден"));
+            if (!clanExists(arg2)) {
+                send(sender, "admin-clan-not-found", "{clan}", arg2);
+                return;
+            }
+            try {
+                long pointsToAdd = Long.parseLong(arg3);
+                long newPoints = plugin.getDatabase().getClanAdditionalPoints(arg2) + pointsToAdd;
+                send(sender, "admin-points-added", "{points}", String.valueOf(pointsToAdd),
+                        "{clan}", arg2, "{total}", String.valueOf(newPoints));
+                LevelListener.handleLevelUP(arg2, pointsToAdd);
+            } catch (NumberFormatException e) {
+                send(sender, "admin-invalid-points");
             }
         }
+    }
+
+    private boolean clanExists(String clanName) {
+        return plugin.getDatabase().getClans().stream().anyMatch(clan -> clan.equalsIgnoreCase(clanName));
+    }
+
+    private void send(CommandSender sender, String key, String... replacements) {
+        String message = plugin.getLanguageManager().getMessagesConfig().getString(key);
+        for (int i = 0; i < replacements.length; i += 2) {
+            message = message.replace(replacements[i], replacements[i + 1]);
+        }
+        sender.sendMessage(StringUtility.getMessage(message));
     }
 }

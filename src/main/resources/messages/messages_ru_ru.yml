@@ -1,0 +1,258 @@
+#
+# СООБЩЕНИЯ
+#
+# Разные сообщения
+not-clan: "&cВы не состоите ни в одном клане."
+not-leader: "&cВы не являетесь создателем клана."
+not-have-zam-perm: "&cЗаместитель не может делать это!"
+max-members: "&cВ клане не может быть больше {max} учасников."
+already-clan: "&cВы уже состоите в клане."
+clan-absent: "&cКлан {clan} не сущёствует."
+clan-exists: "&cКлан {clan} уже существует."
+player-not-found: "&cИгрок {player} не найден."
+player-myself: "&cВы не можете использовать это на себе."
+not-enough-money: "&cДля данного действия вам нужно {money} коинов."
+you-owner: "&cВы не можете сделать это, так как вы создатель клана."
+name-not-valid: "&cИмя клана не допустимое."
+
+# /clan help
+help:
+  - "§x§0§0§A§4§F§BPowerClans:"
+  - "§x§0§0§A§4§F§B/clan help &7- &fПоказывает список команд"
+  - "§x§0§0§A§4§F§B/clan menu &7- &fОткрыть меню клана"
+  - "§x§0§0§A§4§F§B/clan accept {клан} &7- &fПринять запрос в клан"
+  - "§x§0§0§A§4§F§B/clan chat {сообщение} &7- &fНаписать в клановый чат"
+  - "§x§0§0§A§4§F§B/clan create {имя} &7- &fСоздать клан"
+  - "§x§0§0§A§4§F§B/clan delete &7- &fУдалить клан"
+  - "§x§0§0§A§4§F§B/clan info {клан} &7- &fИнформация о клане"
+  - "§x§0§0§A§4§F§B/clan invite {игрок} &7- &fПригласить игрока в клан"
+  - "§x§0§0§A§4§F§B/clan kick {игрок} &7- &fКикнуть игрока"
+  - "§x§0§0§A§4§F§B/clan leave &7- &fПокинуть клан"
+  - "§x§0§0§A§4§F§B/clan member {игрок} &7- &fПосмотреть информацию о игроке"
+  - "§x§0§0§A§4§F§B/clan pvp &7- &fИзменить режим PvP в клане"
+  - "§x§0§0§A§4§F§B/clan top &7- &fТоп кланов"
+  - "§x§0§0§A§4§F§B/clan removeZam &7- &fУбрать заместителя клана"
+  - "§x§0§0§A§4§F§B/clan setZam {игрок} &7- &fУстановить заместителя клана"
+  - "§x§0§0§A§4§F§B/clan base &7- &fТелепортироваться на базу клана"
+  - "§x§0§0§A§4§F§B/clan delbase &7- &fУдалить базу клана"
+  - "§x§0§0§A§4§F§B/clan setbase &7- &fУстановить базу клана"
+  - "§x§0§0§A§4§F§B/clan setglow {цвет} &7- &fУстановить цвет брони тиммейтов"
+
+# /clan create
+create-well: "&aВы успешно создали клан {clan}."
+create-name-length: "&fИмя клана не может быть больше §x§0§0§A§4§F§B{max}, &fили меньше §x§0§0§A§4§F§B{min}."
+create-name-bad-words: "&cВ названии клана запрещено использовать: {word}"
+create-broadcast:
+  - "&r"
+  - "§x§0§0§A§4§F§BPowerClans: &fИгрок §x§0§0§A§4§F§B{player} &fсоздал клан §x§0§0§A§4§F§B{clan}."
+  - "&r"
+
+# /clan leave
+leave-well: "&aВы успешно покинули клан {clan}."
+
+# /clan chest
+chest-well: "&aВы успешно открыли клановый сундук."
+chest-already: "&cКлановый сундук не может открыть более 1 игрока одновременно! У меня не хватило времени пофиксить это &_&"
+
+# /clan delete
+delete-well: "&aВы успешно удалили клан {clan}."
+delete-usage: "&fЧтобы удалить клан напишите: §x§0§0§A§4§F§B/clan delete accept"
+delete-broadcast:
+  - "&r"
+  - "§x§0§0§A§4§F§BPowerClans: &fИгрок §x§0§0§A§4§F§B{player} &fудалил клан §x§0§0§A§4§F§B{clan}."
+  - "&r"
+
+# /clan invite
+invite-well: "&fВы успешно вступили в клан: §x§0§0§A§4§F§B{clan}"
+invite-already: "&cИгрок уже состоит в клане!"
+invite-pending: "&cВы уже отправили запрос игроку {player}."
+invite-send: "&fВы отправили запрос на вступления §x§0§0§A§4§F§B{player} &fв ваш клан."
+invite-notify: "&fВам был отправлен запрос на вступления в клан §x§0§0§A§4§F§B{clan}. &fНапишите §x§0§0§A§4§F§B/clan accept [клан], &fчтобы принять запрос."
+invite-not-found: "&cВас не ещё приглашали в клан {clan}."
+invite-accepted: "&fИгрок §x§0§0§A§4§F§B{player} &fпринял запрос и вступил в ваш клан!"
+
+# /clan kick
+kick-notify: "&cВас выгнали из клана {clan}."
+kick-well: "&aВы успешно выгнали игрока {player} из клана."
+kick-not-member: "&cИгрок {player} не состоит в вашем клане."
+
+# /clan pvp
+pvp-true: "&fВы &aвключили &fPvP в клане."
+pvp-false: "&fВы &cвыключили &fPvP в клане."
+
+# /clan chat
+chat-style: "§x§0§0§A§4§F§BКлан-чат: {rank} §f{player} §x§0§0§A§4§F§B⇨ &f{message}"
+chat-bad-words: "&cВ чате клана запрещено использовать: {word}"
+chat-disabled: "&cКлановый чат отключен."
+chat-cooldown: "&fПожалуйста, подождите §x§0§0§A§4§F§B{time} &fсекунд, чтобы писать в клановый чат."
+
+# /clan base
+base-not-found: "&cБаза клана не найдена."
+base-teleport: "&aВы успешно телепортировались на базу клана."
+base-cooldown: "&fПодождите &a{time} &fсекунд для телепортации"
+
+# /clan setbase
+setbase-well: "&aВы успешно установили базу клана!"
+setbase-found: "&cУ вас уже есть клановая база, удалите ее перед созданием новой."
+
+# /clan balance
+balance: "&fБаланс банки клана: §x§0§0§A§4§F§B{money} &fкоинов. Процент умножения в час §x§0§0§A§4§F§B{percent}%"
+
+# /clan deposit
+deposit: "&fВы успешно положили §x§0§0§A§4§F§B{money} &fкоинов в банку клана."
+
+# /clan setZam | /clan removeZam
+zam-arg: "&cУкажите ник игрока!"
+zam-set: "&aВы успешно установили {player} как заместителя клана!"
+zam-remove: "&aВы успешно убрали заместителя клана!"
+
+# /clan withdraw
+bank-not-enough-money: "&cВ банке клана не достаточно коинов для данного действия."
+bank-max-min-action: "&fВы не можете перевести или получить больше §x§0§0§A§4§F§B{max} &fили меньше §x§0§0§A§4§F§B{min}."
+bank-max-balance: "&fВы не можете положить больше §x§0§0§A§4§F§{max} &fкоинов в клановую банку. Чтобы увеличить лимит повысьте уровень."
+withdraw: "&fВы успешно сняли §x§0§0§A§4§F§B{money} &fкоинов с банки клана."
+
+# /clan info
+# Также доступно: {breaks_blocks} {placed_blocks} {mob_kills} {chest_slots} {balance_multiplying}
+info:
+  - "&r"
+  - "§x§0§0§A§4§F§BPowerClans: &fИнформация о клане §x§0§0§A§4§F§B{clan}"
+  - "&fСоздатель: §x§0§0§A§4§F§B{owner}"
+  - "&fУровень: §x§D§5§F§2§7§A{level}/25"
+  - "&fПвп: §x§0§0§A§4§F§B{pvp}"
+  - "&fУбийств/Смертей: &a{kills}&f/&c{deaths}"
+  - "&fБаланс: §x§0§0§A§4§F§B{balance}/{max_balance}"
+  - "&fВсего учасников: §x§0§0§A§4§F§B{member_count}/{max_member_count}"
+  - "&fУчасники: §x§0§0§A§4§F§B{members}"
+  - "&r"
+
+# /clan member
+# Также доступно: {breaks_blocks} {placed_blocks} {mob_kills}
+member:
+  - "&r"
+  - "§x§0§0§A§4§F§BPowerClans: &fИнформация о игроке §x§0§0§A§4§F§B{player}"
+  - "&fКлан: §x§0§0§A§4§F§B{clan}"
+  - "&fУбийств: &a{kills}"
+  - "&fСмертей: &c{deaths}"
+  - "&r"
+
+# Команда /clan top level работает только если menus.yml -> menus.use-menus = false
+# /clan top level
+top-level:
+  - "&r"
+  - "§x§0§0§A§4§F§BPowerClans: &fТоп кланов по уровню"
+  - "{format}"
+  - "&r"
+top-level-format: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§B{clan_name} &f| §x§D§5§F§2§7§A{clan_owner} &f| §x§D§5§F§2§7§A{clan_level} lvl &f| &a{clan_kills}🗡 &f| &c{clan_deaths}☠"
+top-level-not-found: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§BНе найден &f| §x§D§5§F§2§7§Anull &f| §x§D§5§F§2§7§A1 lvl &f| &a0🗡 &f| &c0☠"
+
+level-up: "&fУровень клана повышен до §x§D§5§F§2§7§A{level}&f, поздравляем! Теперь у вас открыты новые уникальные возможности."
+
+multiplying-max-balance-error: "&cУровень клана слишком высокий, баланс не был увеличен."
+multiplying-well: "&aБаланс клана был увеличен на {count}$"
+
+set-leader-arg: "&cУкажите ник нового лидера"
+set-leader-set: "&fНовый лидер клана теперь: &b{player}"
+set-leader-in-clan: "&cИгрок уже состоит в клане"
+
+delbase-well: "&aУспешно удалена точка базы клана!"
+
+# /clan glow
+glow-reset: "&fВы успешно убрали подсветку!"
+glow-set: "&fВы успешно установили цвет брони на: &r{color}"
+
+# Сообщения из меню /clan prefixColor
+prefix-color-unavailable: '&cЦвет префикса клана не доступен.'
+prefix-color-set: '&fЦвет префикса клана изменен на &r{color}'
+
+placeholder-clan-not-found: "&7Нет"
+placeholder-clan-chat-name-found: "&r {name}"
+placeholder-clan-chat-name-not-found: "&r"
+rank-player-prefix: "§x§8§6§8§D§9§1Участник"
+rank-zam-prefix: "§x§5§A§8§3§F§FЗаместитель"
+rank-owner-prefix: "§x§A§7§C§2§6§FСоздатель"
+chest:
+  title: "Клановый сундук"
+  blocked-item: "§x§F§7§2§E§5§F❌ Слот заблокирован"
+player-head: "&fГолова игрока {player}"
+glow-color-options:
+  - "&5Фиолетовый"
+  - "&cКрасный"
+  - "&bГолубой"
+  - "&7Серый"
+  - "&dРозовый"
+  - "&aЗеленый"
+  - "&8Черный"
+  - "&eЖелтый"
+
+admin-reload-success: "&aКонфигурация успешно перезагружена! Все настройки обновлены."
+admin-usage-chest: "&cОшибка: &fИспользуйте /clan admin chest <клан>"
+admin-players-only: "&cОшибка: &fЭта команда доступна только игрокам"
+admin-chest-open: "&aВы открыли сундук клана {clan}"
+admin-clan-not-found: "&cОшибка: &fКлан {clan} не найден"
+admin-usage-delete: "&cОшибка: &fИспользуйте /clan admin delete <клан>"
+admin-delete-success: "&aКлан {clan} успешно удален! Все данные о клане очищены."
+admin-usage-balance: "&cОшибка: &fИспользуйте /clan admin balance <клан>"
+admin-balance: "&aБаланс клана {clan}: {balance} монет"
+admin-usage-base: "&cОшибка: &fИспользуйте /clan admin base <клан>"
+admin-base-not-set: "&cОшибка: &fУ клана {clan} не установлена база"
+admin-base-teleport: "&aВы телепортированы на базу клана {clan}"
+admin-usage-withdraw: "&cОшибка: &fИспользуйте /clan admin withdraw <клан> <сумма>"
+admin-withdraw: "&aВы сняли {amount} монет с баланса клана {clan}"
+admin-usage-deposit: "&cОшибка: &fИспользуйте /clan admin deposit <клан> <сумма>"
+admin-deposit: "&aВы положили {amount} монет на баланс клана {clan}"
+admin-invalid-amount: "&cОшибка: &fУкажите корректную сумму"
+admin-usage-add-custom-item: "&cОшибка: &fИспользуйте /clan admin addCustomItem <имя>"
+admin-take-item-in-hand: "&cОшибка: &fВозьмите предмет в руку"
+admin-custom-item-added: "&aВы успешно добавили кастомный предмет {name}! Теперь его можно получить через /clan admin getCustomItem {name}"
+admin-usage-remove-custom-item: "&cОшибка: &fИспользуйте /clan admin removeCustomItem <имя>"
+admin-custom-item-removed: "&aКастомный предмет {name} успешно удален"
+admin-item-not-found: "&cОшибка: &fПредмет {name} не найден"
+admin-custom-items-empty: "&fСписок кастомных предметов пуст"
+admin-custom-items-title: "&aСписок кастомных предметов ({count}):"
+admin-custom-item-list-entry: "&f- {name} ({item})"
+admin-usage-get-custom-item: "&cОшибка: &fИспользуйте /clan admin getCustomItem <имя>"
+admin-custom-item-received: "&aВы получили кастомный предмет {name}"
+admin-usage-add-points: "&cОшибка: &fИспользуйте /clan admin addPoints <клан> <очки>"
+admin-points-added: "&aВы добавили {points} очков для клана {clan} (всего: {total})"
+admin-invalid-points: "&cОшибка: &fУкажите корректное количество очков"
+
+acf-minecraft:
+  invalid_world: "Ошибка: Указанный мир не существует."
+  you_must_be_holding_item: "Ошибка: Вы должны держать предмет в ведущей руке."
+  player_is_vanished_confirm: "Предупреждение: <c2>{vanished}</c2> невидим. Не выдавайте его!\nДля подтверждения вашего действия добавьте <c2>:confirm</c2> в конец его имени.\nПример: <c2>{vanished}:confirm</c2>"
+  username_too_short: "Ошибка: Имя не должно быть короче 3 символов."
+  is_not_a_valid_name: "Ошибка: <c2>{name}</c2> не является допустимым именем."
+  multiple_players_match: "Ошибка: Несколько игроков подходят по запросу <c2>{search}</c2> <c3>({all})</c3>, пожалуйста, уточните."
+  no_player_found_server: "Не удалось найти подключенного к серверу игрока по запросу <c2>{search}</c2>."
+  no_player_found_offline: "Не удалось найти игрока по запросу <c2>{search}</c2>."
+  no_player_found: "Не удалось найти игрока по запросу <c2>{search}</c2>."
+  location_please_specify_world: "Ошибка: Пожалуйста, укажите мир. Пример: <c2>world:x,y,z</c2>."
+  location_please_specify_xyz: "Ошибка: Пожалуйста, укажите координаты x, y и z. Пример: <c2>world:x,y,z</c2>."
+  location_console_not_relative: "Ошибка: Нельзя использовать относительные координаты из консоли."
+acf-core:
+  permission_denied: "Извините, но у Вас недостаточно прав для выполнения данной команды."
+  permission_denied_parameter: "Извините, но у Вас недостаточно прав для выполнения данной команды."
+  error_generic_logged: "Произошла ошибка. Проблема была зарегистрирована. Извините за неудобства."
+  unknown_command: "Неизвестная команда, напишите <c2>/help</c2>"
+  invalid_syntax: "Использование: <c2>{command}</c2> <c3>{syntax}</c3>"
+  error_prefix: "Ошибка: {message}"
+  error_performing_command: "Извините, но при выполнении команды произошла ошибка."
+  info_message: "{message}"
+  please_specify_one_of: "Ошибка: Пожалуйста, укажите одно из разрешенных значений (<c2>{valid}</c2>)."
+  must_be_a_number: "Ошибка: {num} должно быть числом."
+  must_be_min_length: "Ошибка: Длина должна быть не менее {min} символов."
+  must_be_max_length: "Ошибка: Длина должна быть не более {max} символов."
+  please_specify_at_most: "Ошибка: Пожалуйста, укажите значение не более {max}."
+  please_specify_at_least: "Ошибка: Пожалуйста, укажите значение не менее {min}."
+  not_allowed_on_console: "Ошибка: Эту команду нельзя выполнить из консоли."
+  could_not_find_player: "Ошибка: Не удалось найти игрока: <c2>{search}</c2>"
+  no_command_matched_search: "Ни одна команда не соответствует запросу <c2>{search}</c2>."
+  help_page_information: "- Страница <c2>{page}</c2> из <c2>{totalpages}</c2> (всего результатов: <c3>{results}</c3>)."
+  help_no_results: "Ошибка: Больше нет результатов."
+  help_header: "<c3>=== </c3><c1>Помощь: </c1><c2>{commandprefix}{command}</c2><c3> ===</c3>"
+  help_format: "<c1>{command}</c1> <c2>{parameters}</c2> <c3>{separator} {description}</c3>"
+  help_detailed_header: "<c3>=== </c3><c1>Помощь: </c1><c2>{commandprefix}{command}</c2><c3> ===</c3>"
+  help_detailed_command_format: "<c1>{command}</c1> <c2>{parameters}</c2> <c3>{separator} {description}</c3>"
+  help_detailed_parameter_format: "<c2>{syntaxorname}</c2>: <c3>{description}</c3>"
+  help_search_header: "<c3>=== </c3><c1>Результаты поиска: </c1><c2>{commandprefix}{command} {search}</c2><c3> ===</c3>"

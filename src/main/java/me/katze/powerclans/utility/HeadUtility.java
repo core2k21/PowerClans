@@ -4,6 +4,7 @@ import com.destroystokyo.paper.profile.PlayerProfile;
 import de.tr7zw.changeme.nbtapi.NBTCompound;
 import de.tr7zw.changeme.nbtapi.NBTItem;
 import de.tr7zw.changeme.nbtapi.NBTListCompound;
+import me.katze.powerclans.PowerClans;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -42,13 +43,15 @@ public class HeadUtility {
             return head;
         }
 
+        String displayName = PowerClans.getInstance().getLanguageManager().getMessagesConfig()
+                .getString("player-head");
         if (playerName == null || playerName.trim().isEmpty() || playerName.equalsIgnoreCase("null")) {
-            meta.setDisplayName("Голова игрока");
+            meta.setDisplayName(StringUtility.getMessage(displayName.replace("{player}", "")));
             head.setItemMeta(meta);
             return head;
         }
 
-        meta.setDisplayName("Голова игрока " + playerName);
+        meta.setDisplayName(StringUtility.getMessage(displayName.replace("{player}", playerName)));
 
         Player onlinePlayer = Bukkit.getPlayerExact(playerName);
         if (onlinePlayer != null) {

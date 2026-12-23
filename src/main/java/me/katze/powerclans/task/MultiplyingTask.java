@@ -28,7 +28,7 @@ public class MultiplyingTask extends BukkitRunnable {
 
                     if (player != null) {
                         player.sendMessage(StringUtility.getMessage(
-                                PowerClans.getInstance().getConfig().getString("messages.multiplying-max-balance-error")
+                                PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("multiplying-max-balance-error")
                         ));
                     }
                     continue;
@@ -41,7 +41,7 @@ public class MultiplyingTask extends BukkitRunnable {
 
                     if (player != null) {
                         player.sendMessage(StringUtility.getMessage(
-                                PowerClans.getInstance().getConfig().getString("messages.multiplying-max-balance-error")
+                                PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("multiplying-max-balance-error")
                         ));
                     }
                 } else {
@@ -53,7 +53,7 @@ public class MultiplyingTask extends BukkitRunnable {
 
                     if (player != null) {
                         player.sendMessage(StringUtility.getMessage(
-                                PowerClans.getInstance().getConfig().getString("messages.multiplying-well")
+                                PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("multiplying-well")
                                         .replace("{count}", String.valueOf(nBalance - current_balance))
                         ));
                     }

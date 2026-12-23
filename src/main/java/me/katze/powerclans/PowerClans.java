@@ -15,6 +15,7 @@ import me.katze.powerclans.command.user.*;
 import me.katze.powerclans.listeners.*;
 import me.katze.powerclans.manager.DatabaseManager;
 import me.katze.powerclans.manager.InventoryManager;
+import me.katze.powerclans.manager.LanguageManager;
 import me.katze.powerclans.manager.LevelManager;
 import me.katze.powerclans.manager.LogManager;
 import me.katze.powerclans.packet.EntityEquipmentPacket;
@@ -26,12 +27,9 @@ import net.milkbowl.vault.economy.Economy;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -63,6 +61,7 @@ public final class PowerClans extends JavaPlugin {
   private LogManager logManager;
   private PaperCommandManager commandManager;
   private InventoryManager inventoryManager;
+  private LanguageManager languageManager;
   private Metrics metrics;
   private boolean packetEventsLoaded = false;
 
@@ -97,6 +96,9 @@ public final class PowerClans extends JavaPlugin {
 
     loadMetrics();
     loadConfig();
+    languageManager = new LanguageManager(this);
+    languageManager.reload();
+    setupConfig();
 
     loadCommands();
     loadListeners();
@@ -111,14 +113,12 @@ public final class PowerClans extends JavaPlugin {
 
     logManager = new LogManager();
 
-    inventoryManager = new InventoryManager();
+    inventoryManager = new InventoryManager(this);
     inventoryManager.loadConfig();
     inventoryManager.loadInventories();
 
     loadPlaceholderAPI();
     loadTasks();
-
-    setupConfig();
   }
 
   @Override
@@ -179,11 +179,15 @@ public final class PowerClans extends JavaPlugin {
     commandManager.registerCommand(new ClanSetGlow());
     commandManager.registerCommand(new ClanPrefixColor());
 
-    try {
-      commandManager.getLocales().loadYamlLanguageFile("command_lang.yml", Locale.ENGLISH);
-    } catch (IOException | InvalidConfigurationException e) {
-      e.printStackTrace();
-    }
+    loadCommandLocales();
+  }
+
+  public void loadCommandLocales() {
+    Locale locale = languageManager.getSelectedLanguage().equals("ru_ru")
+        ? new Locale("ru", "RU")
+        : Locale.US;
+    commandManager.getLocales().setDefaultLocale(locale);
+    commandManager.getLocales().loadLanguage(languageManager.getMessagesConfig(), locale);
   }
 
   public void loadListeners() {
@@ -199,23 +203,13 @@ public final class PowerClans extends JavaPlugin {
   public void loadConfig() {
     getConfig().options().copyDefaults(true);
     saveConfig();
-
-    File langFile = new File(getDataFolder(), "command_lang.yml");
-
-    if (!langFile.exists()) {
-      try {
-        saveResource("command_lang.yml", false);
-      } catch (Exception e) {
-        e.printStackTrace();
-      }
-    }
   }
 
   public void setupConfig() {
-    PLACEHOLDER_CLAN_NOT_FOUND = getConfig().getString("settings.placeholders.not-found", "&7Нету");
-    RANK_PLAYER_PREFIX = getConfig().getString("settings.ranks.player.prefix");
-    RANK_ZAM_PREFIX = getConfig().getString("settings.ranks.zam.prefix");
-    RANK_OWNER_PREFIX = getConfig().getString("settings.ranks.owner.prefix");
+    PLACEHOLDER_CLAN_NOT_FOUND = languageManager.getMessagesConfig().getString("placeholder-clan-not-found");
+    RANK_PLAYER_PREFIX = languageManager.getMessagesConfig().getString("rank-player-prefix");
+    RANK_ZAM_PREFIX = languageManager.getMessagesConfig().getString("rank-zam-prefix");
+    RANK_OWNER_PREFIX = languageManager.getMessagesConfig().getString("rank-owner-prefix");
     NAME_BAD_WORDS = getConfig().getStringList("settings.clan-name.bad-words");
     CHAT_BAD_WORDS = getConfig().getStringList("settings.clan-chat.bad-words");
     BLACK_LIST_BLOCKS = getConfig().getStringList("settings.levels.block-black-list");
@@ -223,10 +217,11 @@ public final class PowerClans extends JavaPlugin {
 
     BLACK_LIST_BLOCKS.forEach(item -> item.toUpperCase());
 
-    CHEST_BLOCKED_ITEM = getConfig().getString("settings.chest.block-item");
-    CHEST_TITLE = getConfig().getString("settings.chest.title");
+    CHEST_BLOCKED_ITEM = languageManager.getMessagesConfig().getString("chest.blocked-item");
+    CHEST_TITLE = languageManager.getMessagesConfig().getString("chest.title");
     CHEST_SIZE = getConfig().getInt("settings.chest.size");
 
+    BLOCKED_ITEMS.clear();
     for (String material : getConfig().getStringList("settings.chest.blocked-items")) {
       Material bukkitMaterial = Material.valueOf(material);
 
@@ -303,5 +298,9 @@ public final class PowerClans extends JavaPlugin {
 
   public InventoryManager getInventoryManager() {
     return inventoryManager;
+  }
+
+  public LanguageManager getLanguageManager() {
+    return languageManager;
   }
 }

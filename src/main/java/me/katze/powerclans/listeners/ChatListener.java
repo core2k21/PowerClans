@@ -12,7 +12,7 @@ public class ChatListener implements Listener {
     @EventHandler
     public void onChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
-        String symbol = PowerClans.getInstance().getConfig().getString("settings.chat.symbol");
+        String symbol = PowerClans.getInstance().getConfig().getString("settings.clan-chat.symbol");
 
         if (symbol == null || symbol.isEmpty()) {
             return;

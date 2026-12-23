@@ -3,114 +3,102 @@
 # ----------
 
 #
-# НАСТРОЙКИ
+# SETTINGS
 #
 settings:
-  # Цена создания клана
+  # Plugin language (ru_ru, en_us)
+  language: ru_ru
+  # Clan creation cost
   clan-cost: 100
-  # Раз в сколько секунд нужно сохранять данные в базу данных (не делайте слишком маленькие значения!)
+  # How often to save data to the database, in seconds (avoid setting this too low)
   save-data-delay: 300
-  # Миры в которых - Уровень клана не будет прокачиваться и защита от пвп не будет работать
+  # Worlds where clans cannot level up and PvP protection is disabled
   disabled-worlds:
     - spawn
-  # Глобальные сообщения о создании и удалении клана
+  # Global announcements for clan creation and deletion
   broadcast:
     create: true
     delete: true
-  # Настройка команды /clan base
+  # /clan base command settings
   base:
-    # Задержка в секундах
+    # Teleport delay, in seconds
     cooldown: 5
-  # Стандартные значения при создании клана
+  # Default values when creating a clan
   default:
     pvp: false
-  # Настройка имени клана
+  # Clan name settings
   clan-name:
     min: 4
     max: 16
-    # Разрешить русские/украинские символы в названиях кланов
+    # Allow Russian/Ukrainian characters in clan names
     allow-cyrillic: false
     bad-words:
       - "Admins"
       - "Fuck"
-  # Настройка команды /clan setglow
+  # /clan setglow command settings
   setglow:
-    # Если true, цвет брони меняется всему клану, а не конкретному игроку
+    # If true, armor color changes for the whole clan instead of one player
     clan: true
-  # Настройка кланового чата
+  # Clan chat settings
   clan-chat:
     enabled: true
-    # Разрешает писать в клановый чат используя символ. Если пусто - отключено.
+    # Character used to send messages to clan chat; leave empty to disable
     symbol: ""
     cooldown: 3
     bad-words:
       - "Fuck"
   bank:
-    # Максимальный и минимальный размер транзации по пополнении и снятии денег
+    # Minimum and maximum amounts for deposits and withdrawals
     min-action: 10
     max-action: 1000
 
-    # Система умножения количества денег в банке клана.
-    # Настроить можно levels.yml -> levels.level-x.multiplying-percent
+    # Clan bank balance multiplier.
+    # Configure it in levels.yml -> levels.level-x.multiplying-percent
     multiplying:
       enabled: true
       delay-seconds: 3600
   chest:
-    title: "Клановый сундук"
     size: 54
-    # Данная строка устанавливает название заблокированого слота
-    block-item: "§x§F§7§2§E§5§F❌ Слот заблокирован"
-    # Предмет который будет на месте заблокированого слота
+    # Item displayed in locked slots
     block-item-type: "BARRIER"
-    # Список заблокированных предметов, которые нельзя положить в chest
+    # Items that cannot be placed in the chest
     blocked-items:
       - "BARRIER"
-  # !!! Список всех уровней находится в levels.yml
+  # !!! All level settings are in levels.yml
   levels:
-    # Количество очков которые дает за какое-то действие
-    # Если вы хотите чтобы за что-то не давали уровень - установите 0
+    # Points awarded for each action
+    # Set a value to 0 to prevent that action from granting points
     add-kill: 4
     add-mob-kill: 1
     add-block-break: 1
     add-block-place: 1
 
-    # Как часто могут отображатся уведомления о повышении уровня в секундах. (Установите -1 или 0, чтобы отключить)
+    # How often to show level-up notifications, in seconds (set to -1 or 0 to disable)
     notify-cooldown: -1
 
-    # Позволяет убрать повышение уровня за счет ломания или ставляния этих блоков
+    # Blocks that do not grant points when broken or placed
     block-black-list:
-      - "PLAYER_HEAD" # сферы
+      - "PLAYER_HEAD" # Player heads
 
-    # Защита от накрутки уровня убивая одного и того самого игрока
-    # Если был убит игрок и в течение protection-kill.cooldown его убьют ещё раз - убийство не засчитается
+    # Prevents farming points by repeatedly killing the same player
+    # If a player is killed again within protection-kill.cooldown, the kill will not count
     protection-kill:
       enabled: false
       cooldown: 60
-  # Плаесхолдеры плагина
-  placeholders:
-    # Если клан не будет найден, будет возвращего данное значение
-    not-found: "&7Нету"
-    # Плаесхолдер %powerclans_clan_chat_name_colored%
-    clan-chat-name:
-      found: "&r {name}"
-      not-found: "&r"
-  # База-данных
+  # Database settings
   database:
     # MySQL / SQLite
     type: SQLite
-    # Можно указать порт используя "0.0.0.0:3001"
+    # Specify a port using "0.0.0.0:3001"
     address: 0.0.0.0
-    # имя базы данных
+    # Database name
     database: "my_database"
     user: "root"
     password: "123qwerty"
-  # Ранги кланов
+  # Clan ranks
   ranks:
-    player:
-      prefix: "§x§8§6§8§D§9§1Учасник"
     zam:
-      prefix: "§x§5§A§8§3§F§FЗаместитель"
-      # Что может делать заместитель?
+      # What can the deputy do?
       permissions:
         invite: true
         kick: true
@@ -120,173 +108,3 @@ settings:
         setbase: true
         delbase: true
         withdraw: true
-    owner:
-      prefix: "§x§A§7§C§2§6§FСоздатель"
-
-#
-# СООБЩЕНИЯ
-#
-messages:
-  # Разные сообщения
-  not-clan: "&cВы не состоите ни в одном клане."
-  not-leader: "&cВы не являетесь создателем клана."
-  not-have-zam-perm: "&cЗаместитель не может делать это!"
-  max-members: "&cВ клане не может быть больше {max} учасников."
-  already-clan: "&cВы уже состоите в клане."
-  clan-absent: "&cКлан {clan} не сущёствует."
-  clan-exists: "&cКлан {clan} уже существует."
-  player-not-found: "&cИгрок {player} не найден."
-  player-myself: "&cВы не можете использовать это на себе."
-  not-enough-money: "&cДля данного действия вам нужно {money} коинов."
-  you-owner: "&cВы не можете сделать это, так как вы создатель клана."
-  name-not-valid: "&cИмя клана не допустимое."
-
-  # /clan help
-  help:
-    - "§x§0§0§A§4§F§BPowerClans:"
-    - "§x§0§0§A§4§F§B/clan help &7- &fПоказывает список команд"
-    - "§x§0§0§A§4§F§B/clan menu &7- &fОткрыть меню клана"
-    - "§x§0§0§A§4§F§B/clan accept {клан} &7- &fПринять запрос в клан"
-    - "§x§0§0§A§4§F§B/clan chat {сообщение} &7- &fНаписать в клановый чат"
-    - "§x§0§0§A§4§F§B/clan create {имя} &7- &fСоздать клан"
-    - "§x§0§0§A§4§F§B/clan delete &7- &fУдалить клан"
-    - "§x§0§0§A§4§F§B/clan info {клан} &7- &fИнформация о клане"
-    - "§x§0§0§A§4§F§B/clan invite {игрок} &7- &fПригласить игрока в клан"
-    - "§x§0§0§A§4§F§B/clan kick {игрок} &7- &fКикнуть игрока"
-    - "§x§0§0§A§4§F§B/clan leave &7- &fПокинуть клан"
-    - "§x§0§0§A§4§F§B/clan member {игрок} &7- &fПосмотреть информацию о игроке"
-    - "§x§0§0§A§4§F§B/clan pvp &7- &fИзменить режим PvP в клане"
-    - "§x§0§0§A§4§F§B/clan top &7- &fТоп кланов"
-    - "§x§0§0§A§4§F§B/clan removeZam &7- &fУбрать заместителя клана"
-    - "§x§0§0§A§4§F§B/clan setZam {игрок} &7- &fУстановить заместителя клана"
-    - "§x§0§0§A§4§F§B/clan base &7- &fТелепортироваться на базу клана"
-    - "§x§0§0§A§4§F§B/clan delbase &7- &fУдалить базу клана"
-    - "§x§0§0§A§4§F§B/clan setbase &7- &fУстановить базу клана"
-    - "§x§0§0§A§4§F§B/clan setglow {цвет} &7- &fУстановить цвет брони тиммейтов"
-
-  # /clan create
-  create-well: "&aВы успешно создали клан {clan}."
-  create-name-length: "&fИмя клана не может быть больше §x§0§0§A§4§F§B{max}, &fили меньше §x§0§0§A§4§F§B{min}."
-  create-name-bad-words: "&cВ названии клана запрещено использовать: {word}"
-  create-broadcast:
-    - "&r"
-    - "§x§0§0§A§4§F§BPowerClans: &fИгрок §x§0§0§A§4§F§B{player} &fсоздал клан §x§0§0§A§4§F§B{clan}."
-    - "&r"
-
-  # /clan leave
-  leave-well: "&aВы успешно покинули клан {clan}."
-
-  # /clan chest
-  chest-well: "&aВы успешно открыли клановый сундук."
-  chest-already: "&cКлановый сундук не может открыть более 1 игрока одновременно! У меня не хватило времени пофиксить это &_&"
-
-  # /clan delete
-  delete-well: "&aВы успешно удалили клан {clan}."
-  delete-usage: "&fЧтобы удалить клан напишите: §x§0§0§A§4§F§B/clan delete accept"
-  delete-broadcast:
-    - "&r"
-    - "§x§0§0§A§4§F§BPowerClans: &fИгрок §x§0§0§A§4§F§B{player} &fудалил клан §x§0§0§A§4§F§B{clan}."
-    - "&r"
-
-  # /clan invite
-  invite-well: "&fВы успешно вступили в клан: §x§0§0§A§4§F§B{clan}"
-  invite-already: "&cИгрок уже состоит в клане!"
-  invite-pending: "&cВы уже отправили запрос игроку {player}."
-  invite-send: "&fВы отправили запрос на вступления §x§0§0§A§4§F§B{player} &fв ваш клан."
-  invite-notify: "&fВам был отправлен запрос на вступления в клан §x§0§0§A§4§F§B{clan}. &fНапишите §x§0§0§A§4§F§B/clan accept [клан], &fчтобы принять запрос."
-  invite-not-found: "&cВас не ещё приглашали в клан {clan}."
-  invite-accepted: "&fИгрок §x§0§0§A§4§F§B{player} &fпринял запрос и вступил в ваш клан!"
-
-  # /clan kick
-  kick-notify: "&cВас выгнали из клана {clan}."
-  kick-well: "&aВы успешно выгнали игрока {player} из клана."
-  kick-not-member: "&cИгрок {player} не состоит в вашем клане."
-
-  # /clan pvp
-  pvp-true: "&fВы &aвключили &fPvP в клане."
-  pvp-false: "&fВы &cвыключили &fPvP в клане."
-
-  # /clan chat
-  chat-style: "§x§0§0§A§4§F§BКлан-чат: {rank} §f{player} §x§0§0§A§4§F§B⇨ &f{message}"
-  chat-bad-words: "&cВ чате клана запрещено использовать: {word}"
-  chat-disabled: "&cКлановый чат отключен."
-  chat-cooldown: "&fПожалуйста, подождите §x§0§0§A§4§F§B{time} &fсекунд, чтобы писать в клановый чат."
-
-  # /clan base
-  base-not-found: "&cБаза клана не найдена."
-  base-teleport: "&aВы успешно телепортировались на базу клана."
-  base-cooldown: "&fПодождите &a{time} &fсекунд для телепортации"
-
-  # /clan setbase
-  setbase-well: "&aВы успешно установили базу клана!"
-  setbase-found: "&cУ вас уже есть клановая база, удалите ее перед созданием новой."
-
-  # /clan balance
-  balance: "&fБаланс банки клана: §x§0§0§A§4§F§B{money} &fкоинов. Процент умножения в час §x§0§0§A§4§F§B{percent}%"
-
-  # /clan deposit
-  deposit: "&fВы успешно положили §x§0§0§A§4§F§B{money} &fкоинов в банку клана."
-
-  # /clan setZam | /clan removeZam
-  zam-arg: "&cУкажите ник игрока!"
-  zam-set: "&aВы успешно установили {player} как заместителя клана!"
-  zam-remove: "&aВы успешно убрали заместителя клана!"
-
-  # /clan withdraw
-  bank-not-enough-money: "&cВ банке клана не достаточно коинов для данного действия."
-  bank-max-min-action: "&fВы не можете перевести или получить больше §x§0§0§A§4§F§B{max} &fили меньше §x§0§0§A§4§F§B{min}."
-  bank-max-balance: "&fВы не можете положить больше §x§0§0§A§4§F§{max} &fкоинов в клановую банку. Чтобы увеличить лимит повысьте уровень."
-  withdraw: "&fВы успешно сняли §x§0§0§A§4§F§B{money} &fкоинов с банки клана."
-
-  # /clan info
-  # Также доступно: {breaks_blocks} {placed_blocks} {mob_kills} {chest_slots} {balance_multiplying}
-  info:
-    - "&r"
-    - "§x§0§0§A§4§F§BPowerClans: &fИнформация о клане §x§0§0§A§4§F§B{clan}"
-    - "&fСоздатель: §x§0§0§A§4§F§B{owner}"
-    - "&fУровень: §x§D§5§F§2§7§A{level}/25"
-    - "&fПвп: §x§0§0§A§4§F§B{pvp}"
-    - "&fУбийств/Смертей: &a{kills}&f/&c{deaths}"
-    - "&fБаланс: §x§0§0§A§4§F§B{balance}/{max_balance}"
-    - "&fВсего учасников: §x§0§0§A§4§F§B{member_count}/{max_member_count}"
-    - "&fУчасники: §x§0§0§A§4§F§B{members}"
-    - "&r"
-
-  # /clan member
-  # Также доступно: {breaks_blocks} {placed_blocks} {mob_kills}
-  member:
-    - "&r"
-    - "§x§0§0§A§4§F§BPowerClans: &fИнформация о игроке §x§0§0§A§4§F§B{player}"
-    - "&fКлан: §x§0§0§A§4§F§B{clan}"
-    - "&fУбийств: &a{kills}"
-    - "&fСмертей: &c{deaths}"
-    - "&r"
-
-  # Команда /clan top level работает только если menus.yml -> menus.use-menus = false
-  # /clan top level
-  top-level:
-    - "&r"
-    - "§x§0§0§A§4§F§BPowerClans: &fТоп кланов по уровню"
-    - "{format}"
-    - "&r"
-  top-level-format: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§B{clan_name} &f| §x§D§5§F§2§7§A{clan_owner} &f| §x§D§5§F§2§7§A{clan_level} lvl &f| &a{clan_kills}🗡 &f| &c{clan_deaths}☠"
-  top-level-not-found: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§BНе найден &f| §x§D§5§F§2§7§Anull &f| §x§D§5§F§2§7§A1 lvl &f| &a0🗡 &f| &c0☠"
-
-  level-up: "&fУровень клана повышен до §x§D§5§F§2§7§A{level}&f, поздравляем! Теперь у вас открыты новые уникальные возможности."
-
-  multiplying-max-balance-error: "&cУровень клана слишком высокий, баланс не был увеличен."
-  multiplying-well: "&aБаланс клана был увеличен на {count}$"
-
-  set-leader-arg: "&cУкажите ник нового лидера"
-  set-leader-set: "&fНовый лидер клана теперь: &b{player}"
-  set-leader-in-clan: "&cИгрок уже состоит в клане"
-
-  delbase-well: "&aУспешно удалена точка базы клана!"
-
-  # /clan glow
-  glow-reset: "&fВы успешно убрали подсветку!"
-  glow-set: "&fВы успешно установили цвет брони на: &r{color}"
-
-  # Сообщения из меню /clan prefixColor
-  prefix-color-unavailable: '&cЦвет префикса клана не доступен.'
-  prefix-color-set: '&fЦвет префикса клана изменен на &r{color}'

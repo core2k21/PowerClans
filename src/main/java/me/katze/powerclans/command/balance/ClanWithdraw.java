@@ -16,7 +16,7 @@ public class ClanWithdraw extends BaseCommand {
         Player player = (Player) sender;
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-clan")));
             return;
         }
 
@@ -26,7 +26,7 @@ public class ClanWithdraw extends BaseCommand {
 
         if (count > PowerClans.getInstance().getConfig().getInt("settings.bank.max-action") ||
                 count < PowerClans.getInstance().getConfig().getInt("settings.bank.min-action")) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.bank-max-min-action")
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("bank-max-min-action")
                     .replace("{max}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.bank.max-action")))
                     .replace("{min}", String.valueOf(PowerClans.getInstance().getConfig().getInt("settings.bank.min-action")))));
             return;
@@ -36,21 +36,21 @@ public class ClanWithdraw extends BaseCommand {
         boolean isZam = PowerClans.getInstance().getDatabase().getClanZam(clanName).equals(player.getName());
 
         if (!isOwner && !isZam) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-leader")));
             return;
         }
 
         if (isZam && !PowerClans.getInstance().getConfig().getBoolean("settings.ranks.zam.permissions.withdraw")) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-have-zam-perm")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-have-zam-perm")));
             return;
         }
 
         if (balance < count) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.bank-not-enough-money")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("bank-not-enough-money")));
         } else {
             PowerClans.getInstance().getDatabase().withdrawClan(clanName, count);
             PowerClans.getInstance().getEconomy().depositPlayer(player, count);
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.withdraw").replace("{money}", String.valueOf(count))));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("withdraw").replace("{money}", String.valueOf(count))));
 
             PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " вывел " + count + " из клана " + clanName);
         }

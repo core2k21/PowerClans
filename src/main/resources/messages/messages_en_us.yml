@@ -1,0 +1,258 @@
+#
+# MESSAGES
+#
+# General messages
+not-clan: "&cYou are not in a clan."
+not-leader: "&cYou are not the clan leader."
+not-have-zam-perm: "&cThe deputy cannot do that!"
+max-members: "&cA clan cannot have more than {max} members."
+already-clan: "&cYou are already in a clan."
+clan-absent: "&cClan {clan} does not exist."
+clan-exists: "&cClan {clan} already exists."
+player-not-found: "&cPlayer {player} was not found."
+player-myself: "&cYou cannot use this on yourself."
+not-enough-money: "&cYou need {money} coins to do this."
+you-owner: "&cYou cannot do this because you are the clan leader."
+name-not-valid: "&cThe clan name is invalid."
+
+# /clan help
+help:
+  - "§x§0§0§A§4§F§BPowerClans:"
+  - "§x§0§0§A§4§F§B/clan help &7- &fShow the list of commands"
+  - "§x§0§0§A§4§F§B/clan menu &7- &fOpen the clan menu"
+  - "§x§0§0§A§4§F§B/clan accept {clan} &7- &fAccept a clan invitation"
+  - "§x§0§0§A§4§F§B/clan chat {message} &7- &fSend a message in clan chat"
+  - "§x§0§0§A§4§F§B/clan create {name} &7- &fCreate a clan"
+  - "§x§0§0§A§4§F§B/clan delete &7- &fDelete your clan"
+  - "§x§0§0§A§4§F§B/clan info {clan} &7- &fView clan information"
+  - "§x§0§0§A§4§F§B/clan invite {player} &7- &fInvite a player to your clan"
+  - "§x§0§0§A§4§F§B/clan kick {player} &7- &fKick a player"
+  - "§x§0§0§A§4§F§B/clan leave &7- &fLeave your clan"
+  - "§x§0§0§A§4§F§B/clan member {player} &7- &fView player information"
+  - "§x§0§0§A§4§F§B/clan pvp &7- &fChange clan PvP mode"
+  - "§x§0§0§A§4§F§B/clan top &7- &fTop clans"
+  - "§x§0§0§A§4§F§B/clan removeZam &7- &fRemove the clan deputy"
+  - "§x§0§0§A§4§F§B/clan setZam {player} &7- &fSet the clan deputy"
+  - "§x§0§0§A§4§F§B/clan base &7- &fTeleport to the clan base"
+  - "§x§0§0§A§4§F§B/clan delbase &7- &fDelete the clan base"
+  - "§x§0§0§A§4§F§B/clan setbase &7- &fSet the clan base"
+  - "§x§0§0§A§4§F§B/clan setglow {color} &7- &fSet your teammates' armor color"
+
+# /clan create
+create-well: "&aYou successfully created clan {clan}."
+create-name-length: "&fThe clan name cannot be longer than §x§0§0§A§4§F§B{max}, &for shorter than §x§0§0§A§4§F§B{min}."
+create-name-bad-words: "&cThe following word is not allowed in clan names: {word}"
+create-broadcast:
+  - "&r"
+  - "§x§0§0§A§4§F§BPowerClans: &fPlayer §x§0§0§A§4§F§B{player} &fcreated clan §x§0§0§A§4§F§B{clan}."
+  - "&r"
+
+# /clan leave
+leave-well: "&aYou successfully left clan {clan}."
+
+# /clan chest
+chest-well: "&aYou successfully opened the clan chest."
+chest-already: "&cOnly one player can open the clan chest at a time! I ran out of time to fix this &_&"
+
+# /clan delete
+delete-well: "&aYou successfully deleted clan {clan}."
+delete-usage: "&fTo delete your clan, type: §x§0§0§A§4§F§B/clan delete accept"
+delete-broadcast:
+  - "&r"
+  - "§x§0§0§A§4§F§BPowerClans: &fPlayer §x§0§0§A§4§F§B{player} &fdeleted clan §x§0§0§A§4§F§B{clan}."
+  - "&r"
+
+# /clan invite
+invite-well: "&fYou successfully joined clan: §x§0§0§A§4§F§B{clan}"
+invite-already: "&cThe player is already in a clan!"
+invite-pending: "&cYou have already sent an invitation to {player}."
+invite-send: "&fYou sent an invitation to §x§0§0§A§4§F§B{player} &fto join your clan."
+invite-notify: "&fYou have been invited to clan §x§0§0§A§4§F§B{clan}. &fType §x§0§0§A§4§F§B/clan accept [clan] &fto accept the invitation."
+invite-not-found: "&cYou have not been invited to clan {clan}."
+invite-accepted: "&fPlayer §x§0§0§A§4§F§B{player} &faccepted the invitation and joined your clan!"
+
+# /clan kick
+kick-notify: "&cYou were kicked from clan {clan}."
+kick-well: "&aYou successfully kicked player {player} from the clan."
+kick-not-member: "&cPlayer {player} is not in your clan."
+
+# /clan pvp
+pvp-true: "&fYou &aenabled &fPvP in your clan."
+pvp-false: "&fYou &cdisabled &fPvP in your clan."
+
+# /clan chat
+chat-style: "§x§0§0§A§4§F§BClan chat: {rank} §f{player} §x§0§0§A§4§F§B⇨ &f{message}"
+chat-bad-words: "&cThe following word is not allowed in clan chat: {word}"
+chat-disabled: "&cClan chat is disabled."
+chat-cooldown: "&fPlease wait §x§0§0§A§4§F§B{time} &fseconds before sending another clan chat message."
+
+# /clan base
+base-not-found: "&cThe clan base was not found."
+base-teleport: "&aYou successfully teleported to the clan base."
+base-cooldown: "&fWait &a{time} &fseconds before teleporting."
+
+# /clan setbase
+setbase-well: "&aYou successfully set the clan base!"
+setbase-found: "&cYour clan already has a base. Delete it before setting a new one."
+
+# /clan balance
+balance: "&fClan bank balance: §x§0§0§A§4§F§B{money} &fcoins. Hourly interest rate: §x§0§0§A§4§F§B{percent}%"
+
+# /clan deposit
+deposit: "&fYou successfully deposited §x§0§0§A§4§F§B{money} &fcoins into the clan bank."
+
+# /clan setZam | /clan removeZam
+zam-arg: "&cSpecify a player's name!"
+zam-set: "&aYou successfully appointed {player} as the clan deputy!"
+zam-remove: "&aYou successfully removed the clan deputy!"
+
+# /clan withdraw
+bank-not-enough-money: "&cThere is not enough money in the clan bank for this action."
+bank-max-min-action: "&fYou cannot transfer or receive more than §x§0§0§A§4§F§B{max} &for less than §x§0§0§A§4§F§B{min}."
+bank-max-balance: "&fYou cannot deposit more than §x§0§0§A§4§F§{max} &fcoins into the clan bank. Level up to increase the limit."
+withdraw: "&fYou successfully withdrew §x§0§0§A§4§F§B{money} &fcoins from the clan bank."
+
+# /clan info
+# Also available: {breaks_blocks} {placed_blocks} {mob_kills} {chest_slots} {balance_multiplying}
+info:
+  - "&r"
+  - "§x§0§0§A§4§F§BPowerClans: &fInformation about clan §x§0§0§A§4§F§B{clan}"
+  - "&fLeader: §x§0§0§A§4§F§B{owner}"
+  - "&fLevel: §x§D§5§F§2§7§A{level}/25"
+  - "&fPvP: §x§0§0§A§4§F§B{pvp}"
+  - "&fKills/Deaths: &a{kills}&f/&c{deaths}"
+  - "&fBalance: §x§0§0§A§4§F§B{balance}/{max_balance}"
+  - "&fMembers: §x§0§0§A§4§F§B{member_count}/{max_member_count}"
+  - "&fMembers: §x§0§0§A§4§F§B{members}"
+  - "&r"
+
+# /clan member
+# Also available: {breaks_blocks} {placed_blocks} {mob_kills}
+member:
+  - "&r"
+  - "§x§0§0§A§4§F§BPowerClans: &fInformation about player §x§0§0§A§4§F§B{player}"
+  - "&fClan: §x§0§0§A§4§F§B{clan}"
+  - "&fKills: &a{kills}"
+  - "&fDeaths: &c{deaths}"
+  - "&r"
+
+# The /clan top level command only works when menus.yml -> menus.use-menus = false
+# /clan top level
+top-level:
+  - "&r"
+  - "§x§0§0§A§4§F§BPowerClans: &fTop clans by level"
+  - "{format}"
+  - "&r"
+top-level-format: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§B{clan_name} &f| §x§D§5§F§2§7§A{clan_owner} &f| §x§D§5§F§2§7§A{clan_level} lvl &f| &a{clan_kills}🗡 &f| &c{clan_deaths}☠"
+top-level-not-found: "§x§0§0§A§4§F§B{clan_top}. §x§0§0§A§4§F§BNot found &f| §x§D§5§F§2§7§Anull &f| §x§D§5§F§2§7§A1 lvl &f| &a0🗡 &f| &c0☠"
+
+level-up: "&fYour clan has reached level §x§D§5§F§2§7§A{level}&f. Congratulations! You have unlocked new unique features."
+
+multiplying-max-balance-error: "&cThe clan level is too high; the balance was not increased."
+multiplying-well: "&aThe clan balance was increased by {count}$"
+
+set-leader-arg: "&cSpecify the name of the new leader."
+set-leader-set: "&fThe new clan leader is now: &b{player}"
+set-leader-in-clan: "&cThe player is already in the clan."
+
+delbase-well: "&aThe clan base location was successfully deleted!"
+
+# /clan glow
+glow-reset: "&fYou successfully removed the glow!"
+glow-set: "&fYou successfully set the armor color to: &r{color}"
+
+# Messages from the /clan prefixColor menu
+prefix-color-unavailable: '&cThat clan prefix color is not available.'
+prefix-color-set: '&fThe clan prefix color was changed to &r{color}'
+
+placeholder-clan-not-found: "&7None"
+placeholder-clan-chat-name-found: "&r {name}"
+placeholder-clan-chat-name-not-found: "&r"
+rank-player-prefix: "§x§8§6§8§D§9§1Member"
+rank-zam-prefix: "§x§5§A§8§3§F§FDeputy"
+rank-owner-prefix: "§x§A§7§C§2§6§FLeader"
+chest:
+  title: "Clan Chest"
+  blocked-item: "§x§F§7§2§E§5§F❌ Slot Locked"
+player-head: "&fPlayer Head {player}"
+glow-color-options:
+  - "&5Purple"
+  - "&cRed"
+  - "&bLight Blue"
+  - "&7Gray"
+  - "&dPink"
+  - "&aGreen"
+  - "&8Black"
+  - "&eYellow"
+
+admin-reload-success: "&aConfiguration reloaded successfully. All settings have been updated."
+admin-usage-chest: "&cError: &fUsage: /clan admin chest <clan>"
+admin-players-only: "&cError: &fThis command is only available to players."
+admin-chest-open: "&aYou opened clan {clan}'s chest."
+admin-clan-not-found: "&cError: &fClan {clan} was not found."
+admin-usage-delete: "&cError: &fUsage: /clan admin delete <clan>"
+admin-delete-success: "&aClan {clan} was successfully deleted. All clan data has been cleared."
+admin-usage-balance: "&cError: &fUsage: /clan admin balance <clan>"
+admin-balance: "&aClan {clan} balance: {balance} coins."
+admin-usage-base: "&cError: &fUsage: /clan admin base <clan>"
+admin-base-not-set: "&cError: &fClan {clan} does not have a base set."
+admin-base-teleport: "&aYou teleported to clan {clan}'s base."
+admin-usage-withdraw: "&cError: &fUsage: /clan admin withdraw <clan> <amount>"
+admin-withdraw: "&aYou withdrew {amount} coins from clan {clan}'s balance."
+admin-usage-deposit: "&cError: &fUsage: /clan admin deposit <clan> <amount>"
+admin-deposit: "&aYou deposited {amount} coins into clan {clan}'s balance."
+admin-invalid-amount: "&cError: &fEnter a valid amount."
+admin-usage-add-custom-item: "&cError: &fUsage: /clan admin addCustomItem <name>"
+admin-take-item-in-hand: "&cError: &fHold an item in your main hand."
+admin-custom-item-added: "&aCustom item {name} was added successfully! Use /clan admin getCustomItem {name} to retrieve it."
+admin-usage-remove-custom-item: "&cError: &fUsage: /clan admin removeCustomItem <name>"
+admin-custom-item-removed: "&aCustom item {name} was successfully removed."
+admin-item-not-found: "&cError: &fItem {name} was not found."
+admin-custom-items-empty: "&fThe custom item list is empty."
+admin-custom-items-title: "&aCustom items ({count}):"
+admin-custom-item-list-entry: "&f- {name} ({item})"
+admin-usage-get-custom-item: "&cError: &fUsage: /clan admin getCustomItem <name>"
+admin-custom-item-received: "&aYou received custom item {name}."
+admin-usage-add-points: "&cError: &fUsage: /clan admin addPoints <clan> <points>"
+admin-points-added: "&aAdded {points} points to clan {clan} (total: {total})."
+admin-invalid-points: "&cError: &fEnter a valid number of points."
+
+acf-minecraft:
+  invalid_world: "Error: The specified world does not exist."
+  you_must_be_holding_item: "Error: You must be holding an item in your main hand."
+  player_is_vanished_confirm: "Warning: <c2>{vanished}</c2> is vanished. Do not give them items!\nTo confirm this action, add <c2>:confirm</c2> to the end of their name.\nExample: <c2>{vanished}:confirm</c2>"
+  username_too_short: "Error: The name must be at least 3 characters long."
+  is_not_a_valid_name: "Error: <c2>{name}</c2> is not a valid name."
+  multiple_players_match: "Error: Multiple players match <c2>{search}</c2> <c3>({all})</c3>; please be more specific."
+  no_player_found_server: "Could not find an online player matching <c2>{search}</c2>."
+  no_player_found_offline: "Could not find a player matching <c2>{search}</c2>."
+  no_player_found: "Could not find a player matching <c2>{search}</c2>."
+  location_please_specify_world: "Error: Please specify a world. Example: <c2>world:x,y,z</c2>."
+  location_please_specify_xyz: "Error: Please specify the x, y, and z coordinates. Example: <c2>world:x,y,z</c2>."
+  location_console_not_relative: "Error: Relative coordinates cannot be used from the console."
+acf-core:
+  permission_denied: "Sorry, you do not have permission to use this command."
+  permission_denied_parameter: "Sorry, you do not have permission to use this command."
+  error_generic_logged: "An error occurred and was logged. Sorry for the inconvenience."
+  unknown_command: "Unknown command. Type <c2>/help</c2>."
+  invalid_syntax: "Usage: <c2>{command}</c2> <c3>{syntax}</c3>"
+  error_prefix: "Error: {message}"
+  error_performing_command: "Sorry, an error occurred while executing this command."
+  info_message: "{message}"
+  please_specify_one_of: "Error: Please specify one of the allowed values (<c2>{valid}</c2>)."
+  must_be_a_number: "Error: {num} must be a number."
+  must_be_min_length: "Error: Must be at least {min} characters long."
+  must_be_max_length: "Error: Must be no more than {max} characters long."
+  please_specify_at_most: "Error: Please specify a value no greater than {max}."
+  please_specify_at_least: "Error: Please specify a value no less than {min}."
+  not_allowed_on_console: "Error: This command cannot be run from the console."
+  could_not_find_player: "Error: Could not find player: <c2>{search}</c2>"
+  no_command_matched_search: "No command matches <c2>{search}</c2>."
+  help_page_information: "- Page <c2>{page}</c2> of <c2>{totalpages}</c2> (total results: <c3>{results}</c3>)."
+  help_no_results: "Error: There are no more results."
+  help_header: "<c3>=== </c3><c1>Help: </c1><c2>{commandprefix}{command}</c2><c3> ===</c3>"
+  help_format: "<c1>{command}</c1> <c2>{parameters}</c2> <c3>{separator} {description}</c3>"
+  help_detailed_header: "<c3>=== </c3><c1>Help: </c1><c2>{commandprefix}{command}</c2><c3> ===</c3>"
+  help_detailed_command_format: "<c1>{command}</c1> <c2>{parameters}</c2> <c3>{separator} {description}</c3>"
+  help_detailed_parameter_format: "<c2>{syntaxorname}</c2>: <c3>{description}</c3>"
+  help_search_header: "<c3>=== </c3><c1>Search results: </c1><c2>{commandprefix}{command} {search}</c2><c3> ===</c3>"

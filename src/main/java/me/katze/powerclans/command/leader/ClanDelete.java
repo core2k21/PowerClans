@@ -22,17 +22,17 @@ public class ClanDelete extends BaseCommand {
 
         String clanName = plugin.getDatabase().getForceUserClan(player.getName());
         if (clanName == null) {
-            player.sendMessage(StringUtility.getMessage(plugin.getConfig().getString("messages.not-clan")));
+            player.sendMessage(StringUtility.getMessage(plugin.getLanguageManager().getMessagesConfig().getString("not-clan")));
             return;
         }
 
         if (!plugin.getDatabase().isClanOwner(player.getName())) {
-            player.sendMessage(StringUtility.getMessage(plugin.getConfig().getString("messages.not-leader")));
+            player.sendMessage(StringUtility.getMessage(plugin.getLanguageManager().getMessagesConfig().getString("not-leader")));
             return;
         }
 
         if (!"accept".equalsIgnoreCase(arg)) {
-            player.sendMessage(StringUtility.getMessage(plugin.getConfig().getString("messages.delete-usage")));
+            player.sendMessage(StringUtility.getMessage(plugin.getLanguageManager().getMessagesConfig().getString("delete-usage")));
             return;
         }
 
@@ -47,12 +47,12 @@ public class ClanDelete extends BaseCommand {
 
         plugin.getDatabase().deleteClan(clanName);
         player.sendMessage(StringUtility.getMessage(
-                plugin.getConfig().getString("messages.delete-well").replace("{clan}", clanName)));
+                plugin.getLanguageManager().getMessagesConfig().getString("delete-well").replace("{clan}", clanName)));
 
         plugin.getLogManager().addLog("Игрок " + player.getName() + " удалил клан " + clanName);
 
         if (plugin.getConfig().getBoolean("settings.broadcast.delete")) {
-            for (String line : plugin.getConfig().getStringList("messages.delete-broadcast")) {
+            for (String line : plugin.getLanguageManager().getMessagesConfig().getStringList("delete-broadcast")) {
                 Bukkit.getServer().broadcastMessage(
                         StringUtility.getMessage(line).replace("{player}", player.getName()).replace("{clan}", clanName));
             }

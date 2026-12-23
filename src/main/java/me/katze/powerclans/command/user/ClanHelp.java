@@ -16,7 +16,7 @@ public class ClanHelp extends BaseCommand {
     @Subcommand("help")
     @CommandPermission("powerclans.help")
     public void onHelp(CommandSender sender) {
-        for (String string : PowerClans.getInstance().getConfig().getStringList("messages.help")) {
+        for (String string : PowerClans.getInstance().getLanguageManager().getMessagesConfig().getStringList("help")) {
             String replacedString = StringUtility.getMessage(string);
             sender.sendMessage(replacedString);
         }

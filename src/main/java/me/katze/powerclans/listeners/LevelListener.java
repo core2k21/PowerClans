@@ -149,7 +149,7 @@ public class LevelListener implements Listener {
         if (after_level > before_level) {
             if (shouldNotifyLevelUp(clanName, after_level)) {
                 Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
-                    String message = StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.level-up"))
+                    String message = StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("level-up"))
                             .replace("{level}", String.valueOf(after_level));
 
                     List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);
@@ -197,7 +197,7 @@ public class LevelListener implements Listener {
         if (after_level > before_level) {
             if (shouldNotifyLevelUp(clanName, after_level)) {
                 Bukkit.getScheduler().runTask(PowerClans.getInstance(), () -> {
-                    String message = StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.level-up"))
+                    String message = StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("level-up"))
                             .replace("{level}", String.valueOf(after_level));
 
                     List<String> clanMembers = PowerClans.getInstance().getDatabase().getClanMembers(clanName);

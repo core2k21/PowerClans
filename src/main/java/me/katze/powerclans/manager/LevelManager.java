@@ -131,7 +131,8 @@ public class LevelManager {
         int availableSlots = getChestSlotsForLevel(getClanLevel(clanName));
         ItemStack barrier = new ItemStack(Material.valueOf(plugin.getConfig().getString("settings.chest.block-item-type", "BARRIER")));
         ItemMeta meta = barrier.getItemMeta();
-        meta.setDisplayName(StringUtility.getMessage(plugin.getConfig().getString("settings.chest.block-item")));
+        meta.setDisplayName(StringUtility.getMessage(plugin.getLanguageManager().getMessagesConfig()
+                .getString("chest.blocked-item")));
         barrier.setItemMeta(meta);
         
         // Блокируем все слоты после доступного количества

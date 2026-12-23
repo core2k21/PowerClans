@@ -1,0 +1,243 @@
+#
+# MENUS
+#
+# To disable an item, set its slot to -1
+prefix:
+  title: "Prefix Color"
+  size: 36
+  items:
+    fill:
+      type: LIME_STAINED_GLASS_PANE
+      slots:
+        - "0-0"
+    close:
+      title: "&cClose"
+      slot: 31
+      # To use a player head, use "head:ej4u27tfRFjbf2gjg14hg2hj14j"
+      type: BARRIER
+      lore:
+        - "&r"
+        - "&7Click to close the menu"
+        - "&r"
+    color:
+      slots:
+        - "10-16"
+        - "19-25"
+      available:
+        title: "&fColor: &r{color} &8(&aAvailable&8)"
+        lore:
+          - "&r"
+          - "&7Click to select"
+          - "&r"
+      unavailable:
+        title: "&fColor: &r{color} &8(&cUnavailable&8)"
+        lore:
+          - "&r"
+          - "&fRequires level &c{level}"
+          - "&r"
+glow:
+  title: "Armor Color"
+  size: 54
+  items:
+    fill:
+      type: LIME_STAINED_GLASS_PANE
+      slots:
+        - "0-0"
+    close:
+      title: "&cClose"
+      slot: 53
+      type: BARRIER
+      lore:
+        - "&r"
+        - "&7Click to close the menu"
+        - "&r"
+    reset:
+      title: "&cRemove Armor Color"
+      slot: 40
+      type: chainmail_chestplate
+      lore:
+        - "&r"
+        - "&7Click to remove your armor color"
+        - "&r"
+    color:
+      title: "&fColor: &r{color}"
+      slots:
+        - "11-15"
+        - "21-23"
+      lore:
+        - "&r"
+        - "&7Click to select"
+        - "&r"
+members:
+  title: "Member List"
+  size: 54
+  items:
+    arrow-left:
+      title: "&ePrevious"
+      slot: 48
+      type: ARROW
+      lore:
+        - ""
+    arrow-right:
+      title: "&eNext"
+      slot: 50
+      type: ARROW
+      lore:
+        - ""
+    back:
+      title: "&cBack"
+      slot: 53
+      type: BARRIER
+      lore:
+        - "&r"
+        - "&7Click to go back"
+        - "&r"
+    fill:
+      type: LIME_STAINED_GLASS_PANE
+      # Multiple ranges can be specified; use 0-0 to disable
+      slots:
+        - "0-0"
+    player:
+      title: "&e{player_name}"
+      slots:
+        - "0-45"
+      # If the type is player_head, the head is automatically replaced with the clan leader's head
+      type: player_head
+      # Also available: {breaks_blocks} {placed_blocks} {mob_kills}
+      lore:
+        - "&r"
+        - "&fRank: {rank}"
+        - "&fKills: &a{kills}"
+        - "&fDeaths: &c{death}"
+        - "&r"
+main:
+  title: "Clan Menu"
+  size: 27
+  items:
+    close:
+      title: "&cClose Menu"
+      slot: 26
+      type: BARRIER
+      lore:
+        - "&r"
+        - "&7Click to close the menu"
+        - "&r"
+    fill:
+      type: LIME_STAINED_GLASS_PANE
+      # Multiple ranges can be specified; use 0-0 to disable
+      slots:
+        - "0-0"
+    you-clan:
+      title: "&eYour Clan"
+      slot: 14
+      type: golden_chestplate
+      lore:
+        - "&r"
+        - "&7Click to open your clan"
+        - "&r"
+    clan-top:
+      title: "&eTop Clans"
+      slot: 12
+      type: DIAMOND
+      lore:
+        - "&r"
+        - "&7Click to view the top clans"
+        - "&r"
+you-clan:
+  title: "Your Clan"
+  size: 27
+  items:
+    fill:
+      type: LIME_STAINED_GLASS_PANE
+      # Multiple ranges can be specified; use 0-0 to disable
+      slots:
+        - "0-0"
+    info:
+      title: "&eClan {clan_name}"
+      slot: 13
+      type: diamond_chestplate
+      lore:
+        - "&r"
+        - "&fLeader: &e{clan_owner}"
+        - "&fMembers: &e{clan_members}"
+        - "&fKills: &a{clan_kills}🗡"
+        - "&fDeaths: &c{clan_deaths}☠"
+        - "&fLevel: &d{clan_level}☠"
+        - "&fBalance: &a{clan_balance}&7/&a{clan_balance_max}$"
+        - "&r"
+    chest:
+      title: "&eClan Chest"
+      slot: 15
+      type: chest
+      lore:
+        - "&r"
+        - "&7Click to open the clan chest"
+        - "&r"
+    members:
+      title: "&eClan Members"
+      slot: 11
+      type: bell
+      lore:
+        - "&r"
+        - "&7Click to open the clan member list"
+        - "&r"
+    back:
+      title: "&cGo Back"
+      slot: 26
+      type: BARRIER
+      lore:
+        - "&r"
+        - "&7Click to go back"
+        - "&r"
+clan-top:
+  title: "Top Clans"
+  size: 54
+  sort-type-labels:
+    kills: "kills"
+    levels: "levels"
+  items:
+    fill:
+      type: LIME_STAINED_GLASS_PANE
+      # Multiple ranges can be specified; use 0-0 to disable
+      slots:
+        - "0-0"
+    arrow-left:
+      title: "&ePrevious"
+      slot: 48
+      type: ARROW
+      lore:
+        - ""
+    arrow-right:
+      title: "&eNext"
+      slot: 50
+      type: ARROW
+      lore:
+        - ""
+    change-type:
+      title: "&eChange Sort Type"
+      slot: 49
+      type: firework_star
+      lore:
+        - "&r"
+        - "&fClick to show top by &e{type}"
+        - "&r"
+    item:
+      title: "&7#{clan_top} &e{clan_name}"
+      type: player_head
+      slots:
+        - "0-45"
+      lore:
+        - "&r"
+        - "&fKills: &a{clan_kills}🗡"
+        - "&fDeaths: &c{clan_deaths}☠"
+        - "&fLevel: &d{clan_level}☠"
+        - "&fLeader: &e{clan_owner}"
+        - "&r"
+    back:
+      title: "&cGo Back"
+      slot: 53
+      type: BARRIER
+      lore:
+        - "&r"
+        - "&7Click to go back"
+        - "&r"

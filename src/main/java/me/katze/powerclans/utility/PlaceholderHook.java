@@ -3,14 +3,9 @@ package me.katze.powerclans.utility;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import me.katze.powerclans.PowerClans;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.configuration.file.FileConfiguration;
-
 import java.util.List;
-import java.util.logging.Logger;
 
 public class PlaceholderHook extends PlaceholderExpansion {
-    private FileConfiguration config = PowerClans.getInstance().getConfig();
-    private static final Logger LOGGER = Logger.getLogger("PowerClans");
     private final PowerClans plugin;
 
     public PlaceholderHook(PowerClans plugin) {
@@ -45,10 +40,12 @@ public class PlaceholderHook extends PlaceholderExpansion {
 
         if (params.equalsIgnoreCase("clan_chat_name_colored")) {
             if (clanName == null) {
-                return StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("settings.placeholders.clan-chat-name.not-found"));
+                return StringUtility.getMessage(PowerClans.getInstance().getLanguageManager()
+                        .getMessagesConfig().getString("placeholder-clan-chat-name-not-found"));
             } else {
                 return StringUtility.getMessage(
-                        PowerClans.getInstance().getConfig().getString("settings.placeholders.clan-chat-name.found")
+                        PowerClans.getInstance().getLanguageManager().getMessagesConfig()
+                                .getString("placeholder-clan-chat-name-found")
                                 .replace("{name}", PowerClans.getInstance().getDatabase().getClanFormattedColorPrefix(clanName)
                                         + clanName)
                 );

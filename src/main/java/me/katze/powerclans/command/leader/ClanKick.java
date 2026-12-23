@@ -22,7 +22,7 @@ public class ClanKick extends BaseCommand {
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-clan")));
             return;
         }
 
@@ -30,25 +30,25 @@ public class ClanKick extends BaseCommand {
 
         if ((!PowerClans.getInstance().getDatabase().isClanOwner(player.getName()))
                 && !PowerClans.getInstance().getDatabase().getClanZam(clanName).equals(player.getName())) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-leader")));
             return;
         }
 
         if (PowerClans.getInstance().getDatabase().getClanZam(clanName).equals(player.getName())
                 && !PowerClans.getInstance().getConfig().getBoolean("settings.ranks.zam.permissions.kick")) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-have-zam-perm")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-have-zam-perm")));
             return;
         }
 
         if (player.getName().equalsIgnoreCase(member)) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.player-myself")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("player-myself")));
             return;
         }
 
         String userClan = PowerClans.getInstance().getDatabaseManager().getForceUserClan(member);
 
         if (userClan == null) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.kick-not-member").replace("{player}", member)));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("kick-not-member").replace("{player}", member)));
             return;
         }
 
@@ -58,14 +58,14 @@ public class ClanKick extends BaseCommand {
             Player bukkitMember = Bukkit.getPlayer(member);
 
             if (bukkitMember != null) {
-                bukkitMember.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.kick-notify").replace("{clan}", clanName)));
+                bukkitMember.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("kick-notify").replace("{clan}", clanName)));
             }
 
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.kick-well").replace("{player}", member)));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("kick-well").replace("{player}", member)));
 
             PowerClans.getInstance().getLogManager().addLog("Игрок " + player.getName() + " кикнул игрока " + member + " из клана " + clanName);
         } else {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.kick-not-member").replace("{player}", member)));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("kick-not-member").replace("{player}", member)));
         }
     }
 }

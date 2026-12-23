@@ -24,8 +24,8 @@ import java.util.stream.Collectors;
 public class PrefixInventory extends AbstractInventory {
     public PrefixInventory() {
         super(
-                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("menus.prefix.title")),
-                PowerClans.getInstance().getInventoryManager().getConfig().getInt("menus.prefix.size"),
+                StringUtility.getMessage(PowerClans.getInstance().getInventoryManager().getConfig().getString("prefix.title")),
+                PowerClans.getInstance().getInventoryManager().getConfig().getInt("prefix.size"),
                 InventoryType.CHEST
         );
     }
@@ -36,7 +36,7 @@ public class PrefixInventory extends AbstractInventory {
         FileConfiguration menusConfig = plugin.getInventoryManager().getConfig();
         String userClan = plugin.getDatabase().getForceUserClan(player.getName());
 
-        List<String> slotsList = menusConfig.getStringList("menus.prefix.items.color.slots");
+        List<String> slotsList = menusConfig.getStringList("prefix.items.color.slots");
         List<Integer> parsedSlots = new ArrayList<>();
         for (String slotStr : slotsList) {
             slotStr = slotStr.replace(" ", "");
@@ -79,8 +79,8 @@ public class PrefixInventory extends AbstractInventory {
             ItemMeta colorItemMeta = colorItemStack.getItemMeta();
             colorItemMeta.addItemFlags(ItemFlag.values());
 
-            String titlePath = isAvailable ? "menus.prefix.items.color.available.title" : "menus.prefix.items.color.unavailable.title";
-            String lorePath = isAvailable ? "menus.prefix.items.color.available.lore" : "menus.prefix.items.color.unavailable.lore";
+            String titlePath = isAvailable ? "prefix.items.color.available.title" : "prefix.items.color.unavailable.title";
+            String lorePath = isAvailable ? "prefix.items.color.available.lore" : "prefix.items.color.unavailable.lore";
 
             String title = menusConfig.getString(titlePath)
                     .replace("{color}", StringUtility.getHexCodeByName(color) + color);
@@ -102,19 +102,19 @@ public class PrefixInventory extends AbstractInventory {
             slotIndex++;
         }
 
-        ItemStack closeItemStack = new ItemStack(Material.valueOf(menusConfig.getString("menus.prefix.items.close.type").toUpperCase()));
+        ItemStack closeItemStack = new ItemStack(Material.valueOf(menusConfig.getString("prefix.items.close.type").toUpperCase()));
         ItemMeta closeItemMeta = closeItemStack.getItemMeta();
-        closeItemMeta.setDisplayName(StringUtility.getMessage(menusConfig.getString("menus.prefix.items.close.title")));
-        closeItemMeta.setLore(menusConfig.getStringList("menus.prefix.items.close.lore")
+        closeItemMeta.setDisplayName(StringUtility.getMessage(menusConfig.getString("prefix.items.close.title")));
+        closeItemMeta.setLore(menusConfig.getStringList("prefix.items.close.lore")
                 .stream().map(StringUtility::getMessage).collect(Collectors.toList()));
         closeItemStack.setItemMeta(closeItemMeta);
 
-        int closeSlot = menusConfig.getInt("menus.prefix.items.close.slot");
+        int closeSlot = menusConfig.getInt("prefix.items.close.slot");
         if (closeSlot != -1) inventory.setItem(closeSlot, closeItemStack);
 
         // fill
-        if (menusConfig.getString("menus.prefix.items.fill.type") != null) {
-            String fillType = menusConfig.getString("menus.prefix.items.fill.type").toUpperCase();
+        if (menusConfig.getString("prefix.items.fill.type") != null) {
+            String fillType = menusConfig.getString("prefix.items.fill.type").toUpperCase();
             ItemStack fillItemStack = fillType.toLowerCase().startsWith("head:")
                     ? HeadUtility.getCustomSkull(fillType.substring(5))
                     : new ItemStack(Material.valueOf(fillType.toUpperCase()));
@@ -122,7 +122,7 @@ public class PrefixInventory extends AbstractInventory {
             fillItemMeta.setDisplayName("");
             fillItemStack.setItemMeta(fillItemMeta);
 
-            for (String string : menusConfig.getStringList("menus.prefix.items.fill.slots")) {
+            for (String string : menusConfig.getStringList("prefix.items.fill.slots")) {
                 String[] parts = string.split("-");
                 int num1 = Integer.parseInt(parts[0]);
                 int num2 = Integer.parseInt(parts[1]);
@@ -152,7 +152,7 @@ public class PrefixInventory extends AbstractInventory {
         int slot = event.getSlot();
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 1f, 1f);
 
-        int closeSlot = menusConfig.getInt("menus.prefix.items.close.slot");
+        int closeSlot = menusConfig.getInt("prefix.items.close.slot");
         if (slot == closeSlot) {
             player.closeInventory();
             return;
@@ -164,7 +164,7 @@ public class PrefixInventory extends AbstractInventory {
 
         String userClan = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
         if (userClan == null || userClan.isEmpty()) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-clan")));
             return;
         }
 
@@ -172,12 +172,12 @@ public class PrefixInventory extends AbstractInventory {
         int requiredLevel = PowerClans.getInstance().getLevelManager().getAllColorToRequiredLevel()
                 .getOrDefault(color.toUpperCase(), Integer.MAX_VALUE);
         if (clanLevel < requiredLevel) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.prefix-color-unavailable")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("prefix-color-unavailable")));
             return;
         }
 
         PowerClans.getInstance().getDatabase().setClanColorPrefix(userClan, color);
-        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.prefix-color-set")
+        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("prefix-color-set")
                 .replace("{color}", StringUtility.getHexCodeByName(color) + color)));
         new PrefixInventory().open(player);
     }

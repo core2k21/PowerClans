@@ -21,17 +21,17 @@ public class ClanSetZam extends BaseCommand {
         Player player = (Player) sender;
 
         if ((!PowerClans.getInstance().getDatabase().isClanOwner(player.getName()))) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-leader")));
             return;
         }
 
         if (zam == null) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.zam-arg")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("zam-arg")));
             return;
         }
 
         if (zam.equals(player.getName())) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.player-myself")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("player-myself")));
             return;
         }
 
@@ -39,7 +39,7 @@ public class ClanSetZam extends BaseCommand {
 
         PowerClans.getInstance().getDatabase().setClanZam(clanName, zam);
 
-        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.zam-set")
+        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("zam-set")
                 .replace("{player}", zam)));
 
     }

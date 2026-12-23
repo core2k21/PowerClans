@@ -26,12 +26,12 @@ public class ClanInfo extends BaseCommand {
         }
 
         if (clanName == null) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-clan")));
             return;
         }
 
         if (!PowerClans.getInstance().getDatabase().clanExists(clanName))  {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.clan-absent"))
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("clan-absent"))
                     .replace("{clan}", clanName));
             return;
         }

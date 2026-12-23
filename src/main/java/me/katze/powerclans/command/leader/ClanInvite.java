@@ -30,7 +30,7 @@ public class ClanInvite extends BaseCommand {
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-clan")));
             return;
         }
 
@@ -39,40 +39,40 @@ public class ClanInvite extends BaseCommand {
         if ((!PowerClans.getInstance().getDatabase().isClanOwner(player.getName()))
                 && !PowerClans.getInstance().getDatabase().getClanZam(clanName).equals(player.getName())) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-leader")));
             return;
         }
 
         if (PowerClans.getInstance().getDatabase().getClanZam(clanName).equals(player.getName())
                 && !PowerClans.getInstance().getConfig().getBoolean("settings.ranks.zam.permissions.invite")) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-have-zam-perm")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-have-zam-perm")));
             return;
         }
 
         Player invitedPlayer = Bukkit.getPlayer(inviteName);
 
         if (invitedPlayer == null) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig()
-                    .getString("messages.player-not-found").replace("{player}", inviteName)));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager()
+                    .getMessagesConfig().getString("player-not-found").replace("{player}", inviteName)));
             return;
         }
 
         if (player.getName().equals(inviteName)) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.player-myself")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("player-myself")));
             return;
         }
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(inviteName) != null) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig()
-                    .getString("messages.invite-already").replace("{clan}", clanName)));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager()
+                    .getMessagesConfig().getString("invite-already").replace("{clan}", clanName)));
             return;
         }
 
         if (inviteMap.containsKey(inviteName) && inviteMap.containsValue(clanName)) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig()
-                    .getString("messages.invite-pending").replace("{player}", inviteName)));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager()
+                    .getMessagesConfig().getString("invite-pending").replace("{player}", inviteName)));
             return;
         }
 
@@ -80,17 +80,17 @@ public class ClanInvite extends BaseCommand {
                 .getLevelManager().getMaxMembers(
                         PowerClans.getInstance().getLevelManager().getClanLevel(clanName))) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.max-members")
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("max-members")
                             .replace("{count}", String.valueOf(PowerClans.getInstance().getLevelManager().getMaxMembers(
                                     PowerClans.getInstance().getLevelManager().getClanLevel(clanName))))));
             return;
         }
 
         inviteMap.put(inviteName, clanName);
-        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.invite-send")
+        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("invite-send")
                 .replace("{player}", inviteName)));
         invitedPlayer.sendMessage(StringUtility.getMessage(
-                PowerClans.getInstance().getConfig().getString("messages.invite-notify").replace("{clan}", clanName)));
+                PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("invite-notify").replace("{clan}", clanName)));
 
         PowerClans.getInstance().getLogManager().addLog(
                 "Игрок " + player.getName() + " отправил приглашение игроку " + inviteName + " в клан " + clanName);

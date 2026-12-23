@@ -21,7 +21,7 @@ public class ClanPvP extends BaseCommand {
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-clan")));
             return;
         }
 
@@ -30,27 +30,27 @@ public class ClanPvP extends BaseCommand {
         if ((!PowerClans.getInstance().getDatabase().isClanOwner(player.getName()))
                 && !PowerClans.getInstance().getDatabase().getClanZam(clanName).equals(player.getName())) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-leader")));
             return;
         }
 
         if (PowerClans.getInstance().getDatabase().getClanZam(clanName).equals(player.getName())
                 && !PowerClans.getInstance().getConfig().getBoolean("settings.ranks.zam.permissions.pvp-change")) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-have-zam-perm")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-have-zam-perm")));
             return;
         }
 
         if (PowerClans.getInstance().getDatabase().getPvp(clanName)) {
             PowerClans.getInstance().getDatabase().setPvp(clanName, false);
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.pvp-false")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("pvp-false")));
 
             PowerClans.getInstance().getLogManager()
                     .addLog("Игрок " + player.getName() + " выключил PvP в клане " + clanName);
         } else {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.pvp-true")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("pvp-true")));
             PowerClans.getInstance().getDatabase().setPvp(clanName, true);
 
             PowerClans.getInstance().getLogManager()

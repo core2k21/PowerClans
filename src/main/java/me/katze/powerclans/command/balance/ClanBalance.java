@@ -16,14 +16,14 @@ public class ClanBalance extends BaseCommand {
         Player player = (Player) sender;
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-clan")));
             return;
         }
 
         String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
         long balance = PowerClans.getInstance().getDatabase().getClanBalance(clanName);
 
-        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.balance"))
+        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("balance"))
                 .replace("{money}", String.valueOf(balance))
                 .replace("{percent}", String.valueOf(PowerClans.getInstance().getLevelManager().getMultiplying(PowerClans.getInstance().getLevelManager().getClanLevel(clanName)))));
     }

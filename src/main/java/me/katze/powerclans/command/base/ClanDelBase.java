@@ -21,7 +21,7 @@ public class ClanDelBase extends BaseCommand {
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-clan")));
             return;
         }
 
@@ -32,24 +32,24 @@ public class ClanDelBase extends BaseCommand {
 
         if (!isOwner && !isZam) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-leader")));
             return;
         }
 
         if (isZam && !PowerClans.getInstance().getConfig().getBoolean("settings.ranks.zam.permissions.delbase")) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-have-zam-perm")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-have-zam-perm")));
             return;
         }
 
         if (PowerClans.getInstance().getDatabase().getClanBase(clanName) == null) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.base-not-found")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("base-not-found")));
             return;
         }
 
         PowerClans.getInstance().getDatabase().delClanBase(clanName);
         player.sendMessage(
-                StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.delbase-well")));
+                StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("delbase-well")));
 
         PowerClans.getInstance().getLogManager()
                 .addLog("Игрок " + player.getName() + " удалил базу для клана " + clanName);

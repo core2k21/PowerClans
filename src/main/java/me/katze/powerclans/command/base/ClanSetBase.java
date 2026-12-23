@@ -20,7 +20,7 @@ public class ClanSetBase extends BaseCommand {
 
         if (PowerClans.getInstance().getDatabase().getForceUserClan(player.getName()) == null) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-clan")));
             return;
         }
 
@@ -31,19 +31,19 @@ public class ClanSetBase extends BaseCommand {
 
         if (!isOwner && !isZam) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-leader")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-leader")));
             return;
         }
 
         if (isZam && !PowerClans.getInstance().getConfig().getBoolean("settings.ranks.zam.permissions.setbase")) {
             player.sendMessage(
-                    StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-have-zam-perm")));
+                    StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-have-zam-perm")));
             return;
         }
 
         if (PowerClans.getInstance().getDatabase().getClanBase(clanName) != null) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.setbase-found",
-                    "&cУ вас уже есть клановая база, удалите ее перед созданием новой.")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager()
+                    .getMessagesConfig().getString("setbase-found")));
             return;
         }
 
@@ -52,7 +52,7 @@ public class ClanSetBase extends BaseCommand {
 
         PowerClans.getInstance().getDatabase().setClanBase(clanName, location);
         player.sendMessage(
-                StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.setbase-well")));
+                StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("setbase-well")));
 
         PowerClans.getInstance().getLogManager()
                 .addLog("Игрок " + player.getName() + " установил базу для клана " + clanName);

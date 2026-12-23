@@ -30,24 +30,24 @@ public class ClanBase extends BaseCommand {
 
         if (timePassed < cooldownSeconds * 1000L) {
             long remaining = (cooldownSeconds * 1000L - timePassed) / 1000L;
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.base-cooldown")
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("base-cooldown")
                     .replace("{time}", String.valueOf(remaining))));
             return;
         }
 
         String clanName = PowerClans.getInstance().getDatabase().getForceUserClan(player.getName());
         if (clanName == null) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.not-clan")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("not-clan")));
             return;
         }
 
         if (PowerClans.getInstance().getDatabase().getClanBase(clanName) == null) {
-            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.base-not-found")));
+            player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("base-not-found")));
             return;
         }
 
         cooldownMap.put(uuid, currentTime);
         player.teleport(PowerClans.getInstance().getDatabase().getClanBase(clanName));
-        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getConfig().getString("messages.base-teleport")));
+        player.sendMessage(StringUtility.getMessage(PowerClans.getInstance().getLanguageManager().getMessagesConfig().getString("base-teleport")));
     }
 }
