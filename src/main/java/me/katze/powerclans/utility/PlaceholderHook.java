@@ -14,7 +14,7 @@ public class PlaceholderHook extends PlaceholderExpansion {
 
     @Override
     public String getAuthor() {
-        return "katze225";
+        return "core2k21";
     }
 
     @Override

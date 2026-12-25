@@ -26,7 +26,7 @@ Clan plugin for Minecraft servers (Paper / Spigot / Purpur 1.16.5–26.3, Java 8
 3. Start the server and edit `plugins/PowerClans/config.yml` if needed
 
 ## Wiki
-Commands, placeholders, database and API are in the [wiki](https://github.com/katze225/PowerClans/wiki).
+Commands, placeholders, database and API are in the [wiki](https://github.com/core2k21/PowerClans/wiki).
 
 ## Contact & License
 - Telegram: [@core2k21](https://t.me/core2k21)

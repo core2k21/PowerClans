@@ -2,7 +2,7 @@ name: PowerClans
 version: '${project.version}'
 main: me.katze.powerclans.PowerClans
 api-version: '1.16'
-authors: [katze225 (tg @core2k21)]
+authors: [core2k21 (tg @core2k21)]
 depend: [Vault]
 softdepend:
   - PlaceholderAPI
