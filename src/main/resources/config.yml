@@ -87,7 +87,7 @@ settings:
       cooldown: 60
   # Database settings
   database:
-    # MySQL / SQLite
+    # SQLite / MySQL / MariaDB / PostgreSQL / H2
     type: SQLite
     # Specify a port using "0.0.0.0:3001"
     address: 0.0.0.0

@@ -1,6 +1,8 @@
 package me.katze.powerclans.manager;
 
 import me.katze.powerclans.PowerClans;
+import me.katze.powerclans.database.Database;
+import me.katze.powerclans.database.SchemaMigrator;
 import me.katze.powerclans.holder.ClanHolder;
 import me.katze.powerclans.holder.PlayerHolder;
 import me.katze.powerclans.utility.StringUtility;
@@ -8,90 +10,80 @@ import me.katze.powerclans.utility.InventoryUtility;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.*;
-import java.util.concurrent.Executors;
-
 import java.sql.*;
 
 import java.util.logging.Logger;
 
 public class DatabaseManager {
     private static final Logger LOGGER = Logger.getLogger("PowerClans");
-    private Connection connection;
-    private boolean mysql;
+    private Database database;
 
     private Map<String, ClanHolder> clanList = new HashMap<>();
     private Map<String, PlayerHolder> playerList = new HashMap<>();
     private Map<String, Inventory> chestInventories = new HashMap<>();
     private Map<String, ItemStack> customItems = new HashMap<>();
 
-    public void connect() {
-        FileConfiguration config = PowerClans.getInstance().getConfig();
-        String type = config.getString("settings.database.type", "SQLite");
+    public synchronized void connect() {
+        if (database == null) {
+            database = new Database(PowerClans.getInstance());
+        }
+        database.connect();
+    }
 
+    public synchronized void disconnect() {
+        if (database != null) {
+            database.close();
+            LOGGER.info("Database connection closed.");
+        }
+    }
+
+    private synchronized boolean ensureConnection() {
+        if (database != null && database.isConnected()) {
+            return true;
+        }
+        LOGGER.warning("Database connection lost, reconnecting...");
         try {
-            mysql = type.equalsIgnoreCase("MySQL");
-            if (!mysql && !type.equalsIgnoreCase("SQLite")) {
-                throw new IllegalArgumentException("Unknown database type: " + type);
-            }
-
-            if (!mysql) {
-                Class.forName("org.sqlite.JDBC");
-                String path = "jdbc:sqlite:plugins/PowerClans/database.db";
-                this.connection = DriverManager.getConnection(path);
-            } else {
-                loadMysqlDriver();
-
-                String address = config.getString("settings.database.address", "localhost");
-                String database = config.getString("settings.database.database", "my_database");
-                String user = config.getString("settings.database.user", "root");
-                String password = config.getString("settings.database.password", "");
-
-                String[] hostParts = address.split(":");
-                String host = hostParts[0];
-                String port = hostParts.length > 1 ? hostParts[1] : "3306";
-
-                String url = "jdbc:mysql://" + host + ":" + port + "/" + database + "?useSSL=false&allowPublicKeyRetrieval=true&autoReconnect=true";
-                this.connection = DriverManager.getConnection(url, user, password);
-            }
-
-            LOGGER.info("Database connection successful!");
+            connect();
+            createSchemaInternal();
+            return true;
         } catch (Exception e) {
-            throw new RuntimeException("Database connection failed: " + e.getMessage(), e);
+            LOGGER.severe("Could not reconnect to database: " + e.getMessage());
+            return false;
         }
     }
 
-    private void loadMysqlDriver() throws ClassNotFoundException {
+    public synchronized void load() {
+        if (!ensureConnection()) {
+            throw new RuntimeException("Database connection is not available");
+        }
         try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-        } catch (ClassNotFoundException e) {
-            Class.forName("com.mysql.jdbc.Driver");
-        }
-    }
-
-    public void disconnect() {
-        if (connection != null) {
-            try {
-                connection.setNetworkTimeout(Executors.newSingleThreadExecutor(), 5000);
-                connection.close();
-                LOGGER.info("Database connection closed.");
-            } catch (SQLException e) {
-                LOGGER.severe(e.getMessage());
+            loadInternal();
+        } catch (SQLException e) {
+            if (isSchemaError(e)) {
+                LOGGER.warning("Database schema is incomplete, recreating tables and retrying load...");
+                try {
+                    createSchemaInternal();
+                    loadInternal();
+                    return;
+                } catch (SQLException retryError) {
+                    throw new RuntimeException("Error loading database: " + retryError.getMessage(), retryError);
+                }
             }
+            throw new RuntimeException("Error loading database: " + e.getMessage(), e);
         }
     }
 
-    public void load() {
+    private void loadInternal() throws SQLException {
         clanList.clear();
         playerList.clear();
         customItems.clear();
 
-        try {
+        try (Connection connection = database.getConnection()) {
             String sql = "SELECT * FROM clans;";
             try (PreparedStatement ps = connection.prepareStatement(sql);
                  ResultSet rs = ps.executeQuery()) {
@@ -157,83 +149,272 @@ public class DatabaseManager {
                 }
             }
             LOGGER.info("Successfully loaded custom items data");
-
-        } catch (SQLException e) {
-            throw new RuntimeException("Error: " + e.getMessage(), e);
         }
     }
 
+    public static class DataSnapshot {
+        private final Map<String, ClanHolder> clans;
+        private final Map<String, PlayerHolder> players;
+        private final Map<String, ItemStack> items;
+
+        DataSnapshot(Map<String, ClanHolder> clans, Map<String, PlayerHolder> players, Map<String, ItemStack> items) {
+            this.clans = clans;
+            this.players = players;
+            this.items = items;
+        }
+    }
+
+    public DataSnapshot snapshot() {
+        Map<String, ClanHolder> clans = new HashMap<>();
+        for (Map.Entry<String, ClanHolder> entry : clanList.entrySet()) {
+            ClanHolder h = entry.getValue();
+            clans.put(entry.getKey(), new ClanHolder(h.getOwner(), h.getZam(), h.getBase(), h.getChest(),
+                    h.getKills(), h.getDeaths(), h.isPvp(), h.getBalance(), h.getAdditionalPoints(), h.getPrefixColor()));
+        }
+        Map<String, PlayerHolder> players = new HashMap<>();
+        for (Map.Entry<String, PlayerHolder> entry : playerList.entrySet()) {
+            PlayerHolder h = entry.getValue();
+            players.put(entry.getKey(), new PlayerHolder(h.getClan(), h.getKills(), h.getDeaths(),
+                    h.getMobKills(), h.getBlockBreaks(), h.getBlockPlaced(), h.getGlowColor()));
+        }
+        return new DataSnapshot(clans, players, new HashMap<>(customItems));
+    }
+
     public void save() {
+        save(snapshot());
+    }
+
+    public synchronized void save(DataSnapshot snapshot) {
+        if (snapshot == null) {
+            return;
+        }
+        if (!ensureConnection()) {
+            LOGGER.severe("Could not save data: database connection is not available");
+            return;
+        }
         try {
-            Statement stmt = connection.createStatement();
-            stmt.executeUpdate("DELETE FROM players;");
-            stmt.executeUpdate("DELETE FROM clans;");
-            stmt.executeUpdate("DELETE FROM items;");
-
-            for (Map.Entry<String, ClanHolder> entry : clanList.entrySet()) {
-                String sql = "REPLACE INTO clans (name, owner, zam, base, chest, kills, deaths, pvp, balance, additional_points, prefix_color) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
-                try (PreparedStatement ps = connection.prepareStatement(sql)) {
-                    ClanHolder h = entry.getValue();
-                    ps.setString(1, entry.getKey());
-                    ps.setString(2, h.getOwner());
-                    ps.setString(3, h.getZam());
-                    ps.setString(4, h.getBase());
-                    ps.setString(5, h.getChest());
-                    ps.setInt(6, h.getKills());
-                    ps.setInt(7, h.getDeaths());
-                    ps.setBoolean(8, h.isPvp());
-                    ps.setLong(9, h.getBalance());
-                    ps.setLong(10, h.getAdditionalPoints());
-                    ps.setString(11, h.getPrefixColor());
-
-                    ps.executeUpdate();
-                }
-            }
-
-            Map<String, Integer> clanIds = new HashMap<>();
-            ResultSet rs = stmt.executeQuery("SELECT id, name FROM clans;");
-            while (rs.next()) {
-                clanIds.put(rs.getString("name"), rs.getInt("id"));
-            }
-
-            for (Map.Entry<String, PlayerHolder> entry : playerList.entrySet()) {
-                PlayerHolder h = entry.getValue();
-                Integer clanId = clanIds.get(h.getClan());
-                if (clanId == null) continue;
-
-                String sql = "INSERT INTO players (name, kills, deaths, mob_kills, block_breaks, block_placed, clan_id, glow_color) VALUES (?, ?, ?, ?, ?, ?, ?, ?);";
-                try (PreparedStatement ps = connection.prepareStatement(sql)) {
-                    ps.setString(1, entry.getKey());
-                    ps.setInt(2, h.getKills());
-                    ps.setInt(3, h.getDeaths());
-                    ps.setInt(4, h.getMobKills());
-                    ps.setInt(5, h.getBlockBreaks());
-                    ps.setInt(6, h.getBlockPlaced());
-                    ps.setInt(7, clanId);
-                    ps.setString(8, h.getGlowColor());
-                    ps.executeUpdate();
-                }
-            }
-
-            for (Map.Entry<String, ItemStack> entry : customItems.entrySet()) {
-                String sql = "INSERT INTO items (name, item) VALUES (?, ?);";
-                try (PreparedStatement ps = connection.prepareStatement(sql)) {
-                    String serializedItem = InventoryUtility.serializerItemStack(entry.getValue());
-                    if (serializedItem != null && !serializedItem.isEmpty()) {
-                        ps.setString(1, entry.getKey());
-                        ps.setString(2, serializedItem);
-                        ps.executeUpdate();
-                    } else {
-                        LOGGER.warning("Could not serialize item for saving: " + entry.getKey());
-                    }
-                }
-            }
-
-            //LOGGER.info("Successfully saving players, clans, items data!");
+            saveInternal(snapshot);
         } catch (SQLException e) {
-            Bukkit.getLogger().severe("Error: " + e.getMessage());
+            if (isSchemaError(e)) {
+                LOGGER.warning("Database schema is incomplete, recreating tables and retrying save...");
+                try {
+                    createSchemaInternal();
+                    saveInternal(snapshot);
+                    return;
+                } catch (SQLException retryError) {
+                    LOGGER.severe("Error saving data: " + retryError.getMessage());
+                    retryError.printStackTrace();
+                    return;
+                }
+            }
+            LOGGER.severe("Error saving data: " + e.getMessage());
             e.printStackTrace();
         }
+    }
+
+    private void saveInternal(DataSnapshot snapshot) throws SQLException {
+        try (Connection connection = database.getConnection()) {
+            boolean oldAutoCommit = connection.getAutoCommit();
+            try {
+                connection.setAutoCommit(false);
+
+                Map<String, int[]> clanStats = new HashMap<>();
+                for (PlayerHolder h : snapshot.players.values()) {
+                    if (h.getClan() == null) {
+                        continue;
+                    }
+                    int[] stats = clanStats.computeIfAbsent(h.getClan(), k -> new int[2]);
+                    stats[0] += h.getKills();
+                    stats[1] += h.getDeaths();
+                }
+
+                Set<String> existingClans = getNames(connection, "SELECT name FROM clans;");
+                for (Map.Entry<String, ClanHolder> entry : snapshot.clans.entrySet()) {
+                    ClanHolder h = entry.getValue();
+                    int[] stats = clanStats.get(entry.getKey());
+                    int kills = stats != null ? stats[0] : h.getKills();
+                    int deaths = stats != null ? stats[1] : h.getDeaths();
+
+                    boolean updated;
+                    try (PreparedStatement ps = connection.prepareStatement(
+                            "UPDATE clans SET owner = ?, zam = ?, base = ?, chest = ?, kills = ?, deaths = ?, pvp = ?, balance = ?, additional_points = ?, prefix_color = ? WHERE name = ?;")) {
+                        ps.setString(1, h.getOwner());
+                        ps.setString(2, h.getZam());
+                        ps.setString(3, h.getBase());
+                        ps.setString(4, h.getChest());
+                        ps.setInt(5, kills);
+                        ps.setInt(6, deaths);
+                        ps.setBoolean(7, h.isPvp());
+                        ps.setLong(8, h.getBalance());
+                        ps.setLong(9, h.getAdditionalPoints());
+                        ps.setString(10, h.getPrefixColor());
+                        ps.setString(11, entry.getKey());
+                        updated = ps.executeUpdate() > 0;
+                    }
+                    if (!updated) {
+                        try (PreparedStatement ps = connection.prepareStatement(
+                                "INSERT INTO clans (name, owner, zam, base, chest, kills, deaths, pvp, balance, additional_points, prefix_color) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);")) {
+                            ps.setString(1, entry.getKey());
+                            ps.setString(2, h.getOwner());
+                            ps.setString(3, h.getZam());
+                            ps.setString(4, h.getBase());
+                            ps.setString(5, h.getChest());
+                            ps.setInt(6, kills);
+                            ps.setInt(7, deaths);
+                            ps.setBoolean(8, h.isPvp());
+                            ps.setLong(9, h.getBalance());
+                            ps.setLong(10, h.getAdditionalPoints());
+                            ps.setString(11, h.getPrefixColor());
+                            ps.executeUpdate();
+                        }
+                    }
+                }
+
+                Map<String, Integer> clanIds = new HashMap<>();
+                try (Statement stmt = connection.createStatement();
+                     ResultSet rs = stmt.executeQuery("SELECT id, name FROM clans;")) {
+                    while (rs.next()) {
+                        clanIds.put(rs.getString("name"), rs.getInt("id"));
+                    }
+                }
+
+                Set<String> existingPlayers = getNames(connection, "SELECT name FROM players;");
+                for (Map.Entry<String, PlayerHolder> entry : snapshot.players.entrySet()) {
+                    PlayerHolder h = entry.getValue();
+                    Integer clanId = h.getClan() == null ? null : clanIds.get(h.getClan());
+
+                    boolean updated;
+                    try (PreparedStatement ps = connection.prepareStatement(
+                            "UPDATE players SET kills = ?, deaths = ?, mob_kills = ?, block_breaks = ?, block_placed = ?, clan_id = ?, glow_color = ? WHERE name = ?;")) {
+                        ps.setInt(1, h.getKills());
+                        ps.setInt(2, h.getDeaths());
+                        ps.setInt(3, h.getMobKills());
+                        ps.setInt(4, h.getBlockBreaks());
+                        ps.setInt(5, h.getBlockPlaced());
+                        if (clanId == null) {
+                            ps.setNull(6, Types.INTEGER);
+                        } else {
+                            ps.setInt(6, clanId);
+                        }
+                        ps.setString(7, h.getGlowColor());
+                        ps.setString(8, entry.getKey());
+                        updated = ps.executeUpdate() > 0;
+                    }
+                    if (!updated) {
+                        try (PreparedStatement ps = connection.prepareStatement(
+                                "INSERT INTO players (name, kills, deaths, mob_kills, block_breaks, block_placed, clan_id, glow_color) VALUES (?, ?, ?, ?, ?, ?, ?, ?);")) {
+                            ps.setString(1, entry.getKey());
+                            ps.setInt(2, h.getKills());
+                            ps.setInt(3, h.getDeaths());
+                            ps.setInt(4, h.getMobKills());
+                            ps.setInt(5, h.getBlockBreaks());
+                            ps.setInt(6, h.getBlockPlaced());
+                            if (clanId == null) {
+                                ps.setNull(7, Types.INTEGER);
+                            } else {
+                                ps.setInt(7, clanId);
+                            }
+                            ps.setString(8, h.getGlowColor());
+                            ps.executeUpdate();
+                        }
+                    }
+                }
+
+                Set<String> existingItems = getNames(connection, "SELECT name FROM items;");
+                for (Map.Entry<String, ItemStack> entry : snapshot.items.entrySet()) {
+                    String serializedItem = InventoryUtility.serializerItemStack(entry.getValue());
+                    if (serializedItem == null || serializedItem.isEmpty()) {
+                        LOGGER.warning("Could not serialize item for saving: " + entry.getKey());
+                        continue;
+                    }
+                    boolean updated;
+                    try (PreparedStatement ps = connection.prepareStatement("UPDATE items SET item = ? WHERE name = ?;")) {
+                        ps.setString(1, serializedItem);
+                        ps.setString(2, entry.getKey());
+                        updated = ps.executeUpdate() > 0;
+                    }
+                    if (!updated) {
+                        try (PreparedStatement ps = connection.prepareStatement("INSERT INTO items (name, item) VALUES (?, ?);")) {
+                            ps.setString(1, entry.getKey());
+                            ps.setString(2, serializedItem);
+                            ps.executeUpdate();
+                        }
+                    }
+                }
+
+                for (String name : existingPlayers) {
+                    if (!snapshot.players.containsKey(name)) {
+                        try (PreparedStatement ps = connection.prepareStatement("DELETE FROM players WHERE name = ?;")) {
+                            ps.setString(1, name);
+                            ps.executeUpdate();
+                        }
+                    }
+                }
+                for (String name : existingItems) {
+                    if (!snapshot.items.containsKey(name)) {
+                        try (PreparedStatement ps = connection.prepareStatement("DELETE FROM items WHERE name = ?;")) {
+                            ps.setString(1, name);
+                            ps.executeUpdate();
+                        }
+                    }
+                }
+                for (String name : existingClans) {
+                    if (!snapshot.clans.containsKey(name)) {
+                        try (PreparedStatement ps = connection.prepareStatement("DELETE FROM clans WHERE name = ?;")) {
+                            ps.setString(1, name);
+                            ps.executeUpdate();
+                        }
+                    }
+                }
+
+                connection.commit();
+            } catch (SQLException e) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackError) {
+                    LOGGER.severe("Database rollback failed: " + rollbackError.getMessage());
+                }
+                throw e;
+            } finally {
+                try {
+                    connection.setAutoCommit(oldAutoCommit);
+                } catch (SQLException ignored) {
+                }
+            }
+        }
+    }
+
+    private Set<String> getNames(Connection connection, String sql) throws SQLException {
+        Set<String> names = new HashSet<>();
+        try (Statement stmt = connection.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                names.add(rs.getString(1));
+            }
+        }
+        return names;
+    }
+
+    private boolean isSchemaError(SQLException e) {
+        SQLException current = e;
+        while (current != null) {
+            int code = current.getErrorCode();
+            String state = current.getSQLState();
+            if (code == 1146 || code == 1054 || "42S02".equals(state) || "42S22".equals(state)) {
+                return true;
+            }
+            String message = current.getMessage();
+            if (message != null) {
+                String lower = message.toLowerCase(Locale.ROOT);
+                if (lower.contains("no such table") || lower.contains("no such column")
+                        || (lower.contains("table") && lower.contains("doesn't exist"))
+                        || (lower.contains("column") && lower.contains("unknown"))) {
+                    return true;
+                }
+            }
+            current = current.getNextException();
+        }
+        return false;
     }
 
     public void createClan(String owner, String clanName) {
@@ -254,130 +435,26 @@ public class DatabaseManager {
         playerList.put(owner, new PlayerHolder(clanName, 0, 0, 0, 0, 0, "none"));
     }
 
-    public void createTable() {
-        String pkClause = mysql
-                ? "id INT PRIMARY KEY AUTO_INCREMENT, "
-                : "id INTEGER PRIMARY KEY AUTOINCREMENT, ";
-
-        String sqlClans = "CREATE TABLE IF NOT EXISTS clans ("
-                + pkClause
-                + "name TEXT NOT NULL, "
-                + "owner TEXT NOT NULL, "
-                + "zam TEXT, "
-                + "base TEXT, "
-                + "chest TEXT, "
-                + "kills INTEGER NOT NULL DEFAULT 0, "
-                + "deaths INTEGER NOT NULL DEFAULT 0, "
-                + "pvp BOOLEAN NOT NULL DEFAULT 1, "
-                + "balance BIGINT NOT NULL DEFAULT 0, "
-                + "additional_points INTEGER NOT NULL DEFAULT 0, "
-                + "prefix_color TEXT DEFAULT 'GRAY'"
-                + ");";
-
-        String sqlPlayers = "CREATE TABLE IF NOT EXISTS players ("
-                + pkClause
-                + "name TEXT NOT NULL, "
-                + "kills INTEGER NOT NULL DEFAULT 0, "
-                + "deaths INTEGER NOT NULL DEFAULT 0, "
-                + "mob_kills INTEGER NOT NULL DEFAULT 0, "
-                + "block_breaks INTEGER NOT NULL DEFAULT 0, "
-                + "block_placed INTEGER NOT NULL DEFAULT 0, "
-                + "glow_color TEXT, "
-                + "clan_id INTEGER, "
-                + "FOREIGN KEY (clan_id) REFERENCES clans(id)"
-                + ");";
-
-        String sqlCustomItems = "CREATE TABLE IF NOT EXISTS items ("
-                + "name TEXT PRIMARY KEY NOT NULL, "
-                + "item TEXT NOT NULL"
-                + ");";
-
-        String sqlTriggerUpdateKillsInsert = "CREATE TRIGGER IF NOT EXISTS update_kills_insert AFTER INSERT ON players "
-                + "BEGIN "
-                + "UPDATE clans SET kills = kills + NEW.kills WHERE id = NEW.clan_id; "
-                + "END;";
-
-        String sqlTriggerUpdateDeathsInsert = "CREATE TRIGGER IF NOT EXISTS update_deaths_insert AFTER INSERT ON players "
-                + "BEGIN "
-                + "UPDATE clans SET deaths = deaths + NEW.deaths WHERE id = NEW.clan_id; "
-                + "END;";
-
-        String sqlTriggerUpdateKillsUpdate = "CREATE TRIGGER IF NOT EXISTS update_kills_update AFTER UPDATE OF kills ON players "
-                + "BEGIN "
-                + "UPDATE clans SET kills = kills + (NEW.kills - OLD.kills) WHERE id = NEW.clan_id; "
-                + "END;";
-
-        String sqlTriggerUpdateDeathsUpdate = "CREATE TRIGGER IF NOT EXISTS update_deaths_update AFTER UPDATE OF deaths ON players "
-                + "BEGIN "
-                + "UPDATE clans SET deaths = deaths + (NEW.deaths - OLD.deaths) WHERE id = NEW.clan_id; "
-                + "END;";
+    public synchronized void createTable() {
+        if (!ensureConnection()) {
+            throw new RuntimeException("Database connection is not available");
+        }
         try {
-            Statement stmt = connection.createStatement();
-            stmt.execute(sqlClans);
-            stmt.execute(sqlPlayers);
-            stmt.execute(sqlCustomItems);
+            createSchemaInternal();
         } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-
-        if (mysql) {
-            createMysqlTriggers();
-        } else {
-            try {
-                Statement stmt = connection.createStatement();
-                stmt.execute(sqlTriggerUpdateKillsInsert);
-                stmt.execute(sqlTriggerUpdateDeathsInsert);
-                stmt.execute(sqlTriggerUpdateKillsUpdate);
-                stmt.execute(sqlTriggerUpdateDeathsUpdate);
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
+            throw new RuntimeException("Error creating database tables: " + e.getMessage(), e);
         }
     }
 
-    private void createMysqlTriggers() {
-        // MySQL does not support CREATE TRIGGER IF NOT EXISTS, so check information_schema first.
-        String[][] triggers = {
-                {"update_kills_insert", "CREATE TRIGGER update_kills_insert AFTER INSERT ON players FOR EACH ROW UPDATE clans SET kills = kills + NEW.kills WHERE id = NEW.clan_id"},
-                {"update_deaths_insert", "CREATE TRIGGER update_deaths_insert AFTER INSERT ON players FOR EACH ROW UPDATE clans SET deaths = deaths + NEW.deaths WHERE id = NEW.clan_id"},
-                {"update_kills_update", "CREATE TRIGGER update_kills_update AFTER UPDATE ON players FOR EACH ROW UPDATE clans SET kills = kills + (NEW.kills - OLD.kills) WHERE id = NEW.clan_id"},
-                {"update_deaths_update", "CREATE TRIGGER update_deaths_update AFTER UPDATE ON players FOR EACH ROW UPDATE clans SET deaths = deaths + (NEW.deaths - OLD.deaths) WHERE id = NEW.clan_id"}
-        };
-
-        try (Statement stmt = connection.createStatement()) {
-            for (String[] trigger : triggers) {
-                try (PreparedStatement check = connection.prepareStatement(
-                        "SELECT 1 FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE() AND TRIGGER_NAME = ?")) {
-                    check.setString(1, trigger[0]);
-                    try (ResultSet rs = check.executeQuery()) {
-                        if (rs.next()) {
-                            continue;
-                        }
-                    }
-                }
-                stmt.execute(trigger[1]);
-            }
-        } catch (SQLException e) {
-            LOGGER.warning("Could not create MySQL triggers: " + e.getMessage());
+    private void createSchemaInternal() throws SQLException {
+        try (Connection connection = database.getConnection()) {
+            SchemaMigrator.ensureSchema(connection, database.getDialect());
         }
     }
 
+    @Deprecated
     public void updateColumns() {
-        if (!mysql) {
-            return; // SQLite is dynamically typed, no ALTER needed
-        }
-        try {
-            try (Statement stmt = connection.createStatement()) {
-                // Пытаемся выполнить ALTER TABLE для изменения типа поля balance
-                stmt.executeUpdate("ALTER TABLE clans MODIFY COLUMN balance BIGINT NOT NULL DEFAULT 0;");
-                LOGGER.info("Successfully updated balance column to BIGINT");
-            } catch (SQLException e) {
-                // Если ошибка, возможно поле уже BIGINT или таблица не существует
-                LOGGER.info("Balance column update not needed or already BIGINT: " + e.getMessage());
-            }
-        } catch (Exception e) {
-            LOGGER.warning("Could not update balance column: " + e.getMessage());
-        }
+        // Schema is migrated automatically by SchemaMigrator.
     }
 
     public void addCustomItem(String name, ItemStack itemStack) {
@@ -515,7 +592,7 @@ public class DatabaseManager {
         for (String player : playerList.keySet()) {
             PlayerHolder playerHolder = playerList.get(player);
 
-            if (playerHolder.getClan().equals(clanName)) {
+            if (clanName != null && clanName.equals(playerHolder.getClan())) {
                 count += playerHolder.getMobKills();
             }
         }
@@ -529,7 +606,7 @@ public class DatabaseManager {
         for (String player : playerList.keySet()) {
             PlayerHolder playerHolder = playerList.get(player);
 
-            if (playerHolder.getClan().equals(clanName)) {
+            if (clanName != null && clanName.equals(playerHolder.getClan())) {
                 count += playerHolder.getBlockBreaks();
             }
         }
@@ -543,7 +620,7 @@ public class DatabaseManager {
         for (String player : playerList.keySet()) {
             PlayerHolder playerHolder = playerList.get(player);
 
-            if (playerHolder.getClan().equals(clanName)) {
+            if (clanName != null && clanName.equals(playerHolder.getClan())) {
                 count += playerHolder.getBlockPlaced();
             }
         }
@@ -628,16 +705,12 @@ public class DatabaseManager {
         for (String playerName : playerList.keySet()) {
             PlayerHolder playerHolder = playerList.get(playerName);
 
-            if (playerHolder.getClan().equals(clanName)) {
+            if (clanName != null && clanName.equals(playerHolder.getClan())) {
                 memberList.add(playerName);
             }
         }
 
-        if (memberList.isEmpty()) {
-            return null;
-        } else {
-            return memberList;
-        }
+        return memberList;
     }
 
     public int getClanKills(String clanName) {
@@ -646,7 +719,7 @@ public class DatabaseManager {
         for (String playerName : playerList.keySet()) {
             PlayerHolder playerHolder = playerList.get(playerName);
 
-            if (playerHolder.getClan().equals(clanName)) {
+            if (clanName != null && clanName.equals(playerHolder.getClan())) {
                 result += playerHolder.getKills();
             }
         }
@@ -668,7 +741,7 @@ public class DatabaseManager {
         for (String playerName : playerList.keySet()) {
             PlayerHolder playerHolder = playerList.get(playerName);
 
-            if (playerHolder.getClan().equals(clanName)) {
+            if (clanName != null && clanName.equals(playerHolder.getClan())) {
                 result += playerHolder.getDeaths();
             }
         }
@@ -682,7 +755,7 @@ public class DatabaseManager {
         for (String playerName : playerList.keySet()) {
             PlayerHolder playerHolder = playerList.get(playerName);
 
-            if (playerHolder.getClan().equals(clanName)) {
+            if (clanName != null && clanName.equals(playerHolder.getClan())) {
                 result++;
             }
         }

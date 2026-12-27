@@ -237,7 +237,7 @@ public final class PowerClans extends JavaPlugin {
 
   public void loadTasks() {
     new InviteClearTask().runTaskTimerAsynchronously(this, 72000, 72000);
-    new SaveDataTask().runTaskTimerAsynchronously(this, getConfig().getLong("settings.save-data-delay") * 20, getConfig().getLong("settings.save-data-delay") * 20);
+    new SaveDataTask().runTaskTimer(this, getConfig().getLong("settings.save-data-delay") * 20, getConfig().getLong("settings.save-data-delay") * 20);
 
     if (getConfig().getBoolean("settings.bank.multiplying.enabled")) {
       new MultiplyingTask().runTaskTimer(this, getConfig().getLong("settings.bank.multiplying.delay-seconds") * 20, getConfig().getLong("settings.bank.multiplying.delay-seconds") * 20);
